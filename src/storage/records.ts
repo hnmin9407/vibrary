@@ -3,10 +3,12 @@ import type { JSONContent } from '@tiptap/core'
 import type { Doc } from '../editor/model/types'
 import type { Picture, Theme } from '../editor/model/theme'
 import { uid } from '../editor/model/uid'
+import type { EndingId } from '../manuscript/endings'
 import type { Brief, Writing } from '../writing/types'
 import { ask, transact } from './db'
 import { pack, photosIn, putPhotos, unpack } from './photos'
 import { upgrade, type Renew, type SavedDoc } from './upgrade'
+import { upgradeClient } from './upgradeClient'
 import { upgradeManuscript } from './upgradeManuscript'
 
 /** 거래처에 올려 둔 이미지 */
@@ -26,8 +28,8 @@ export interface Client {
   writing?: Writing
   /** 원고 중간에 넣을 병원 이미지들 */
   photos?: ClinicPhoto[]
-  /** 원고 아래에 넣을 의료법 준수 이미지들 */
-  legal?: ClinicPhoto[]
+  /** 원고 하단에 넣을 이미지들 */
+  banners?: Partial<Record<EndingId, ClinicPhoto[]>>
   createdAt: number
 }
 /** 거래처의 작업을 묶는 폴더 */
@@ -81,7 +83,7 @@ export async function readAll() {
   }))
   return {
     ...rows,
-    clients: await unpack(rows.clients),
+    clients: (await unpack(rows.clients)).map(upgradeClient),
     works: rows.works.map(w => (w.manuscript ? { ...w, manuscript: upgradeManuscript(w.manuscript) } : w))
   }
 }

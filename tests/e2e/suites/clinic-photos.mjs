@@ -113,6 +113,23 @@ export default async h => {
   await draft()
   t('다른 글에는 덜 쓴 사진부터', (await placed())[1] === first, await placed())
 
+  // 원고 하단이 세 가지뿐이던 때의 거래처
+  const old = await page.evaluate(async () => {
+    const { upgradeClient } = await import('/src/storage/upgradeClient.ts')
+    const endings = { link: false, map: true, legal: true }
+    return upgradeClient({ legal: [{ id: 'x' }], writing: { endings, linkUrl: 'a', mapUrl: 'b', doctor: '김' } })
+  })
+  t(
+    '전에 정한 원고 하단을 이어받음',
+    old.banners.legal[0].id === 'x' &&
+      old.writing.doctor === '김' &&
+      old.writing.endings.homepage.on === false &&
+      old.writing.endings.homepage.link === 'a' &&
+      old.writing.endings.map.link === 'b' &&
+      !('linkUrl' in old.writing),
+    old
+  )
+
   // 이름이 바뀌기 전의 원고
   await page.evaluate(async () => {
     const { id, manuscript } = B.library().works[1]

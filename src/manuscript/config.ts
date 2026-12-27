@@ -1,4 +1,5 @@
 /** 원고 편집기의 고정값 */
+import { ENDING_LIST } from './endings'
 
 /** 본문의 기본 정렬 */
 export const DEFAULT_ALIGN = 'center'
@@ -18,10 +19,8 @@ export const PLACES = [
   '메디컬 삽화',
   '병원 이미지',
   '유튜브 영상',
-  '플레이스 지도',
-  '의료법 준수 이미지',
   '원장 프로필 카드',
-  '병원 링크 카드'
+  ...ENDING_LIST.map(({ name }) => name)
 ]
 
 /** 모바일 화면에서 한 줄에 들어가는 글자의 폭(em). 모바일 종이(paper.css)의 폭과 글자 크기에서 나온다 */

@@ -1,3 +1,4 @@
+import { ENDING_LIST } from '../manuscript/endings'
 import type { Brief, Writing } from './types'
 
 /** 글을 쓰는 Gemini 모델. 첫째가 기본 */
@@ -20,8 +21,6 @@ export const NEW_WRITING: Writing = {
   include: '',
   extras: { illustration: true, doctor: true, youtube: false, strength: true },
   channel: '',
-  endings: { link: true, map: true, legal: true },
-  linkUrl: '',
-  mapUrl: ''
+  endings: Object.fromEntries(ENDING_LIST.map(({ id, usual }) => [id, { on: usual, link: '' }])) as Writing['endings']
 }
 export const NEW_BRIEF: Brief = { topic: '', keyword: '', opinion: '', extras: {}, plans: [], used: null }

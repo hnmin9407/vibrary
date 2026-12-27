@@ -8,7 +8,8 @@ import type { Brief, Extras, Writing } from './types'
 export const writingOf = ({ writing }: Client): Writing => ({
   ...NEW_WRITING,
   ...writing,
-  extras: { ...NEW_WRITING.extras, ...writing?.extras }
+  extras: { ...NEW_WRITING.extras, ...writing?.extras },
+  endings: { ...NEW_WRITING.endings, ...writing?.endings }
 })
 
 /** 유튜브는 채널이 있는 거래처에서만 넣는다 */
@@ -40,7 +41,7 @@ export function assignmentOf(workId: string): Assignment {
     extras: extrasOf(client, brief),
     slides: work.doc.slides.length,
     photos: freshPhotos(client, workId),
-    legal: (client.legal ?? []).map(p => p.id),
+    banners: client.banners ?? {},
     recent
   }
 }

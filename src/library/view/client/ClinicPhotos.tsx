@@ -1,25 +1,31 @@
 /** 거래처에 올려 두는 이미지들 */
 import { Plus } from 'lucide-react'
-import { addPhotos, dropPhoto, type Pile } from '../../draft'
-import type { Client } from '../../store'
+import { pickPhotos } from '../../draft'
+import type { ClinicPhoto } from '../../store'
 import { RemoveButton } from '../RemoveButton'
 
 interface ClinicPhotosProps {
   label: string
-  client: Client
-  pile: Pile
+  photos?: ClinicPhoto[]
+  edit: (change: (list: ClinicPhoto[]) => ClinicPhoto[]) => void
 }
-export const ClinicPhotos = ({ label, client, pile }: ClinicPhotosProps) => (
-  <div className="clinic-photos" role="group" aria-label={`${label} 목록`}>
-    {(client[pile] ?? []).map(({ id, src }) => (
-      <div key={id}>
-        <img src={src} alt="" />
-        <RemoveButton label="이미지 삭제" remove={() => dropPhoto(client.id, pile, id)} />
-      </div>
-    ))}
-    <button type="button" onClick={() => addPhotos(client.id, pile)}>
-      <Plus size={18} />
-      이미지 추가
-    </button>
-  </div>
-)
+export function ClinicPhotos({ label, photos = [], edit }: ClinicPhotosProps) {
+  const add = async () => {
+    const added = await pickPhotos()
+    if (added.length) edit(list => [...list, ...added])
+  }
+  return (
+    <div className="clinic-photos" role="group" aria-label={`${label} 목록`}>
+      {photos.map(({ id, src }) => (
+        <div key={id}>
+          <img src={src} alt="" />
+          <RemoveButton label="이미지 삭제" remove={() => edit(list => list.filter(p => p.id !== id))} />
+        </div>
+      ))}
+      <button type="button" onClick={add}>
+        <Plus size={18} />
+        이미지 추가
+      </button>
+    </div>
+  )
+}

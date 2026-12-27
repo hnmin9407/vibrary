@@ -2,6 +2,7 @@
 import type { Node } from '@tiptap/pm/model'
 import type { Client } from '../library/store'
 import { PLACES } from './config'
+import { ENDING_LIST } from './endings'
 
 /** number: 이미지 가운데 몇 번째인지 */
 export const placeName = (place: Node, number: number): string => place.attrs.name ?? `이미지${number}`
@@ -9,11 +10,11 @@ export const isImage = (node: Node) => node.type.name === 'place' && !node.attrs
 
 /** 거래처에 올려 둔 병원 이미지가 들어가는 자리 */
 export const CLINIC_PLACE = '병원 이미지'
-export const LEGAL_PLACE = '의료법 준수 이미지'
 /** 거래처에 올려 둔 것 가운데 이 자리에 넣을 수 있는 이미지 */
-export function photosFor(name: string | null, { photos = [], legal = [] }: Pick<Client, 'photos' | 'legal'>) {
+export function photosFor(name: string | null, { photos = [], banners = {} }: Pick<Client, 'photos' | 'banners'>) {
   if (name === CLINIC_PLACE) return photos
-  return name === LEGAL_PLACE ? legal : []
+  const ending = ENDING_LIST.find(e => e.name === name)
+  return (ending && banners[ending.id]) ?? []
 }
 
 /** pos에 있는 이미지 자리가 몇 번째인지 */

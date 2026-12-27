@@ -2,7 +2,10 @@
 import type { JSONContent } from '@tiptap/core'
 
 /** 이름이 바뀐 자리 */
-const RENAMED: Record<string, string> = { '원장 컨셉 이미지': '병원 이미지' }
+const RENAMED: Record<string, string> = {
+  '원장 컨셉 이미지': '병원 이미지',
+  '병원 링크 카드': '홈페이지 바로가기 배너'
+}
 
 export function upgradeManuscript(manuscript: JSONContent): JSONContent {
   const content = manuscript.content?.map(node => {

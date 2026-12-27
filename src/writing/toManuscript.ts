@@ -1,7 +1,8 @@
 /** Gemini가 쓴 초안을 원고로 바꾼다 */
 import type { JSONContent } from '@tiptap/core'
 import type { QuoteLook } from '../manuscript/config'
-import { CLINIC_PLACE, LEGAL_PLACE } from '../manuscript/places'
+import { ENDING_LIST } from '../manuscript/endings'
+import { CLINIC_PLACE } from '../manuscript/places'
 import { greetingOf, type Assignment } from './prompts'
 import type { DraftAnswer, DraftBlock } from './schemas'
 
@@ -103,13 +104,13 @@ function withPhotos(blocks: JSONContent[], photos: string[]) {
   })
 }
 /** 거래처에서 고른 것만 원고 맨 아래에 붙인다 */
-function endingsOf({ writing: { endings, linkUrl, mapUrl }, legal }: Pick<Assignment, 'writing' | 'legal'>) {
-  const legalPlaces = legal.map(photo => ({ type: 'place', attrs: { name: LEGAL_PLACE, photo } }))
-  return [
-    ...(endings.link ? [place('병원 링크 카드', linkUrl || undefined)] : []),
-    ...(endings.map ? [place('플레이스 지도', mapUrl || undefined)] : []),
-    ...(endings.legal ? (legal.length ? legalPlaces : [place(LEGAL_PLACE)]) : [])
-  ]
+function endingsOf({ writing: { endings }, banners }: Pick<Assignment, 'writing' | 'banners'>) {
+  return ENDING_LIST.filter(({ id }) => endings[id].on).flatMap(({ id, name }) => {
+    const spot = place(name, endings[id].link || undefined)
+    const photos = banners[id] ?? []
+    if (!photos.length) return [spot]
+    return photos.map(photo => ({ ...spot, attrs: { ...spot.attrs, photo: photo.id } }))
+  })
 }
 /** accent: 강조한 구절의 색 */
 export function toManuscript({ title, blocks }: DraftAnswer, assignment: Assignment, accent: string): JSONContent {

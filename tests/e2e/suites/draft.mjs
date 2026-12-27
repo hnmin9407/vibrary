@@ -104,7 +104,7 @@ export default async h => {
   t(
     '뺀 이미지는 넣지 않고 하단을 붙임',
     made.filter(b => b.startsWith('[')).join() ===
-      '[이미지1],[메디컬 삽화],[병원 링크 카드],[플레이스 지도],[의료법 준수 이미지]',
+      '[이미지1],[메디컬 삽화],[홈페이지 바로가기 배너],[플레이스 지도],[의료법 준수 이미지]',
     made
   )
   const paper = page.locator('.writer .tiptap')
@@ -145,8 +145,15 @@ export default async h => {
   t('꺼 두면 링크 칸이 없음', (await field('유튜브 채널 링크').count()) === 0)
   await page.getByRole('switch', { name: '유튜브 영상' }).click()
   await field('유튜브 채널 링크').fill('https://youtube.com/@test')
-  await page.getByRole('switch', { name: '병원 링크 카드' }).click()
-  t('끄면 주소 칸을 접음', (await field('병원 링크 주소').count()) === 0)
+  await page.getByRole('switch', { name: '홈페이지 바로가기 배너' }).click()
+  t(
+    '원고 하단의 차례',
+    (await page.locator('section', { hasText: '원고 하단' }).locator('h4').allInnerTexts()).join() ===
+      '병원 소개 이미지,홈페이지 바로가기 배너,카카오 상담 배너,문의 전화 배너,추가 이미지,플레이스 지도,의료법 준수 이미지'
+  )
+  await page.getByRole('switch', { name: '문의 전화 배너' }).click()
+  await field('문의 전화번호').fill('02-123-4567')
+  t('끄면 주소 칸을 접음', (await field('홈페이지 주소').count()) === 0)
   await field('플레이스 주소').fill('https://naver.me/test')
   await button('저장')
   await wait(200)
@@ -187,10 +194,11 @@ export default async h => {
   )
   t(
     '하단은 거래처에서 고른 것만',
-    full.slice(-2).join() === '[플레이스 지도],[의료법 준수 이미지]' && !full.includes('[병원 링크 카드]'),
+    full.slice(-3).join() === '[문의 전화 배너],[플레이스 지도],[의료법 준수 이미지]' &&
+      !full.includes('[홈페이지 바로가기 배너]'),
     full
   )
-  t('지도 자리에 주소', notes.includes('https://naver.me/test'), notes)
+  t('자리에 주소와 전화번호', notes.includes('https://naver.me/test') && notes.includes('02-123-4567'), notes)
   t(
     '인사말에 병원과 원장 이름',
     full.some(b => b.startsWith('P:안녕하세요, 거래처 1 김하나 원장입니다.')),

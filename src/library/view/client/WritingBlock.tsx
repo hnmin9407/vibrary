@@ -1,6 +1,7 @@
 /** 원고를 쓸 때 지킬 것과 함께 넣을 것 */
 import { Ban, Camera, CirclePlay, HeartPulse, Link, MessageSquareQuote, type LucideIcon } from 'lucide-react'
 import type { Extras } from '../../../writing/types'
+import { editPhotos } from '../../draft'
 import type { Client } from '../../store'
 import { ClinicPhotos } from './ClinicPhotos'
 import { TextRow, ToggleRow } from './fieldRows'
@@ -36,7 +37,9 @@ export function WritingBlock({ client }: { client: Client }) {
       />
       {EXTRAS.map(({ name, ...row }) => (
         <ToggleRow key={name} {...row} value={extras[name]} set={on => set({ extras: { ...extras, [name]: on } })}>
-          {name === 'doctor' && <ClinicPhotos label="병원 이미지" client={client} pile="photos" />}
+          {name === 'doctor' && (
+            <ClinicPhotos label="병원 이미지" photos={client.photos} edit={change => editPhotos(client.id, change)} />
+          )}
         </ToggleRow>
       ))}
       {extras.youtube && (

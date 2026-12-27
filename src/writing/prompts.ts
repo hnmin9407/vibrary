@@ -1,5 +1,7 @@
 /** 구성안과 초안을 부탁하는 말 */
 import guide from './guides/column.md?raw'
+import type { Client } from '../library/store'
+import { ENDING_LIST } from '../manuscript/endings'
 import { PLAN_COUNT } from './config'
 import type { Request } from './gemini'
 import { DRAFT_SCHEMA, PLANS_SCHEMA } from './schemas'
@@ -14,8 +16,8 @@ export interface Assignment {
   slides: number
   /** 넣을 병원 이미지의 id. 다른 글에 덜 쓴 것부터 */
   photos: string[]
-  /** 넣을 의료법 준수 이미지의 id */
-  legal: string[]
+  /** 원고 하단에 넣을 이미지들 */
+  banners: NonNullable<Client['banners']>
   /** 같은 거래처에서 먼저 쓴 글 */
   recent: { title: string; opening: string }[]
 }
@@ -102,5 +104,5 @@ ${outline(plan)}
 스튜디오 이미지는 정확히 ${assignment.slides}번 넣는다. 빼기로 정한 이미지는 넣지 않는다. 이미지 자리는 kind로만 나타내고 [이미지1] 같은 표시를 글에 적지 않는다.
 도입은 인사말을 한 글자도 바꾸지 않고 첫 문장으로 써서 시작한다.
 유튜브 영상을 넣기로 했으면 youtube를 정확히 한 번, 영상을 권하는 문단 바로 뒤에 넣는다.
-지도, 병원 링크 카드, 의료법 준수 이미지는 원고 뒤에 따로 붙으므로 적지 않는다.`
+${ENDING_LIST.map(({ name }) => name).join(', ')}는 원고 뒤에 따로 붙으므로 적지 않는다.`
 })

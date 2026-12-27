@@ -1,5 +1,6 @@
 /** 거래처의 원고 설정과, 글 하나를 쓰기 전에 정하는 것 */
 
+import type { EndingId } from '../manuscript/endings'
 import type { ImagePlan } from '../imaging/types'
 
 /** 스튜디오 이미지 말고 글에 넣을 것 */
@@ -11,11 +12,11 @@ export interface Extras {
   /** 병원의 강점과 진료 방식. 빼면 일반적인 의학 상식만 쓴다 */
   strength: boolean
 }
-/** 원고 맨 아래에 붙일 것 */
-export interface Endings {
-  link: boolean
-  map: boolean
-  legal: boolean
+/** 원고 맨 아래에 붙일 것 하나 */
+export interface Ending {
+  on: boolean
+  /** 함께 적어 둘 주소나 번호 */
+  link: string
 }
 export interface Writing {
   doctor: string
@@ -31,10 +32,7 @@ export interface Writing {
   extras: Extras
   /** 유튜브 채널의 링크 */
   channel: string
-  endings: Endings
-  /** 병원 링크 카드와 플레이스 지도의 주소 */
-  linkUrl: string
-  mapUrl: string
+  endings: Record<EndingId, Ending>
 }
 export interface PlanSection {
   /** 이 단락부터 시작하는 묶음의 이름. 묶음을 나누지 않으면 빈 글 */
