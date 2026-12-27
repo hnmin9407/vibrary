@@ -13,6 +13,7 @@ import {
   saveWork,
   showWorkIn,
   titleOf,
+  useLibrary,
   workOf,
   type Part,
   type Work
@@ -36,6 +37,7 @@ const manuscriptSource = ({ id }: Work) => ({
 export function WorkWindow({ place }: { place?: WorkPlace }) {
   const [last, setLast] = useState(place)
   if (place && (place.id !== last?.id || place.part !== last.part)) setLast(place)
+  const pulls = useLibrary(s => s.pulls)
   const shown = place ?? last
   const work = shown && workOf(shown.id)
   if (!work) return null
@@ -49,7 +51,7 @@ export function WorkWindow({ place }: { place?: WorkPlace }) {
     >
       <div className="window" role="dialog" aria-modal="true" aria-label={titleOf(work)}>
         <OpenWork value={work.id}>
-          <WorkParts key={work.id} work={work} part={shown.part} />
+          <WorkParts key={`${work.id} ${pulls[work.id] ?? 0}`} work={work} part={shown.part} />
         </OpenWork>
       </div>
     </div>

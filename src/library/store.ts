@@ -26,8 +26,10 @@ interface Library {
   folder: string | null
   /** 방금 만들어 이름을 쓸 폴더 */
   fresh: string | null
+  /** 다른 PC에서 고쳐 새로 받은 횟수. 열어 둔 편집 화면이 다시 읽는다 */
+  pulls: Record<string, number>
 }
-let state: Library = { clients: [], folders: [], works: [], shown: null, folder: null, fresh: null }
+let state: Library = { clients: [], folders: [], works: [], shown: null, folder: null, fresh: null, pulls: {} }
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -251,9 +253,16 @@ async function adoptDraft() {
   goWork(work.id, 'doc')
 }
 const byMade = (a: Client | Folder, b: Client | Folder) => a.createdAt - b.createdAt
-export async function reload() {
+export async function reload(more: Partial<Library> = {}) {
   const { clients, folders, works } = await records.readAll()
-  set({ clients: clients.toSorted(byMade), folders: folders.toSorted(byMade), works })
+  set({ clients: clients.toSorted(byMade), folders: folders.toSorted(byMade), works, ...more })
+}
+/** 서버에서 받은 것을 보인다 */
+export async function pullWorks(ids: string[]) {
+  await saving.catch(() => {})
+  const { pulls } = state
+  // 지운 작업의 편집 화면이 함께 닫히게 한 번에 바꾼다
+  await reload({ pulls: { ...pulls, ...Object.fromEntries(ids.map(id => [id, (pulls[id] ?? 0) + 1])) } })
 }
 export async function openLibrary() {
   await reload()

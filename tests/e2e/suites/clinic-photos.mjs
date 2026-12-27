@@ -100,7 +100,7 @@ export default async h => {
   const waiting = page.waitForEvent('download', { timeout: 15000 })
   await button('.docx 저장')
   const inside = Object.keys(unzipSync(readFileSync(await (await waiting).path())))
-  t('.docx에 사진이 들어감', inside.filter(name => /^word\/media\/.+\.png$/.test(name)).length === 2, inside)
+  t('.docx에 사진이 들어감', inside.filter(name => /^word\/media\/.+\.jpg$/.test(name)).length === 2, inside)
 
   // 바꾸기
   const change = spot.getByRole('button', { name: '이미지 변경' })
@@ -212,7 +212,7 @@ export default async h => {
   ])
   const saved = unzipSync(readFileSync(await zip.path()))
   const paths = Object.keys(saved)
-  const common = paths.filter(name => name.endsWith('의료법 준수 이미지.png'))
+  const common = paths.filter(name => name.endsWith('의료법 준수 이미지.jpg'))
   t(
     '색마다 폴더에 슬라이드와 하단 이미지',
     ['01/', '02/'].every(folder => paths.filter(name => name.startsWith(folder)).length === count + 1) &&

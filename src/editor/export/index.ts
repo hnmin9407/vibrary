@@ -1,6 +1,7 @@
 /** 슬라이드를 웹에 올릴 이미지로 저장한다. 한 장이면 JPG, 여러 장이면 ZIP 하나로 */
 import { zipSync } from 'fflate'
 import { download, fileName } from '../../storage/download'
+import { shareable } from '../../storage/imageFile'
 import type { Theme } from '../model/theme'
 import type { Doc, Slide } from '../model/types'
 import { slidePicture } from './picture'
@@ -35,7 +36,7 @@ export async function saveImages(
       pictures.push([folder + name, await slidePicture(slide, colored)])
     }
     for (const [at, { name, src }] of extrasFor(colored.theme).entries()) {
-      const picture = await (await fetch(src)).blob()
+      const picture = await (await fetch(await shareable(src))).blob()
       const number = doc.slides.length + at + 1
       pictures.push([`${folder}${fileName(title)} ${number} ${name}.${extensionOf(picture)}`, picture])
     }

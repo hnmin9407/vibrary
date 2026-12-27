@@ -29,6 +29,7 @@ import './styles/start-images.css'
 import './styles/loading.css'
 import './styles/thinking.css'
 import './styles/leaving.css'
+import './styles/login.css'
 import { App } from './App'
 import { applyScreenMode } from './screenMode'
 

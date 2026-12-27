@@ -1,6 +1,7 @@
 /** 편집 창 바깥의 화면 틀: 위쪽 막대, 왼쪽 끝의 메뉴, 즐겨찾는 폴더 */
 import type { ReactNode } from 'react'
 import { Cross, Folder as FolderIcon, NotebookPen, Settings } from 'lucide-react'
+import { useSession } from '../../cloud/session'
 import { IconButton } from '../../editor/view/fields'
 import { RailMenu, type RailItem } from '../../editor/view/RailMenu'
 import { Brand, TopBar } from '../../editor/view/TopBar'
@@ -22,6 +23,7 @@ const open = (menu: MainMenu) => {
 }
 
 export function Frame({ menu, children }: { menu: Screen; children: ReactNode }) {
+  const { failing } = useSession()
   const covered = !!useOpenedPlace()
   const starred = useLibrary(s => s.folders).filter(f => f.starred)
   const folder = useLibrary(s => s.folder)
@@ -29,7 +31,7 @@ export function Frame({ menu, children }: { menu: Screen; children: ReactNode })
   const here = menu === 'blog' ? starred.find(f => f.id === folder) : undefined
   return (
     <div className="app library" data-menu={menu} inert={covered}>
-      <TopBar start={<Brand />} />
+      <TopBar start={<Brand />} problem={failing ? '서버에 저장하지 못함' : null} />
       <RailMenu
         items={MENUS}
         pane={here || menu === 'settings' ? null : menu}

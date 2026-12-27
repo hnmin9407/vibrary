@@ -6,7 +6,7 @@ import { uid } from '../editor/model/uid'
 import type { EndingId } from '../manuscript/endings'
 import type { Brief, Writing } from '../writing/types'
 import { ask, transact } from './db'
-import { pack, photosIn, putPhotos, unpack } from './photos'
+import { pack, putPhotos, unpack, usedPhotos } from './photos'
 import { upgrade, type Renew, type SavedDoc } from './upgrade'
 import { upgradeClient } from './upgradeClient'
 import { upgradeWork } from './upgradeWork'
@@ -195,7 +195,6 @@ export const dropClient = (id: string) =>
 /** 어디에도 쓰이지 않는 사진을 지운다 */
 export const sweepPhotos = () =>
   transact(['clients', 'works', 'versions', 'photos'], 'readwrite', async s => {
-    const rows = [s.clients, s.works, s.versions].map(store => ask<unknown[]>(store.getAll()))
-    const used = new Set(photosIn(await Promise.all(rows)))
+    const used = new Set(await usedPhotos(s))
     for (const name of await ask(s.photos.getAllKeys())) if (!used.has(String(name))) s.photos.delete(name)
   })

@@ -23,7 +23,14 @@ function srcsIn(value: unknown) {
   return found
 }
 /** 저장한 값에 쓰인 사진들의 이름 */
-export const photosIn = (value: unknown) => [...srcsIn(value)].filter(isName)
+const photosIn = (value: unknown) => [...srcsIn(value)].filter(isName)
+
+type Rows = Record<'clients' | 'works' | 'versions', IDBObjectStore>
+/** 보관함과 버전에 쓰인 사진들의 이름 */
+export async function usedPhotos({ clients, works, versions }: Rows) {
+  const rows = [clients, works, versions].map(store => ask<unknown[]>(store.getAll()))
+  return photosIn(await Promise.all(rows))
+}
 
 const names = new Map<string, string>()
 async function nameOf(src: string) {
@@ -50,10 +57,30 @@ export async function pack<T>(value: T): Promise<Packed<T>> {
 export async function putPhotos(store: IDBObjectStore, photos: Map<string, string>) {
   for (const [name, src] of photos) if (!(await ask(store.getKey(name)))) store.put(src, name)
 }
+let download: (name: string) => Promise<string | undefined> = async () => undefined
+/** 이 PC에 없는 사진을 받아 올 곳 */
+export const downloadWith = (from: typeof download) => void (download = from)
+
+/** 이 PC에 없는 사진을 서버에서 받아 둔다 */
+export async function fetchPhotos(wanted: string[]) {
+  const held = new Set(await transact(['photos'], 'readonly', ({ photos }) => ask(photos.getAllKeys())))
+  const missing = wanted.filter(name => !held.has(name))
+  if (!missing.length) return
+  const got = await Promise.all(missing.map(async name => [name, await download(name)] as const))
+  await transact(
+    ['photos'],
+    'readwrite',
+    async ({ photos }) => {
+      for (const [name, src] of got) if (src) photos.put(src, name)
+    },
+    { quiet: true }
+  )
+}
 /** 이름을 다시 사진으로 바꾼다 */
 export async function unpack<T>(value: T): Promise<T> {
   const wanted = photosIn(value)
   if (!wanted.length) return value
+  await fetchPhotos(wanted)
   const srcs = await transact(['photos'], 'readonly', ({ photos }) =>
     Promise.all(wanted.map(name => ask<string | undefined>(photos.get(name))))
   )

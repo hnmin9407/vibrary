@@ -46,6 +46,8 @@ import draft from './suites/draft.mjs'
 import startImages from './suites/start-images.mjs'
 import mobile from './suites/mobile.mjs'
 import clinicPhotos from './suites/clinic-photos.mjs'
+import squeeze from './suites/squeeze.mjs'
+import sync from './suites/sync.mjs'
 
 const WORKERS = 6
 const SUITES = {
@@ -95,7 +97,9 @@ const SUITES = {
   초안: draft,
   '이미지 시작': startImages,
   '모바일 원고': mobile,
-  '병원 이미지': clinicPhotos
+  '병원 이미지': clinicPhotos,
+  '이미지 압축': squeeze,
+  '서버와 맞추기': sync
 }
 
 async function run(name) {

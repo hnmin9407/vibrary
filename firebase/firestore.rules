@@ -1,0 +1,16 @@
+rules_version = '2';
+// members에 적어 둔 Google 계정만, 자기 자료만 읽고 쓴다. members는 Firebase 콘솔에서만 고친다
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(email) {
+      return request.auth != null && request.auth.token.email_verified && request.auth.token.email == email;
+    }
+    match /members/{email} {
+      allow get: if isMe(email);
+    }
+    match /users/{uid}/records/{id} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && request.auth.token.email_verified
+        && exists(/databases/$(database)/documents/members/$(request.auth.token.email));
+    }
+  }
+}

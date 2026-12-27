@@ -1,6 +1,7 @@
 /** 설정 메뉴: 거래처와 상관없이 앱 전체에 쓰는 것 */
 import { useState } from 'react'
 import { KeyRound, Sparkles } from 'lucide-react'
+import { AccountBlock } from '../../cloud/view/AccountBlock'
 import { toast } from '../../editor/store'
 import { SelectField } from '../../editor/view/SelectField'
 import { accountDraft, useAccount, type Account } from '../../writing/account'
@@ -20,6 +21,7 @@ export function SettingsScreen() {
       </header>
       {saved && <GeminiBlock account={{ ...saved, ...draft }} />}
       <BackupBlock />
+      <AccountBlock />
       <SaveBar unsaved={!!draft} disabled={!saved} save={accountDraft.save} />
     </main>
   )

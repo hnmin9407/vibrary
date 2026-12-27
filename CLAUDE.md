@@ -39,7 +39,8 @@
 | `library/` | 거래처, 폴더, 작업의 목록과 동작(`store.ts`). 편집 화면은 `open.ts`로만 읽는다 | |
 | `library/view/` | 바깥 틀과 왼쪽 메뉴(`Frame.tsx`), 블로그의 보관함(`LibraryScreen.tsx`), 거래처 메뉴(`ClientScreen.tsx`), 그 위에 편집 화면을 띄우는 창(`WorkWindow.tsx`) | |
 | `screenMode.ts` | 밝은 화면과 어두운 화면 | 편집기 상태 |
-| `storage/` | 거래처, 폴더, 작업, 버전, 사진의 저장과 백업, 파일 읽기 | 편집기 상태 |
+| `cloud/` | Firebase와 Google 로그인(`session.ts`), 로그인 화면. 정한 프로젝트가 없으면 로그인 없이 이 PC에만 저장한다. 접근 규칙은 `/firebase/`에 있고 콘솔에 붙여 넣는다 | 편집기 상태 |
+| `storage/` | 거래처, 폴더, 작업, 버전, 사진의 저장과 백업, 파일 읽기. 늘 이 PC에 먼저 저장하고(`db.ts`의 `outbox`), 뒤에서 서버와 맞춘다(`sync.ts`) | 편집기 상태 |
 
 - 요소의 속성을 바꿀 때는 `actions`의 `update`, 끌기 동작은 `view/stage/gestures.ts`에 함수로 추가한다.
 - 슬라이드의 색과 글꼴은 `color('main')`, `FONT.title`처럼 이름으로 저장한다. 실제 값을 적으면 전체 색을 바꿀 때 따라오지 않는다. 투명도는 `withAlpha`로 주고 `splitAlpha`로 읽는다.

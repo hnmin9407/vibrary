@@ -5,6 +5,7 @@ import type { Picture, Theme } from '../../editor/model/theme'
 import type { Client } from '../../library/store'
 import { blocksOf } from '../blocks'
 import { DOCX, type QuoteLook } from '../config'
+import { shareable } from '../../storage/imageFile'
 import { isImage, photoFor, placeName } from '../places'
 
 /** 글자 크기는 반 포인트, 나머지 길이는 1/20포인트로 적는다 */
@@ -105,14 +106,21 @@ function picture({ src, w, h }: Picture) {
   })
 }
 /** client, theme: 올려 둔 이미지를 읽을 거래처와 작업의 디자인 */
-export function docxOf(doc: Node, client: Client, theme: Theme) {
+export async function docxOf(doc: Node, client: Client, theme: Theme) {
   const title = doc.firstChild!.textContent
   let images = 0
-  const blocks = blocksOf(doc).flatMap(({ node }, i) => {
+  const given = blocksOf(doc)
+  const photos = await Promise.all(
+    given.map(async ({ node }) => {
+      const photo = photoFor(node, client, theme)
+      return photo && { ...photo, src: await shareable(photo.src) }
+    })
+  )
+  const blocks = given.flatMap(({ node }, i) => {
     if (node.type.name !== 'place') return [...toDocx(node, i), BLANK()]
     if (isImage(node)) images++
     const label = placeName(node, images)
-    const photo = photoFor(node, client, theme)
+    const photo = photos[i]
     const run = isImage(node) ? { text: `[${label}]` } : { text: label, color: hex(DOCX.place) }
     return [
       new D.Paragraph({ alignment: ALIGN.center, children: [photo ? picture(photo) : new D.TextRun(run)] }),
