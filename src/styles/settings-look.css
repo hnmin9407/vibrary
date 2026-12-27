@@ -72,18 +72,23 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.clinic-photos > * {
+.clinic-photo {
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--round-medium);
 }
-.clinic-photos img {
+.clinic-photos > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.clinic-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.clinic-photos .ib {
+.clinic-photo .ib {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -93,11 +98,12 @@
   opacity: 0;
   transition: opacity var(--ease);
 }
-.clinic-photos > :hover .ib,
-.clinic-photos .ib:focus-visible {
+.clinic-photo:hover .ib,
+.clinic-photo .ib:focus-visible {
   opacity: 1;
 }
-.clinic-photos > button {
+.clinic-photos > button,
+.photo-colors button:not(.ib) {
   display: grid;
   place-content: center;
   justify-items: center;
@@ -105,6 +111,50 @@
   background: var(--field);
   color: var(--sub);
 }
-.clinic-photos > button:hover {
+.clinic-photos > button:hover,
+.photo-colors button:not(.ib):hover {
   background: var(--hover-strong);
+}
+/* 메인색마다 대신 쓸 이미지. 왼쪽 아래의 점이 어느 색인지 알린다 */
+.photo-colors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.photo-colors button:not(.ib) {
+  width: 100%;
+  height: 100%;
+}
+.photo-colors img {
+  position: absolute;
+  inset: 0;
+}
+.photo-colors .ib {
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+}
+.photo-colors > div::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 1.5px var(--panel);
+}
+
+/* 끌어서 차례를 바꾸는 줄 */
+.sortable {
+  display: grid;
+  gap: 32px;
+}
+.sortable .ib {
+  cursor: grab;
+}
+.sortable .gap {
+  opacity: 0.35;
 }

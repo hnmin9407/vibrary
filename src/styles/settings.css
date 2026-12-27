@@ -87,11 +87,11 @@
   margin-top: 12px;
   padding: 0;
 }
-.setting-row > .toggle {
-  align-self: center;
+.row-actions > .toggle {
   width: auto;
 }
 .row-actions {
+  align-self: center;
   display: flex;
   align-items: center;
   gap: 8px;

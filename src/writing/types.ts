@@ -33,6 +33,8 @@ export interface Writing {
   /** 유튜브 채널의 링크 */
   channel: string
   endings: Record<EndingId, Ending>
+  /** 원고 하단에 놓이는 차례 */
+  order: EndingId[]
 }
 export interface PlanSection {
   /** 이 단락부터 시작하는 묶음의 이름. 묶음을 나누지 않으면 빈 글 */

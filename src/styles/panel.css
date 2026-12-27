@@ -177,8 +177,15 @@
   gap: 10px;
 }
 .redraw p {
+  white-space: pre-line;
   color: var(--sub);
   line-height: 1.6;
+}
+/* 나란히 놓인 두 단추 */
+.redraw .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 /* 지우기가 있으면 사진 바꾸기는 그 왼쪽에 놓인다 */
 .photo-field:has(.ib) span {

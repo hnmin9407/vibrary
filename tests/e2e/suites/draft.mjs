@@ -41,6 +41,8 @@ export default async h => {
   await wait(200)
   await button('연결 확인')
   await wait(300)
+  const models = page.locator('.settings').getByRole('combobox')
+  t('일마다 모델을 고름', (await models.count()) === 4, await models.count())
   t('연결 확인', (await toast()) === '연결됨' && asked.pop()?.key === 'test-key', await toast())
   answer = { status: 400, json: [{ error: { details: [{ reason: 'API_KEY_INVALID' }] } }] }
   await button('연결 확인')
@@ -112,9 +114,9 @@ export default async h => {
   t('도입은 정해진 인사말로', made.includes('P:안녕하세요, 거래처 1입니다. 턱선이 더 아플 수 있습니다.'), made)
   t('목록과 표', (await paper.locator('li').count()) === 2 && (await paper.locator('th, td').count()) === 4)
   const note = field('담을 내용', paper)
-  t('이미지에 담을 내용', (await note.first().inputValue()) === '표지', await note.first().inputValue())
+  t('이미지에 담을 내용', (await note.first().inputValue()) === '턱선의 단면', await note.first().inputValue())
   await wait(600)
-  await note.first().fill('질문을 담은 표지')
+  await note.first().fill('턱선을 옆에서 본 단면')
   await wait(100)
   await button('되돌리기')
   await button('되돌리기')
@@ -183,8 +185,16 @@ export default async h => {
   )
   await button('이 구성으로 쓰기')
   await page.getByRole('toolbar', { name: '서식' }).waitFor()
-  const notes = await field('담을 내용', paper).evaluateAll(all => all.map(a => a.value))
-  t('초안의 영상 자리에 링크', notes.includes('https://youtube.com/@test'), notes)
+  const address = field('영상 주소', paper)
+  t('초안의 영상 자리에 링크', (await address.inputValue()) === 'https://youtube.com/@test')
+  t('채널 주소로는 영상을 볼 수 없음', (await paper.locator('iframe').count()) === 0)
+  await address.fill('https://youtu.be/abcdefghijk?t=3')
+  await paper.locator('iframe').waitFor()
+  t(
+    '영상 주소면 원고에서 봄',
+    (await paper.locator('iframe').getAttribute('src')).includes('/embed/abcdefghijk'),
+    await paper.locator('iframe').getAttribute('src')
+  )
   const full = await blocks()
   const video = full.indexOf('[유튜브 영상]')
   t(
@@ -198,6 +208,7 @@ export default async h => {
       !full.includes('[홈페이지 바로가기 배너]'),
     full
   )
+  const notes = await field('담을 내용', paper).evaluateAll(all => all.map(a => a.value))
   t('자리에 주소와 전화번호', notes.includes('https://naver.me/test') && notes.includes('02-123-4567'), notes)
   t(
     '인사말에 병원과 원장 이름',

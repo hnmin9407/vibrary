@@ -2,7 +2,7 @@
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { loadHeld } from '../fonts'
-import type { Size } from '../model/geometry'
+import { pageOf, type Size } from '../model/geometry'
 import { themeOf } from '../model/theme/look'
 import type { Doc, Slide } from '../model/types'
 import { settleLogo } from '../view/slide/backlight'
@@ -24,7 +24,7 @@ const appCss = () =>
     .join('\n')
 
 /** 화면 밖에 그린 슬라이드를 글꼴과 CSS까지 담은 SVG로 */
-async function svgOf(slide: Slide, { theme, w, h }: Doc) {
+async function svgOf(slide: Slide, theme: Doc['theme'], { w, h }: Size) {
   const host = document.createElement('div')
   host.className = 'ruler'
   document.body.append(host)
@@ -62,11 +62,12 @@ async function drawSettled(image: HTMLImageElement, { w, h }: Size) {
 
 export async function slidePicture(slide: Slide, doc: Doc): Promise<Blob> {
   await loadHeld()
-  const settled = await settleLogo(slide, themeOf(doc.theme, slide), { w: doc.w, h: doc.h })
+  const page = pageOf(doc, slide)
+  const settled = await settleLogo(slide, themeOf(doc.theme, slide), page)
   const image = new Image()
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await svgOf(settled, doc))}`
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await svgOf(settled, doc.theme, page))}`
   await image.decode()
-  const canvas = await drawSettled(image, doc)
+  const canvas = await drawSettled(image, page)
   return new Promise((resolve, reject) =>
     canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('그리지 못함'))), 'image/jpeg', JPEG_QUALITY)
   )

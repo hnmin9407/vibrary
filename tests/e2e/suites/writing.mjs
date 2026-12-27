@@ -10,8 +10,8 @@ export async function openManuscript({ page, tab }) {
     blocks: () =>
       paper.evaluate(el =>
         [...el.children].map(b => {
-          const place = b.querySelector('.spot > span:not(.cover)')
-          return place ? `[${place.textContent}]` : `${b.tagName}:${b.innerText.trim()}`
+          const place = b.querySelector('.spot')
+          return place ? `[${place.ariaLabel}]` : `${b.tagName}:${b.innerText.trim()}`
         })
       ),
     /** 다른 곳에서 복사한 글을 붙여 넣는다 */
@@ -64,7 +64,15 @@ export const SHOTS = [
   { kind: 'slide', layout: 'cover-photo', lead: '울쎄라', title: '<b>통증</b>이 걱정될 때', prompt: '밝은 진료실' },
   { kind: 'slide', layout: '없는 레이아웃', title: '턱선', prompt: '턱선을 짚는 손' },
   { kind: 'slide', layout: 'summary', title: '**정리**', items, prompt: '쓰지 않을 그림' },
-  { kind: 'illustration', layout: 'definition', title: '피부의 단면', items, prompt: '피부 단면' }
+  {
+    kind: 'illustration',
+    layout: 'definition',
+    title: '피부의 단면',
+    items,
+    prompt: '피부 단면',
+    ratio: '16:9',
+    labels: ['표피', '진피', '표피']
+  }
 ]
 /** Gemini 대신 답한다. 받은 요청을 모으고, answer가 돌려주는 답을 보낸다 */
 export async function fakeGemini(page, answer) {

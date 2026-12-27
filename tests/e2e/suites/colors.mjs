@@ -44,11 +44,7 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
   }
   const files = await save('이 슬라이드', '전체 색')
   const names = Object.keys(files)
-  t(
-    '색마다 폴더',
-    names.length === 3 && names[0].startsWith('색 1 2B6496/') && names[1].startsWith('색 2 B5476A/'),
-    names
-  )
+  t('색마다 폴더', names.length === 3 && names[0].startsWith('01/') && names[1].startsWith('02/'), names)
   const sizes = new Set(Object.values(files).map(f => Buffer.from(f).toString('base64')))
   t('색마다 다른 그림', sizes.size === 3)
   t('저장해도 보던 색은 그대로', (await theme()).main === (await theme()).mains[2])

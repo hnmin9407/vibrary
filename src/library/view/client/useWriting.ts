@@ -4,7 +4,7 @@ import type { Writing } from '../../../writing/types'
 import { editDraft } from '../../draft'
 import type { Client } from '../../store'
 
-type Text = Exclude<keyof Writing, 'extras' | 'endings'>
+type Text = Exclude<keyof Writing, 'extras' | 'endings' | 'order'>
 
 export function useWriting(client: Client) {
   const writing = writingOf(client)

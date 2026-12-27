@@ -73,6 +73,11 @@
   --empty-back: rgb(150 160 205 / 0.24);
   --empty-front: rgb(150 160 205 / 0.36);
   --empty-mark: #fff;
+  /* 그림을 그리는 동안의 바탕과 그 위를 흐르는 색, 점과 글자 */
+  --thinking: #eef0f7;
+  --thinking-warm: #dcd9ee;
+  --thinking-cool: #c3d3ea;
+  --thinking-dot: #3d4663;
   /* 원고를 쓰는 종이. 블로그에 올라갈 모습이라 어두운 화면에서도 희다 */
   --paper: #fff;
   --paper-ink: #1a2036;
@@ -147,6 +152,10 @@
   --empty-back: rgb(190 196 220 / 0.14);
   --empty-front: rgb(190 196 220 / 0.24);
   --empty-mark: rgb(255 255 255 / 0.75);
+  --thinking: #2a2d36;
+  --thinking-warm: #413f58;
+  --thinking-cool: #35495f;
+  --thinking-dot: #d3d6de;
   --pick: #d3d6de;
   --pick-text: #f1f2f5;
   --pick-soft: #4a4e59;

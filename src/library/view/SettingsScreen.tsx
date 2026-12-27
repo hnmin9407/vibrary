@@ -2,9 +2,9 @@
 import { useState } from 'react'
 import { KeyRound, Sparkles } from 'lucide-react'
 import { toast } from '../../editor/store'
-import { Choice } from '../../editor/view/fields'
+import { SelectField } from '../../editor/view/SelectField'
 import { accountDraft, useAccount, type Account } from '../../writing/account'
-import { MODELS } from '../../writing/config'
+import { TASKS } from '../../writing/config'
 import { checkAccount, GeminiProblem } from '../../writing/gemini'
 import { BackupBlock } from './BackupBlock'
 import { Row } from './client/Row'
@@ -63,13 +63,16 @@ function GeminiBlock({ account }: { account: Account }) {
         </div>
       </Row>
       <Row Icon={Sparkles} label="모델">
-        <Choice
-          label="모델"
-          value={account.model}
-          options={MODELS}
-          set={model => accountDraft.edit({ model })}
-          reset={null}
-        />
+        {TASKS.map(({ task, name, models }) => (
+          <SelectField
+            key={task}
+            label={name}
+            value={account.models[task]}
+            groups={[{ options: models }]}
+            set={model => accountDraft.edit({ models: { ...account.models, [task]: model } })}
+            reset={null}
+          />
+        ))}
       </Row>
     </section>
   )

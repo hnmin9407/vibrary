@@ -28,7 +28,7 @@ export default async h => {
     })
   t('넣은 줄이 화면에서 다시 넘치지 않음', lines === count + 1, { lines, count })
   t('문장이 끝나면 줄을 바꿈', (await paper.locator('> p').first().innerText()).includes('있습니다. \n볼처럼'))
-  t('목록은 그대로', (await paper.locator('li br:not(.ProseMirror-trailingBreak)').count()) === 0)
+  t('목록도 줄을 바꿈', (await paper.locator('li br:not(.ProseMirror-trailingBreak)').count()) >= 3)
   await button('모바일 줄바꿈')
   t('다시 누르면 걷어 냄', (await breaks()) === 0 && (await blocks())[1] === text, await blocks())
   t('직접 바꾼 줄은 남음', (await blocks())[2] === 'P:직접\n바꾼 줄', await blocks())
@@ -41,4 +41,18 @@ export default async h => {
     '켜진 것을 알림',
     (await page.getByRole('button', { name: '모바일 줄바꿈' }).getAttribute('aria-pressed')) === 'true'
   )
+
+  // 붙여 읽는 말
+  await button('모바일 줄바꿈')
+  const pairs = ['두세 가지', '할 수 있', '세 번', '3 가지']
+  const filler = ['원인은', '크게', '보통', '치료', '방법을', '함께', '상황에', '따라']
+  const texts = pairs.flatMap(pair =>
+    filler.map((_, n) => `${filler.slice(0, n + 1).join(' ')} ${pair}습니다 그래서 확인합니다.`)
+  )
+  await block(1).click({ clickCount: 3 })
+  await paste('text/html', texts.map(text => `<p>${text}</p>`).join(''))
+  await button('모바일 줄바꿈')
+  const all = await paper.locator('> p').allInnerTexts()
+  t('줄을 바꾼 문단이 있음', all.filter(text => text.includes('\n')).length > 5, all)
+  t('붙여 읽는 말은 나누지 않음', !all.some(text => /(두세|수|세|3) *\n/.test(text)), all)
 }

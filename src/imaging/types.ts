@@ -1,8 +1,10 @@
 /** 원고로 만드는 이미지들. 만들기 전에 확인하고 고친다 */
 import type { Content } from '../editor/model/content'
+import type { Size } from '../editor/model/geometry'
+import type { SlideKind } from '../editor/model/types'
 
 /** slide: 글을 요약한 스튜디오 이미지, illustration: 메디컬 삽화, doctor: 병원 이미지. 올려 둔 것이 없으면 그린다 */
-export type ShotKind = 'slide' | 'illustration' | 'doctor'
+export type ShotKind = 'slide' | SlideKind
 export interface Shot {
   id: string
   kind: ShotKind
@@ -14,8 +16,24 @@ export interface Shot {
   prompt: string
   /** 직접 덧붙인 의견 */
   note?: string
+  /** 메디컬 삽화의 비율과, 그림 위에 이름을 붙일 부위들 */
+  ratio?: string
+  labels?: string[]
   /** 그림을 만들지 */
   on: boolean
+}
+/** 이름표가 가리킬 곳. 그림의 가로와 세로에서 차지하는 자리(0~1) */
+export interface Spot {
+  name: string
+  x: number
+  y: number
+}
+/** 만든 그림 */
+export interface Drawn {
+  src: string
+  /** 메디컬 삽화의 크기와 이름을 붙일 곳 */
+  size?: Size
+  spots?: Spot[]
 }
 export interface ImagePlan {
   id: string

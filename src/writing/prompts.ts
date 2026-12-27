@@ -74,6 +74,7 @@ ${facts([
 export function plansRequest(assignment: Assignment): Request {
   const recent = assignment.recent.map(({ title, opening }) => `- ${title}${opening && ` (${opening})`}`)
   return {
+    task: 'plans',
     system: SYSTEM,
     schema: PLANS_SCHEMA,
     input: `${material(assignment)}
@@ -92,6 +93,7 @@ ${sections.map(({ group, heading, gist }) => `${group && `[묶음] ${group}\n`}-
 맺음: ${closing}`
 
 export const draftRequest = (assignment: Assignment, plan: Plan): Request => ({
+  task: 'draft',
   system: SYSTEM,
   schema: DRAFT_SCHEMA,
   input: `${material(assignment)}

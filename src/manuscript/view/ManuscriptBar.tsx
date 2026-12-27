@@ -63,7 +63,7 @@ function DocxButton({ editor }: { editor: Editor }) {
     try {
       const { docxOf } = await import('../export/docx')
       const title = titleOf({ ...work, manuscript: editor.getJSON() })
-      download(`${fileName(`${title} 원고`)}.docx`, await docxOf(editor.state.doc, client))
+      download(`${fileName(`${title} 원고`)}.docx`, await docxOf(editor.state.doc, client, work.doc.theme))
     } catch {
       toast('저장하지 못함')
     }

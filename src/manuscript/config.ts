@@ -24,7 +24,7 @@ export const PLACES = [
 ]
 
 /** 모바일 화면에서 한 줄에 들어가는 글자의 폭(em). 모바일 종이(paper.css)의 폭과 글자 크기에서 나온다 */
-export const MOBILE_LINE = { paragraph: 20, quote: 15 }
+export const MOBILE_LINE = { paragraph: 20, quote: 15, indent: 1.6 }
 
 /** 새로 넣는 표. 첫 줄은 머리글 */
 const row = (cell: string) => ({

@@ -91,7 +91,7 @@ export function setGround(ground: Ground, scope: Scope) {
 export async function setRatio(to: Size) {
   await prepare()
   const { doc } = get()
-  commit(relaid(doc, { ...doc, w: to.w, h: to.h }, { adjust: s => ops.stretch(s, doc, to) }))
+  commit(relaid(doc, { ...doc, w: to.w, h: to.h }, { adjust: s => (s.h ? s : ops.stretch(s, doc, to)) }))
 }
 
 /* ---------- 레이아웃 ---------- */
@@ -107,7 +107,12 @@ export function moodSample(theme: Theme, size: Size) {
   return { slide: layoutSlide(defaultRef(MOOD_SAMPLE), {}, envOf({ ...size, theme })), theme }
 }
 /** 지금 슬라이드의 내용을 다른 레이아웃에 옮긴 모습 */
-export const relaidSlide = (id: string) => changeLayout(slide(), defaultRef(id), envOf(get().doc, slide()))
+export function relaidSlide(id: string) {
+  const s = slide()
+  // 그림에 맞춘 높이는 다른 레이아웃으로 바꾸면 버린다
+  const base = id === s.layout.id ? s : { ...s, h: undefined }
+  return changeLayout(base, defaultRef(id), envOf(get().doc, base))
+}
 export async function addLayout(id: string) {
   await prepare()
   addSlide(newSlide(id))
@@ -132,11 +137,17 @@ export async function setField(field: Field, on: boolean) {
 export async function draftDoc(
   theme: Theme,
   { w, h }: Size,
-  drafts: { layout: string; content: Content }[]
+  drafts: { layout: string; content: Content; h?: number }[]
 ): Promise<Doc> {
   await loadFonts(theme, PROMPT_TEXT + plain(JSON.stringify(drafts)))
   const doc: Doc = { v: 14, w, h, theme, slides: [] }
-  return { ...doc, slides: drafts.map(({ layout, content }) => layoutSlide(defaultRef(layout), content, envOf(doc))) }
+  return {
+    ...doc,
+    slides: drafts.map(({ layout, content, h: own }) => ({
+      ...layoutSlide(defaultRef(layout), content, envOf(doc, { h: own })),
+      ...(own && { h: own })
+    }))
+  }
 }
 export const starterDoc = (theme: Theme, size: Size) =>
   draftDoc(

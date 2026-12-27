@@ -2,9 +2,9 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { createDrafts } from '../drafts'
 import { readAccount, writeAccount, type Account } from '../storage/account'
-import { MODELS } from './config'
+import { DEFAULT_MODELS } from './config'
 
-export type { Account } from '../storage/account'
+export type { Account, Task } from '../storage/account'
 
 /** null: 아직 읽지 않음 */
 let account: Account | null = null
@@ -18,7 +18,10 @@ function set(next: Account) {
   for (const listener of listeners) listener()
 }
 export async function loadAccount() {
-  if (!account) set((await readAccount()) ?? { key: '', model: MODELS[0].value })
+  if (!account) {
+    const { key = '', models } = (await readAccount()) ?? {}
+    set({ key, models: { ...DEFAULT_MODELS, ...models } })
+  }
   return account!
 }
 async function editAccount(patch: Partial<Account>) {

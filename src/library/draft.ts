@@ -21,9 +21,9 @@ export function editBanners(id: string, ending: EndingId, change: Change) {
   const { banners } = latest(id)
   editDraft(id, { banners: { ...banners, [ending]: change(banners?.[ending] ?? []) } })
 }
-/** 올려 둘 이미지를 고른다. 여러 장을 한꺼번에 고를 수 있다 */
-export async function pickPhotos() {
-  const files = await pickFiles({ accept: 'image/*', multiple: true })
+/** 올려 둘 이미지를 고른다 */
+export async function pickPhotos({ multiple }: { multiple: boolean }) {
+  const files = await pickFiles({ accept: 'image/*', multiple })
   const read = await Promise.allSettled(files.map(readImage))
   const added = read.flatMap((r): ClinicPhoto[] => (r.status === 'fulfilled' ? [{ id: uid(), ...r.value }] : []))
   if (added.length < files.length) toast('읽을 수 없는 이미지')

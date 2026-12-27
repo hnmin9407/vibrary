@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { HISTORY_LIMIT, MERGE_MS, RATIOS, TOAST_MS } from '../config'
 import type { Doc, Rect, Slide } from '../model/types'
-import type { Size } from '../model/geometry'
+import { pageOf, type Size } from '../model/geometry'
 import type { Unit } from '../model/groups'
 import type { Guide } from '../model/snap'
 import { BLANK } from '../model/layout'
@@ -89,7 +89,8 @@ export const set = (patch: Partial<State>) => {
   notify()
 }
 export const slide = (doc = state.doc) => doc.slides.find(s => s.id === state.cur)!
-export const size = (): Size => ({ w: state.doc.w, h: state.doc.h })
+/** 지금 슬라이드의 크기 */
+export const size = (): Size => pageOf(state.doc, slide())
 /** 바뀐 것이 없으면 같은 문서를 돌려줘 되돌리기에 빈 단계가 남지 않는다 */
 export const withSlide = (s: Slide, doc = state.doc): Doc =>
   s === slide(doc) ? doc : { ...doc, slides: doc.slides.map(o => (o.id === s.id ? s : o)) }

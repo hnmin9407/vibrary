@@ -62,14 +62,6 @@
   border-radius: var(--round-medium);
   box-shadow: var(--thumb-shadow);
 }
-.shot > div:first-child > span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--panel) 75%, transparent);
-  font-weight: 600;
-}
 .shot header {
   display: flex;
   align-items: center;
@@ -82,9 +74,16 @@
   font-size: var(--text-sample);
 }
 .shot p {
+  white-space: pre-line;
   margin: 0 0 14px;
   line-height: 1.6;
   color: var(--sub);
+}
+.fix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  align-items: end;
+  gap: 8px;
 }
 .shot .toggle {
   width: auto;

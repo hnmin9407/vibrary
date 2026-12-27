@@ -31,7 +31,7 @@
 | `manuscript/export/` | 네이버에 붙여 넣을 본문과 .docx | 화면 |
 | `manuscript/view/` | 원고 화면. 편집은 Tiptap(ProseMirror)이 맡는다 | |
 | `writing/` | 구성안과 초안. Gemini 요청(`gemini.ts`), 부탁하는 말(`prompts.ts`), 답의 모양(`schemas.ts`), 답을 원고로 바꾸기(`toManuscript.ts`) | 슬라이드 |
-| `imaging/` | 원고로 이미지 만들기. 원고 읽기(`source.ts`), 부탁하는 말(`request.ts`), 슬라이드로 바꾸기(`shots.ts`), 진행(`job.ts`), 편집 화면의 사진 칸 하나를 다시 그리기(`redraw.ts`). 모델과 쓸 수 있는 레이아웃은 `config.ts` | 편집기 상태 |
+| `imaging/` | 원고로 이미지 만들기. 원고 읽기(`source.ts`), 부탁하는 말(`request.ts`), 슬라이드로 바꾸기(`shots.ts`), 진행(`job.ts`), 편집 화면의 사진 칸 하나를 다시 그리기(`redraw.ts`), 메디컬 삽화의 여백 자르기(`crop.ts`)와 이름표(`labels.ts`). 모델과 쓸 수 있는 레이아웃은 `config.ts` | 편집기 상태 |
 | `writing/guides/` | 글 종류별 지침. Gemini에 그대로 보낸다 | |
 | `useAutosave.ts` | 불러오기와 자동 저장. 원고와 슬라이드가 함께 쓴다 | 무엇을 저장하는지 |
 | `App.tsx`, `library/place.ts` | 주소에 따라 블로그 메뉴, 거래처 메뉴, 편집 창을 연다. 알림(`Toast`)과 툴팁은 여기에 하나만 둔다 | |

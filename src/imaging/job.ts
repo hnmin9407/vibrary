@@ -1,14 +1,17 @@
 /** 작업마다의 이미지 만들기. 창을 닫거나 원고 탭에 다녀와도 이어지고, 만든 그림은 편집을 시작할 때 저장한다 */
 import { useSyncExternalStore } from 'react'
+import type { Slide } from '../editor/model/types'
 import { toast } from '../editor/store'
 import { clientOf, editBrief, openManuscript, openWork, saveWork, workOf } from '../library/store'
 import { writingOf } from '../writing/assignment'
 import { draw, generate, GeminiProblem } from '../writing/gemini'
-import { AT_ONCE } from './config'
+import { AT_ONCE, LOGO_FOOT } from './config'
+import { crop } from './crop'
+import { findSpots } from './labels'
 import { shotsRequest, type ShotsAnswer } from './request'
-import { askOf, docOf, planOf, promptOf, ratioFor, withPicture } from './shots'
+import { askOf, changeOf, docOf, planOf, promptOf, ratioFor, withPicture } from './shots'
 import { sourceOf } from './source'
-import type { ImagePlan, Shot } from './types'
+import type { Drawn, ImagePlan, Shot } from './types'
 
 interface Job {
   /** 구성을 받는 중 */
@@ -20,7 +23,7 @@ interface Job {
   /** 구성이나 그림을 부탁한 때 */
   since: number
   /** 이미지의 id마다 만든 그림 */
-  pictures: Record<string, string>
+  pictures: Record<string, Drawn>
   control: AbortController
 }
 const IDLE: Job = { planning: false, drawing: [], total: 0, since: 0, pictures: {}, control: new AbortController() }
@@ -46,9 +49,9 @@ window.addEventListener('beforeunload', e => {
 })
 
 const planIn = (id: string) => workOf(id)?.brief?.images
-/** 이 작업의 디자인과 거래처의 병원 이미지로 만든 슬라이드들 */
-export const planDoc = async (id: string, plan: ImagePlan) =>
-  docOf(plan, await openWork(id), clientOf(workOf(id)!.clientId)!.photos)
+/** 이 작업의 디자인과 거래처의 병원 이미지, 만든 그림으로 이룬 슬라이드들 */
+export const planDoc = async (id: string, plan: ImagePlan, pictures: Job['pictures']) =>
+  docOf(plan, await openWork(id), { photos: clientOf(workOf(id)!.clientId)!.photos, pictures })
 export const reason = (e: unknown) => (e instanceof GeminiProblem ? e.message : '만들지 못함')
 
 export function stop(id: string) {
@@ -78,22 +81,37 @@ export const editPlan = (id: string, patch: Partial<ImagePlan>) =>
 export const editShot = (id: string, shot: string, patch: Partial<Shot>) =>
   editPlan(id, { shots: planIn(id)!.shots.map(s => (s.id === shot ? { ...s, ...patch } : s)) })
 
+/** 이미지 하나를 그린다. change를 주면 앞서 만든 그림을 그 말대로 고친다 */
+async function drawOne(id: string, plan: ImagePlan, shot: Shot, slide: Slide, signal: AbortSignal, change?: string) {
+  const { ratio, kind, labels = [] } = shot
+  const drawing = change
+    ? { input: changeOf(change), picture: jobOf(id).pictures[shot.id].src }
+    : { input: promptOf(askOf(plan, shot), kind), ratio: ratio ?? ratioFor(slide) }
+  const src = await draw(drawing, signal)
+  if (!ratio) return { src }
+  const cropped = await crop(src, workOf(id)?.doc.theme.logo ? LOGO_FOOT : 0)
+  const spots = await findSpots(cropped.src, labels, signal).catch(() => {
+    if (!signal.aborted) toast('이름표를 달지 못함')
+    return []
+  })
+  return { ...cropped, spots }
+}
 /** 고른 이미지의 그림을 몇 장씩 나누어 그린다. 실패한 것은 비워 두고 나머지를 이어 간다 */
-export async function drawShots(id: string, ids: string[]) {
+export async function drawShots(id: string, ids: string[], change?: string) {
   const control = new AbortController()
   const plan = planIn(id)!
   set(id, { drawing: ids, total: ids.length, since: Date.now(), control })
   const problems: unknown[] = []
   try {
-    const { slides } = await planDoc(id, plan)
+    const { slides } = await planDoc(id, plan, {})
     const queue = [...ids]
     const work = async () => {
       for (let next = queue.shift(); next && !control.signal.aborted; next = queue.shift()) {
         const shot = next
         const at = plan.shots.findIndex(s => s.id === shot)
         try {
-          const src = await draw(promptOf(askOf(plan, plan.shots[at])), ratioFor(slides[at]), control.signal)
-          if (!control.signal.aborted) set(id, { pictures: { ...jobOf(id).pictures, [shot]: src } })
+          const drawn = await drawOne(id, plan, plan.shots[at], slides[at], control.signal, change)
+          if (!control.signal.aborted) set(id, { pictures: { ...jobOf(id).pictures, [shot]: drawn } })
         } catch (e) {
           problems.push(e)
         }
@@ -112,11 +130,10 @@ export async function drawShots(id: string, ids: string[]) {
 export async function finish(id: string) {
   const plan = planIn(id)!
   try {
-    const doc = await planDoc(id, plan)
-    const { pictures } = jobOf(id)
+    const doc = await planDoc(id, plan, jobOf(id).pictures)
     const slides = doc.slides.map((s, i) => {
       const shot = plan.shots[i]
-      return withPicture(s, pictures[shot.id], shot.prompt ? askOf(plan, shot) : undefined)
+      return withPicture(s, undefined, shot.prompt ? askOf(plan, shot) : undefined)
     })
     await saveWork(id, 'doc', { ...doc, slides })
     drop(id)

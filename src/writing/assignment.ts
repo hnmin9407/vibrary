@@ -1,5 +1,8 @@
 /** 열린 작업에서 글을 부탁할 때 넘길 것들을 모은다 */
 import { clientOf, library, titleOf, workOf, type Client } from '../library/store'
+import type { Theme } from '../editor/model/theme'
+import { ENDINGS } from '../manuscript/endings'
+import { wornBy } from '../manuscript/places'
 import { NEW_BRIEF, NEW_WRITING, RECENT_WORKS } from './config'
 import type { Assignment } from './prompts'
 import type { Brief, Extras, Writing } from './types'
@@ -39,9 +42,19 @@ export function assignmentOf(workId: string): Assignment {
     writing: writingOf(client),
     brief,
     extras: extrasOf(client, brief),
-    slides: work.doc.slides.length,
+    slides: work.doc.slides.filter(s => !s.kind).length,
     photos: freshPhotos(client, workId),
     banners: client.banners ?? {},
     recent
   }
+}
+
+/** 거래처의 원고 하단에 켜 둔 이미지들 */
+export function endingPictures(client: Client, theme: Theme) {
+  const { endings, order } = writingOf(client)
+  return order
+    .filter(id => endings[id].on)
+    .flatMap(id =>
+      (client.banners?.[id] ?? []).map(photo => ({ name: ENDINGS[id].name, src: wornBy(photo, theme).src }))
+    )
 }

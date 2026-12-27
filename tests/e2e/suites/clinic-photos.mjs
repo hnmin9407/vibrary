@@ -90,8 +90,9 @@ export default async h => {
   await go(`#/work/${await page.evaluate(() => B.library().works[0].id)}/manuscript`)
   await draft()
   t('초안의 병원 이미지 자리에 들어감', (await placed())[0] === first, await placed())
-  const spot = page.locator('.writer .spot', { hasText: '병원 이미지' })
+  const spot = page.locator('.writer .spot[aria-label="병원 이미지"]')
   t('원고에서 사진이 보임', (await spot.locator('img.cover').count()) === 1)
+  t('사진이 있으면 이름을 적지 않음', (await spot.innerText()).trim() === '')
   t('사진은 700px 폭으로', (await spot.locator('img.cover').evaluate(e => e.clientWidth)) === 700)
   const last = page.locator('.writer .spot').last()
   t('맨 아래에 의료법 준수 이미지', (await last.locator('img.cover').count()) === 1)
@@ -112,6 +113,109 @@ export default async h => {
   await page.evaluate(() => B.addWork(B.library().clients[0].id))
   await draft()
   t('다른 글에는 덜 쓴 사진부터', (await placed())[1] === first, await placed())
+
+  // 색마다의 이미지와 하단의 순서
+  await button('작업 닫기')
+  await page.locator('.window').waitFor({ state: 'detached' })
+  await page.evaluate(async () => {
+    const { id, theme } = B.library().clients[0]
+    await B.saveClient(id, { theme: { ...theme, main: '#2b6496', mains: ['#2b6496', '#c2552d'] } })
+  })
+  await go('#/client')
+  await page.reload()
+  await page.getByRole('tab', { name: '블로그' }).click()
+  t('병원 이미지에는 색을 나누지 않음', (await list.getByRole('button', { name: '색 2 이미지' }).count()) === 0)
+  const [colored] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    legal.getByRole('button', { name: '색 2 이미지' }).click()
+  ])
+  await colored.setFiles([await picture('e.png', 'orange')])
+  await legal.locator('img').nth(1).waitFor()
+  const grips = page.locator('[data-grip]')
+  const ids = () => grips.evaluateAll(all => all.map(e => e.ariaLabel.replace(' 순서 바꾸기', '')))
+  const before = await ids()
+  await grips.last().focus()
+  await page.keyboard.press('ArrowUp')
+  t('글쇠로 순서를 바꿈', (await ids()).at(-2) === before.at(-1), await ids())
+  await grips.nth(0).evaluate(e => e.scrollIntoView({ block: 'start' }))
+  const from = await grips.nth(0).boundingBox()
+  const to = await grips.nth(1).boundingBox()
+  await page.mouse.move(from.x + 10, from.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 10, from.y + 30, { steps: 4 })
+  await page.mouse.move(to.x + 10, to.y + 60, { steps: 20 })
+  await wait(300)
+  await page.mouse.up()
+  await wait(300)
+  t('끌어서 순서를 바꿈', (await ids())[1] === before[0], await ids())
+  const wanted = await ids()
+  await button('저장')
+  await wait(400)
+  await page.reload()
+  await page.getByRole('tab', { name: '블로그' }).click()
+  await legal.locator('img').nth(1).waitFor()
+  t('순서와 색 이미지가 남음', (await ids()).join() === wanted.join(), await ids())
+  await page.evaluate(() => B.addWork(B.library().clients[0].id))
+  await draft()
+  const endings = await page.evaluate(() =>
+    B.library()
+      .works.at(-1)
+      .manuscript.content.filter(n => n.type === 'place')
+      .map(n => n.attrs.name)
+  )
+  t(
+    '초안의 하단이 그 순서',
+    wanted.filter(name => endings.includes(name)).join() === endings.filter(name => wanted.includes(name)).join(),
+    endings
+  )
+  const legalSpot = page.locator('.writer .spot[aria-label="의료법 준수 이미지"] img.cover')
+  const shown = () => legalSpot.getAttribute('src')
+  const basic = await shown()
+  await page.evaluate(async () => {
+    const { id, doc } = B.library().works.at(-1)
+    await B.saveWork(id, 'doc', { ...doc, theme: { ...doc.theme, main: '#c2552d' } })
+  })
+  await wait(300)
+  t('작업의 색에 맞는 이미지', (await shown()) !== basic)
+  await button('작업 닫기')
+  await page.locator('.window').waitFor({ state: 'detached' })
+  await go(`#/work/${await page.evaluate(() => B.library().works[1].id)}/manuscript`)
+  await page.locator('.writer[aria-busy=false]').waitFor()
+
+  // 보관함에서 모두 저장
+  await button('작업 닫기')
+  await page.locator('.window').waitFor({ state: 'detached' })
+  await go('#/')
+  const count = await page.evaluate(async () => {
+    const { theme } = B.library().clients[0]
+    const work = B.library().works[0]
+    await B.saveWork(work.id, 'doc', {
+      ...work.doc,
+      theme: { ...work.doc.theme, main: theme.main, mains: theme.mains }
+    })
+    return work.doc.slides.length
+  })
+  await page.locator('.work-tile').first().click({ button: 'right' })
+  const [zip] = await Promise.all([
+    page.waitForEvent('download', { timeout: 40000 }),
+    page.getByRole('menuitem', { name: '이미지 저장' }).click()
+  ])
+  const saved = unzipSync(readFileSync(await zip.path()))
+  const paths = Object.keys(saved)
+  const common = paths.filter(name => name.endsWith('의료법 준수 이미지.png'))
+  t(
+    '색마다 폴더에 슬라이드와 하단 이미지',
+    ['01/', '02/'].every(folder => paths.filter(name => name.startsWith(folder)).length === count + 1) &&
+      paths.length === (count + 1) * 2,
+    paths
+  )
+  t(
+    '하단 이미지는 색에 맞는 것으로',
+    common.length === 2 && Buffer.compare(Buffer.from(saved[common[0]]), Buffer.from(saved[common[1]])) !== 0,
+    common
+  )
+  await go(`#/work/${await page.evaluate(() => B.library().works[1].id)}/manuscript`)
+  await page.locator('.writer[aria-busy=false]').waitFor()
 
   // 원고 하단이 세 가지뿐이던 때의 거래처
   const old = await page.evaluate(async () => {

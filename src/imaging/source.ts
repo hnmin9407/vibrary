@@ -1,7 +1,7 @@
 /** 저장한 원고를 AI에 보낼 글로 바꾼다 */
 import type { JSONContent } from '@tiptap/core'
 import { SLIDE_COUNT } from './config'
-import { CLINIC_PLACE } from '../manuscript/places'
+import { kindOf } from '../manuscript/places'
 import { titleIn } from '../manuscript/title'
 import type { ShotKind } from './types'
 
@@ -13,9 +13,6 @@ export interface Source {
   /** 원고에 넣은 병원 이미지의 id. 그리지 않고 그대로 쓴다 */
   photos: string[]
 }
-const KIND_OF: Record<string, ShotKind> = { '메디컬 삽화': 'illustration', [CLINIC_PLACE]: 'doctor' }
-const kindOf = (name: string | null) => (name ? KIND_OF[name] : 'slide')
-
 const inline = ({ type, text, content = [] }: JSONContent): string =>
   type === 'hardBreak' ? '\n' : (text ?? content.map(inline).join(''))
 

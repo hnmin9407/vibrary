@@ -156,8 +156,13 @@ export interface AsideItem {
   content: Item
   looks: Record<string, Partial<El>>
 }
+/** 스튜디오 이미지가 아닌 슬라이드의 종류. 원고의 같은 이름 자리에 보인다 */
+export type SlideKind = 'illustration' | 'doctor'
 export interface Slide {
   id: string
+  kind?: SlideKind
+  /** 그림에 맞춘 높이. 없으면 글 전체의 높이 */
+  h?: number
   /** 글 전체의 디자인과 다르게 정한 값 */
   look?: Partial<Theme>
   bg: string

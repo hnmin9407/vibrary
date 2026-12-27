@@ -20,11 +20,21 @@ export const TagRow = ({ value, set, ...head }: FieldRowProps<string>) => (
   </Row>
 )
 interface ToggleRowProps extends FieldRowProps<boolean> {
+  /** 차례를 바꾸는 손잡이 */
+  grip?: ReactNode
   /** 켰을 때 아래에 보이는 칸 */
   children?: ReactNode
 }
-export const ToggleRow = ({ value, set, children, ...head }: ToggleRowProps) => (
-  <Row {...head} aside={<Toggle label={head.label} named={false} value={value} set={set} reset={null} />}>
+export const ToggleRow = ({ value, set, grip, children, ...head }: ToggleRowProps) => (
+  <Row
+    {...head}
+    aside={
+      <div className="row-actions">
+        {grip}
+        <Toggle label={head.label} named={false} value={value} set={set} reset={null} />
+      </div>
+    }
+  >
     {value && children}
   </Row>
 )

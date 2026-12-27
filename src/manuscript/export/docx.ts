@@ -1,11 +1,11 @@
 /** 원고를 .docx로 만든다. 블록 사이는 빈 줄로 띄운다 */
 import * as D from 'docx'
 import type { Node } from '@tiptap/pm/model'
-import type { Picture } from '../../editor/model/theme'
+import type { Picture, Theme } from '../../editor/model/theme'
 import type { Client } from '../../library/store'
 import { blocksOf } from '../blocks'
 import { DOCX, type QuoteLook } from '../config'
-import { isImage, photosFor, placeName } from '../places'
+import { isImage, photoFor, placeName } from '../places'
 
 /** 글자 크기는 반 포인트, 나머지 길이는 1/20포인트로 적는다 */
 const HALF_POINTS = 2
@@ -104,15 +104,15 @@ function picture({ src, w, h }: Picture) {
     transformation: { width, height: Math.round((h * width) / w) }
   })
 }
-/** client: 올려 둔 이미지를 읽을 거래처 */
-export function docxOf(doc: Node, client: Client) {
+/** client, theme: 올려 둔 이미지를 읽을 거래처와 작업의 디자인 */
+export function docxOf(doc: Node, client: Client, theme: Theme) {
   const title = doc.firstChild!.textContent
   let images = 0
   const blocks = blocksOf(doc).flatMap(({ node }, i) => {
     if (node.type.name !== 'place') return [...toDocx(node, i), BLANK()]
     if (isImage(node)) images++
     const label = placeName(node, images)
-    const photo = photosFor(node.attrs.name, client).find(p => p.id === node.attrs.photo)
+    const photo = photoFor(node, client, theme)
     const run = isImage(node) ? { text: `[${label}]` } : { text: label, color: hex(DOCX.place) }
     return [
       new D.Paragraph({ alignment: ALIGN.center, children: [photo ? picture(photo) : new D.TextRun(run)] }),

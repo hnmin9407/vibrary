@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react'
 import { STAGE_ROOM, ZOOM } from '../../config'
-import { clamp } from '../../model/geometry'
+import { clamp, pageOf } from '../../model/geometry'
 import { slide, useEditor, useSlide } from '../../store'
 import { placeImage } from '../../actions'
 import { ContextMenu, type MenuAt } from '../ContextMenu'
 import { SlideView } from '../slide/SlideView'
+import { Drawings } from '../../../imaging/view/Drawings'
 import { Overlay } from './Overlay'
 import { candidates } from './picking'
 import { usePhotoWheel } from './usePhotoWheel'
@@ -15,7 +16,9 @@ export function Stage({ zoom, onFit }: { zoom: number | null; onFit: (scale: num
   const area = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const s = useSlide()
-  const { w, h, theme } = useEditor(state => state.doc)
+  const doc = useEditor(state => state.doc)
+  const { theme } = doc
+  const { w, h } = pageOf(doc, s)
   const editing = useEditor(state => state.editing)
   const framing = useEditor(state => state.framing)
   const [fit, setFit] = useState(ZOOM.fitMax)
@@ -72,6 +75,7 @@ export function Stage({ zoom, onFit }: { zoom: number | null; onFit: (scale: num
     >
       <div className="page" ref={page} style={{ width: w * scale, height: h * scale }}>
         <SlideView slide={s} theme={theme} w={w} h={h} scale={scale} live editing={editing} caret={pointer.caret} />
+        <Drawings slide={s} scale={scale} />
         <Overlay scale={scale} />
       </div>
       {menu && <ContextMenu at={menu} close={() => setMenu(null)} />}

@@ -1,9 +1,12 @@
-import type { Align, El, Measure, Rect } from './types'
+import type { Align, Doc, El, Measure, Rect, Slide } from './types'
 
 export interface Size {
   w: number
   h: number
 }
+
+/** 슬라이드 한 장의 크기 */
+export const pageOf = ({ w, h }: Pick<Doc, 'w' | 'h'>, slide: Pick<Slide, 'h'>): Size => ({ w, h: slide.h ?? h })
 
 export const right = (r: Rect) => r.x + r.w
 export const bottom = (r: Rect) => r.y + r.h

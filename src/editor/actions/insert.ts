@@ -58,13 +58,13 @@ interface ImageOptions {
 }
 /** 사진을 바꾸면 자리와 크기는 처음으로 돌아간다 */
 const fresh = (src: string) => ({ src, px: PHOTO_CENTER, py: PHOTO_CENTER, zoom: undefined })
-/** 만드는 동안 다른 슬라이드로 옮겨 갔어도 그 사진 칸에 넣는다. 칸이 없어졌으면 false */
-export function fillImage(id: string, src: string) {
+/** keep: 보이는 부분과 크기를 그대로 둔다. 만드는 동안 다른 슬라이드로 옮겨 갔어도 그 사진 칸에 넣는다. 칸이 없어졌으면 false */
+export function fillImage(id: string, src: string, { keep = false } = {}) {
   finishEdit()
   const { doc } = get()
   const at = doc.slides.findIndex(s => elOf(s, id))
   if (at < 0) return false
-  commit({ ...doc, slides: doc.slides.with(at, patchEl(doc.slides[at], id, fresh(src))) })
+  commit({ ...doc, slides: doc.slides.with(at, patchEl(doc.slides[at], id, keep ? { src } : fresh(src))) })
   return true
 }
 export async function placeImage(file: File, { replace, at, logo, shared, backdrop }: ImageOptions = {}) {

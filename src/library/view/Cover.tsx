@@ -1,5 +1,6 @@
 /** 작업의 첫 슬라이드. 보이는 곳에 왔을 때 사진을 읽어 그린다 */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { pageOf } from '../../editor/model/geometry'
 import type { Doc } from '../../editor/model/types'
 import { SlideView } from '../../editor/view/slide/SlideView'
 import { useWidth } from '../../editor/view/useWidth'
@@ -24,11 +25,10 @@ export function Cover({ doc }: { doc: Doc }) {
       observer.disconnect()
     }
   }, [doc])
+  const { w, h } = pageOf(doc, doc.slides[0])
   return (
-    <span className="cover" ref={box} style={{ '--ratio': doc.w / doc.h } as CSSProperties}>
-      {drawn && (
-        <SlideView slide={drawn.slides[0]} theme={drawn.theme} w={drawn.w} h={drawn.h} scale={width / drawn.w} />
-      )}
+    <span className="cover" ref={box} style={{ '--ratio': w / h } as CSSProperties}>
+      {drawn && <SlideView slide={drawn.slides[0]} theme={drawn.theme} w={w} h={h} scale={width / w} />}
     </span>
   )
 }

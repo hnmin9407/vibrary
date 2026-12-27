@@ -1,13 +1,16 @@
 /** 보관함의 메뉴에 들어가는 것들 */
 import { Plus } from 'lucide-react'
 import { saveImages } from '../../editor/export'
+import { mainsOf, type Theme } from '../../editor/model/theme'
 import { toast } from '../../editor/store'
 import type { MenuItem } from '../../editor/view/Menu'
+import { endingPictures } from '../../writing/assignment'
 import { duplicate, hold, removeAll, type Items } from '../clipboard'
 import { goWork } from '../place'
 import {
   addFolder,
   addWork,
+  clientOf,
   editFolder,
   lastPart,
   moveWork,
@@ -33,10 +36,16 @@ export function newItems(clients: Client[]): MenuItem[] {
   ]
 }
 
+/** 모든 슬라이드와 하단 공통 이미지를 모든 색으로 저장한다 */
 async function saveAll(works: Work[]) {
   toast('저장 중')
   try {
-    for (const work of works) await saveImages(await openWork(work.id), titleOf(work))
+    for (const work of works) {
+      const doc = await openWork(work.id)
+      const client = clientOf(work.clientId)!
+      const extrasFor = (theme: Theme) => endingPictures(client, theme)
+      await saveImages(doc, titleOf(work), { mains: mainsOf(doc.theme), extrasFor })
+    }
   } catch {
     toast('저장하지 못함')
   }

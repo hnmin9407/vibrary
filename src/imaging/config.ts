@@ -1,6 +1,5 @@
 import type { ShotKind } from './types'
 
-export const IMAGE_MODEL = 'gemini-nano-banana-3'
 export const IMAGE_SIZE = '1K'
 /** 모델이 그릴 수 있는 가로세로 비율. 그림이 들어갈 자리와 가장 가까운 것을 쓴다 */
 export const RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9']
@@ -15,18 +14,34 @@ export const KIND_NAMES: Record<ShotKind, string> = {
   doctor: '병원 이미지'
 }
 export const COVER_LAYOUT = 'cover-photo'
-/** 이보다 긴 원고 제목은 줄여서 썸네일에 쓴다 */
-export const COVER_TITLE_MAX = 30
+/** 썸네일에 쓰는, 원고 제목을 줄인 글의 길이 */
+export const COVER_TITLE_MAX = 26
 /** 그림만 가득 차는 레이아웃 */
 export const WHOLE_LAYOUT = 'blank'
 /** 메디컬 삽화는 그림 하나로 만들고, 겹친 층에 이름을 붙일 때만 레이아웃에 넣는다 */
 export const ILLUSTRATION_LAYOUTS = [WHOLE_LAYOUT, 'layers']
 
+/** 메디컬 삽화의 비율. 첫째가 기본 */
+export const ILLUSTRATION_RATIOS = ['3:2', '4:3', '16:9', '1:1']
+/** 삽화 하나에 붙이는 이름표의 수 */
+export const LABELS_MAX = 4
+
+/** 삽화 아래에 로고가 놓일 만큼 비우는 높이. 폭에 견준 비율 */
+export const LOGO_FOOT = 0.11
+
 /** 모든 그림에 함께 보내는 말 */
-export const STYLE = `한국 병원 블로그에 쓰는 밝고 차분한 이미지. 부드러운 자연광, 깨끗한 배경, 절제된 색.
-글자, 숫자, 로고, 워터마크를 넣지 않는다.
-사람은 누구인지 알아볼 수 없게 손, 뒷모습, 옆모습 일부만 보인다.
+const RULES = `글자, 숫자, 로고, 워터마크를 넣지 않는다.
 시술 전후 비교, 피, 상처, 과장된 효과를 그리지 않는다.`
+const PHOTO_STYLE = `한국 병원 블로그에 쓰는 밝고 차분한 이미지. 부드러운 자연광, 깨끗한 배경, 절제된 색.
+사람은 누구인지 알아볼 수 없게 손, 뒷모습, 옆모습 일부만 보인다.
+${RULES}`
+export const STYLES: Record<ShotKind, string> = {
+  slide: PHOTO_STYLE,
+  doctor: PHOTO_STYLE,
+  illustration: `한국 병원 블로그에 쓰는 깔끔한 의학 삽화. 절제된 색, 부드러운 명암, 무늬와 그림자가 없는 한 가지 흰 배경.
+그림은 가운데에 크게 두고 좌우에 빈 자리를 남긴다. 화살표, 가리키는 선, 테두리를 그리지 않는다.
+${RULES}`
+}
 
 /** AI가 고를 수 있는 레이아웃과 쓰임새. 항목마다 사진이 들어가는 레이아웃은 넣지 않는다 */
 export const LAYOUT_USES: Record<string, string> = {

@@ -1,15 +1,16 @@
 /** 레이아웃을 다시 배치하는 데 필요한 지금 문서의 정보 */
 import type { Doc, Slide } from '../model/types'
 import { build, contentOf, initialSlide, rebase, type Change, type Env, type Initial } from '../model/layout'
+import { pageOf } from '../model/geometry'
 import { themeOf } from '../model/theme/look'
 import { MOODS } from '../model/theme/moods'
 import { textMeasurer } from '../richtext'
 import { get, slide, toast } from './state'
 
 /** 슬라이드를 주지 않으면 글 전체의 디자인 */
-export function envOf({ w, h, theme: shared }: Pick<Doc, 'w' | 'h' | 'theme'>, s: Pick<Slide, 'look'> = {}): Env {
-  const theme = themeOf(shared, s)
-  return { size: { w, h }, theme, mood: MOODS[theme.mood], measure: textMeasurer(theme) }
+export function envOf(doc: Pick<Doc, 'w' | 'h' | 'theme'>, s: Pick<Slide, 'look' | 'h'> = {}): Env {
+  const theme = themeOf(doc.theme, s)
+  return { size: pageOf(doc, s), theme, mood: MOODS[theme.mood], measure: textMeasurer(theme) }
 }
 
 const cached = new WeakMap<Slide, { doc: Doc; value: Initial }>()

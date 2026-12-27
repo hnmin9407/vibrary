@@ -1,4 +1,5 @@
 /** 이미지를 시작하지 않은 작업의 이미지 탭: 직접 만들기와 AI로 만들기 */
+import { crops, redraws } from './start-images-parts.mjs'
 import { fakeGemini, openManuscript, SHOTS } from './writing.mjs'
 
 const DOT = 'R0lGODlhAQABAAAAACwAAAAAAQABAAA='
@@ -51,7 +52,8 @@ export default async h => {
 }
 
 /** 문단 하나를 쓴 작업에서 시작한다 */
-async function aiImages({ page, t, tab, button, ready, wait }) {
+async function aiImages(h) {
+  const { page, t, tab, button, ready, wait } = h
   const place = (name, note) => ({ type: 'place', attrs: { name, note } })
   await page.evaluate(
     async extra => {
@@ -74,21 +76,40 @@ async function aiImages({ page, t, tab, button, ready, wait }) {
     const { id } = B.library().clients[0]
     await B.saveClient(id, { photos: [{ id: 'p1', src, w: 1, h: 1 }] })
   }, `data:image/gif;base64,${DOT}`)
+  const spots = name => page.locator(`.writer .spot[aria-label="${name}"]`)
   let answer = {}
-  const asked = await fakeGemini(page, ({ response_format: { type } }) =>
-    type === 'image' ? { image: DOT, ...answer } : { json: { shots: SHOTS } }
-  )
+  const parts = [
+    { name: '표피', box_2d: [100, 100, 200, 300] },
+    { name: '진피', box_2d: [500, 700, 600, 900] }
+  ]
+  const asked = await fakeGemini(page, ({ response_format: { type, schema } }) => {
+    if (type === 'image') return { image: DOT, ...answer }
+    return { json: schema.properties.parts ? { parts } : { shots: SHOTS } }
+  })
+  const drawings = () => asked.filter(a => a.response_format.type === 'image')
+  /** 그림을 부탁한 글 */
+  const wordsOf = ({ input }) => (typeof input === 'string' ? input : input[0].text)
   await page.evaluate(() => (location.hash = '#/settings'))
   await page.locator('.settings').getByLabel('인증키', { exact: true }).fill('test-key')
   await button('저장')
   await page.evaluate(() => (location.hash = `#/work/${B.library().works.at(-1).id}`))
+  await page.reload()
+  await tab('작업', '원고')
+  const notes = page.locator('.writer .spot').getByLabel('담을 내용')
+  await notes.first().waitFor()
+  t(
+    '이미지를 만들기 전에는 담을 내용만',
+    (await notes.count()) === 5 && (await page.locator('.writer .slide').count()) === 0,
+    await notes.count()
+  )
+  await tab('작업', '이미지')
   await button('AI로 만들기')
 
   // 구성
   const shots = page.locator('.shot')
   await shots.first().waitFor()
   const { input } = asked.at(-1)
-  t('썸네일에 쓸 제목을 알림', input.includes('그대로 쓴다: <b>울쎄라</b> 통증'), input)
+  t('썸네일 제목은 줄여 달라고 부탁', input.includes('"<b>울쎄라</b> 통증"을 26자 이내로 요약'), input)
   t('원고를 보냄', /첫 문단/.test(input) && /\[메디컬 삽화: 피부 단면\]/.test(input) && !/지도/.test(input), input)
   t('장수를 알림', /slide: 3장\n- illustration: 1장\n- doctor: 1장/.test(input), input)
   const names = await shots.evaluateAll(all => all.map(e => e.ariaLabel))
@@ -135,17 +156,40 @@ async function aiImages({ page, t, tab, button, ready, wait }) {
   answer = {}
   await button('1장 생성')
   await page.getByRole('button', { name: '다시 생성' }).nth(2).waitFor()
-  const cover = asked.find(a => a.input.includes('창가의 화분'))
+  const cover = drawings().find(a => wordsOf(a).includes('창가의 화분'))
   t('원고의 프롬프트에 의견을 덧붙임', /밝은 진료실[\s\S]*차분하게\n창가의 화분$/.test(cover?.input), asked)
   t(
     '그 이미지의 의견은 다른 이미지에 보내지 않음',
-    asked.filter(a => a.input.includes('창가의 화분')).length === 1 && asked.every(a => a.input.includes('차분하게'))
+    drawings().filter(a => wordsOf(a).includes('창가의 화분')).length === 1 &&
+      drawings().every(a => wordsOf(a).includes('차분하게'))
   )
   t('자리에 맞는 비율', cover?.response_format.aspect_ratio !== undefined && cover.store === false, cover)
-  t('끈 것은 그리지 않고, 멈춘 것만 다시 그림', asked.length === 4, asked.length)
+  t('끈 것은 그리지 않고, 멈춘 것만 다시 그림', drawings().length === 4, drawings().length)
+  t(
+    '메디컬 삽화는 고른 비율로',
+    drawings().some(a => a.response_format.aspect_ratio === '16:9'),
+    drawings()
+  )
   await button('다시 생성', shots.nth(0))
   await wait(400)
-  t('한 장만 다시 생성', asked.length === 5)
+  t('한 장만 다시 생성', drawings().length === 5)
+
+  // 수정
+  t('만든 뒤에는 추가 의견 대신 수정', (await shots.nth(0).getByLabel('추가 의견', { exact: true }).count()) === 0)
+  await shots.nth(0).getByLabel('수정할 내용').fill('화분을 빼 주세요')
+  answer = { wait: 500 }
+  await button('수정', shots.nth(0))
+  await shots.nth(0).locator('.thinking').waitFor()
+  await shots.nth(0).locator('.thinking').waitFor({ state: 'detached' })
+  answer = {}
+  const fixed = drawings().at(-1)
+  t(
+    '앞의 그림과 함께 보냄',
+    fixed.input[0].text.endsWith('화분을 빼 주세요') &&
+      fixed.input[1].data === DOT &&
+      !('aspect_ratio' in fixed.response_format),
+    fixed
+  )
 
   // 편집
   await button('편집하기')
@@ -163,50 +207,35 @@ async function aiImages({ page, t, tab, button, ready, wait }) {
     slides.map(s => s.layout)
   )
   t('그림이 들어감', slides.map(s => s.pictures.join()).join('|') === 'true|false||true|true|true', slides)
-  t('썸네일 제목은 원고의 제목', slides[0].text.includes('&lt;b&gt;울쎄라&lt;/b&gt; 통증'), slides[0].text)
-  t('메디컬 삽화는 글 없이 그림 하나로', slides[3].text.length === 0 && slides[3].pictures.length === 1, slides[3])
+  t('썸네일 제목은 줄인 제목', slides[0].text.includes('&lt;b&gt;통증&lt;/b&gt;이 걱정될 때'), slides[0].text)
+  t('이름표는 편집할 수 있는 글', slides[3].text.join() === '표피,진피' && slides[3].pictures.length === 1, slides[3])
+  const tags = await page.evaluate(() =>
+    S.get()
+      .doc.slides[3].els.filter(e => e.type === 'text')
+      .map(({ x, align, ff }) => ({ x, align, ff }))
+  )
+  t(
+    '가까운 쪽에 Pretendard로',
+    tags[0].align === 'left' && tags[1].align === 'right' && tags.every(e => e.ff.startsWith('Pretendard')),
+    tags
+  )
+  await crops(page, t)
+
+  // 원고에 보이는 이미지
+  await tab('작업', '원고')
+  await spots('메디컬 삽화').scrollIntoViewIfNeeded()
+  await spots('메디컬 삽화').locator('.slide').waitFor()
+  t('메디컬 삽화가 원고에 들어감', (await spots('메디컬 삽화').locator('.slide').count()) === 1)
+  t(
+    '만든 이미지에는 이름과 설명이 없음',
+    (await spots('메디컬 삽화').locator('textarea, .spot > span:not(.cover)').count()) === 0
+  )
+  t('만든 병원 이미지도 들어감', (await spots('병원 이미지').first().locator('.cover').count()) === 1)
+  await tab('작업', '이미지')
+  await ready()
   t('안내 글이 남지 않음', !slides.some(s => s.text.some(text => /입력해 주세요/.test(text))), slides)
   await page.reload()
   await ready()
   t('새로 고쳐도 남음', await page.evaluate(() => S.get().doc.slides[0].els.some(e => e.type === 'image' && e.src)))
-
-  // 편집 화면에서 다시 만들기
-  const pick = at =>
-    page.evaluate(i => {
-      const s = S.get().doc.slides[i]
-      S.goTo(s.id)
-      S.select([s.els.find(e => e.type === 'image' && !e.logo).id])
-    }, at)
-  await pick(0)
-  const right = page.locator('.redraw')
-  await button('AI 생성')
-  t('앞서 쓴 프롬프트와 의견이 남아 있음', (await right.locator('p').innerText()) === '밝은 진료실')
-  const note = right.getByLabel('추가 의견', { exact: true })
-  t('전체 의견과 그 이미지의 의견', (await note.inputValue()) === '차분하게\n창가의 화분', await note.inputValue())
-  await note.fill('노란 꽃')
-  answer = { wait: 800 }
-  asked.length = 0
-  const before = await page.evaluate(() => S.get().doc.slides[0].els.find(e => e.type === 'image').src)
-  await page.evaluate(() => A.update([S.slide().els.find(e => e.type === 'image')], { src: null }))
-  await button('생성')
-  await right.getByRole('progressbar').waitFor()
-  await pick(1)
-  t('다른 칸은 따로', (await page.locator('.redraw').count()) === 0)
-  await page.waitForFunction(() => S.get().doc.slides[0].els.find(e => e.type === 'image').src)
-  t('옮겨 갔어도 그 칸에 들어감', !!before && /밝은 진료실[\s\S]*노란 꽃$/.test(asked[0].input), asked)
-  await wait(1000)
-  await page.reload()
-  await ready()
-  await pick(0)
-  await button('AI 생성')
-  t('의견을 기억함', (await note.inputValue()) === '노란 꽃', await note.inputValue())
-  // 프롬프트가 없는 칸
-  await page.evaluate(() => A.applyLayout('definition'))
-  await page.evaluate(() => A.update([S.slide().els.find(e => e.type === 'image')], { ask: undefined }))
-  await pick(0)
-  asked.length = 0
-  if (!(await right.count())) await button('AI 생성')
-  await button('생성')
-  await page.waitForTimeout(1200)
-  t('프롬프트가 없으면 슬라이드의 글로', /글의 제목: [\s\S]*울쎄라/.test(asked[0]?.input), asked)
+  await redraws(h, asked, next => (answer = next))
 }

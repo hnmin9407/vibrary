@@ -9,11 +9,13 @@ import { ask, transact } from './db'
 import { pack, photosIn, putPhotos, unpack } from './photos'
 import { upgrade, type Renew, type SavedDoc } from './upgrade'
 import { upgradeClient } from './upgradeClient'
-import { upgradeManuscript } from './upgradeManuscript'
+import { upgradeWork } from './upgradeWork'
 
 /** 거래처에 올려 둔 이미지 */
 export interface ClinicPhoto extends Picture {
   id: string
+  /** 다른 메인색에서 대신 보일 이미지. 메인색의 차례(1부터)로 찾는다 */
+  colors?: Record<number, Picture>
 }
 export interface Client {
   id: string
@@ -84,7 +86,7 @@ export async function readAll() {
   return {
     ...rows,
     clients: (await unpack(rows.clients)).map(upgradeClient),
-    works: rows.works.map(w => (w.manuscript ? { ...w, manuscript: upgradeManuscript(w.manuscript) } : w))
+    works: rows.works.map(upgradeWork)
   }
 }
 export async function putClient(client: Client) {
