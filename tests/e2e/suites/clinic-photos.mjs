@@ -1,0 +1,126 @@
+/** 거래처에 올려 둔 병원 이미지가 원고와 .docx에 들어간다 */
+import { readFileSync } from 'node:fs'
+import { unzipSync } from 'fflate'
+import { DRAFT, fakeGemini, openManuscript, PLANS } from './writing.mjs'
+
+export default async h => {
+  const { page, t, wait, button } = h
+  await fakeGemini(page, body => ({
+    json: body.response_format.schema.properties.plans ? { plans: PLANS } : DRAFT
+  }))
+  const go = hash => page.evaluate(to => (location.hash = to), hash)
+  /** 색이 다른 작은 사진 */
+  const picture = async (name, color) => ({
+    name,
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      await page.evaluate(fill => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 60, height: 40 })
+        const pen = canvas.getContext('2d')
+        pen.fillStyle = fill
+        pen.fillRect(0, 0, 60, 40)
+        return canvas.toDataURL('image/png').split(',')[1]
+      }, color),
+      'base64'
+    )
+  })
+
+  // 올리기
+  await openManuscript(h)
+  await button('작업 닫기')
+  await page.locator('.window').waitFor({ state: 'detached' })
+  await go('#/settings')
+  await page.locator('.settings').getByLabel('인증키', { exact: true }).fill('test-key')
+  await button('저장')
+  await go('#/client')
+  await page.getByRole('tab', { name: '블로그' }).click()
+  const list = page.getByRole('group', { name: '병원 이미지 목록' })
+  const files = [await picture('a.png', 'red'), await picture('b.png', 'green'), await picture('c.png', 'blue')]
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    list.getByRole('button', { name: '이미지 추가' }).click()
+  ])
+  await chooser.setFiles(files)
+  await list.locator('img').nth(2).waitFor()
+  await list.locator('img').nth(2).hover()
+  const remove = list.getByRole('button', { name: '이미지 삭제' }).nth(2)
+  await remove.click()
+  await wait(600)
+  await remove.click()
+  t('여러 장을 올리고 지움', (await list.locator('img').count()) === 2)
+  const photos = () => page.evaluate(() => B.library().clients[0].photos?.map(p => p.id) ?? [])
+  t('저장하기 전에는 그대로', (await photos()).length === 0)
+  await button('저장')
+  await wait(300)
+  await page.reload()
+  await page.getByRole('tab', { name: '블로그' }).click()
+  await list.locator('img').nth(1).waitFor()
+  t(
+    '새로 고쳐도 사진이 보임',
+    await list.locator('img').evaluateAll(all => all.every(i => i.src.startsWith('data:') && i.naturalWidth === 60))
+  )
+  const [first, second] = await photos()
+  const legal = page.getByRole('group', { name: '의료법 준수 이미지 목록' })
+  const [picker] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    legal.getByRole('button', { name: '이미지 추가' }).click()
+  ])
+  await picker.setFiles([await picture('d.png', 'black')])
+  await legal.locator('img').waitFor()
+  await button('저장')
+  await wait(300)
+  await page.getByRole('switch', { name: '병원 이미지' }).click()
+  t('끄면 목록을 접음', (await list.count()) === 0)
+  await page.getByRole('switch', { name: '병원 이미지' }).click()
+
+  // 초안
+  const draft = async () => {
+    await page.locator('.writer[aria-busy=false]').waitFor()
+    await page.getByLabel('키워드', { exact: true }).fill('울쎄라')
+    await button('구성안 만들기')
+    await page.locator('.plan').waitFor()
+    await button('이 구성으로 쓰기')
+    await page.getByRole('toolbar', { name: '서식' }).waitFor()
+    await wait(1000)
+  }
+  const placed = () =>
+    page.evaluate(() =>
+      B.library().works.map(w => w.manuscript?.content.find(n => n.attrs?.name === '병원 이미지')?.attrs.photo)
+    )
+  await go(`#/work/${await page.evaluate(() => B.library().works[0].id)}/manuscript`)
+  await draft()
+  t('초안의 병원 이미지 자리에 들어감', (await placed())[0] === first, await placed())
+  const spot = page.locator('.writer .spot', { hasText: '병원 이미지' })
+  t('원고에서 사진이 보임', (await spot.locator('img.cover').count()) === 1)
+  t('사진은 700px 폭으로', (await spot.locator('img.cover').evaluate(e => e.clientWidth)) === 700)
+  const last = page.locator('.writer .spot').last()
+  t('맨 아래에 의료법 준수 이미지', (await last.locator('img.cover').count()) === 1)
+
+  const waiting = page.waitForEvent('download', { timeout: 15000 })
+  await button('.docx 저장')
+  const inside = Object.keys(unzipSync(readFileSync(await (await waiting).path())))
+  t('.docx에 사진이 들어감', inside.filter(name => /^word\/media\/.+\.png$/.test(name)).length === 2, inside)
+
+  // 바꾸기
+  await spot.locator('img.cover').click()
+  await spot.getByRole('button', { name: '병원 이미지 2' }).click()
+  await wait(1000)
+  t('원고에서 다른 사진으로 바꿈', (await placed())[0] === second, await placed())
+  await button('작업 닫기')
+  await page.locator('.window').waitFor({ state: 'detached' })
+
+  await page.evaluate(() => B.addWork(B.library().clients[0].id))
+  await draft()
+  t('다른 글에는 덜 쓴 사진부터', (await placed())[1] === first, await placed())
+
+  // 이름이 바뀌기 전의 원고
+  await page.evaluate(async () => {
+    const { id, manuscript } = B.library().works[1]
+    const content = [...manuscript.content, { type: 'place', attrs: { name: '원장 컨셉 이미지', note: '상담' } }]
+    await B.saveWork(id, 'manuscript', { ...manuscript, content })
+  })
+  await page.reload()
+  await page.locator('.writer[aria-busy=false]').waitFor()
+  t('예전 이름의 자리도 새 이름으로', (await spot.count()) === 2 && !(await page.getByText('원장 컨셉 이미지').count()))
+  t('사진이 없는 자리에서는 고르는 칸이 보임', (await spot.nth(1).getByRole('button').count()) === 2)
+}

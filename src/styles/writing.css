@@ -1,0 +1,101 @@
+/* 여러 줄을 쓰는 칸 */
+.text-box {
+  display: block;
+}
+.text-box > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-small);
+  color: var(--sub);
+}
+.text-box em {
+  margin-left: 6px;
+  color: var(--none);
+  font-style: normal;
+}
+.text-box textarea {
+  display: block;
+  field-sizing: content;
+  width: 100%;
+  min-height: 36px;
+  max-height: 240px;
+  padding: 8px 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round-medium);
+  outline: 0;
+  resize: none;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+.text-box textarea:hover {
+  background: var(--hover-strong);
+}
+.text-box textarea:focus {
+  border-color: var(--pick);
+}
+
+/* 종이 위에서 고치는 칸은 글처럼 보이고, 가리킬 때만 바탕이 보인다 */
+.paper .text-box textarea {
+  --field: transparent;
+  --hover-strong: var(--paper-soft);
+  --pick: var(--paper-line);
+  max-height: none;
+  min-height: 0;
+  border-color: transparent;
+}
+.paper .spot .text-box {
+  width: min(100%, 420px);
+}
+.paper .spot textarea {
+  text-align: center;
+}
+
+/* 구성안 */
+.plan {
+  padding: 48px 56px 64px;
+  font-size: var(--text-sample);
+}
+.plan-title {
+  /* 칸의 안쪽 여백만큼 당겨 글이 아래 줄과 나란하다 */
+  margin: 0 0 24px -11px;
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding: 12px 0;
+  border-top: 1px solid var(--paper-line);
+}
+.plan-row > span {
+  padding-top: 9px;
+  font-size: var(--text-base);
+  color: var(--paper-sub);
+}
+.plan-row > div {
+  position: relative;
+  padding-right: 36px;
+}
+.plan-row .ib {
+  --hover: var(--paper-soft);
+  --ink: var(--paper-ink);
+  --sub: var(--paper-sub);
+}
+.plan-row .text-box ~ .ib {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  opacity: 0;
+}
+.plan-row:hover .ib,
+.plan-row .ib:focus-visible {
+  opacity: 1;
+}
+.plan-group {
+  color: var(--paper-sub);
+}
+.plan-heading {
+  font-weight: 700;
+}

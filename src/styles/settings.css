@@ -1,0 +1,185 @@
+/* 설정 화면. 흰 바탕에 아이콘, 이름과 설명, 칸이 넉넉한 간격으로 놓인다 */
+.settings {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 40px 0;
+  background: var(--panel);
+}
+/* 왼쪽 목록이 없는 설정 */
+.rail + .settings {
+  grid-column: 2 / -1;
+}
+.settings > * {
+  flex: none;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}
+/* 내려 보아도 저장 단추는 늘 아래에 있다 */
+.settings > footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: auto;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--sub);
+  font-size: var(--text-small);
+}
+.settings > footer > .btn {
+  width: auto;
+  min-width: 96px;
+  font-size: var(--text-base);
+}
+.settings > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-bottom: 16px;
+}
+.settings > header > h2 {
+  margin-right: auto;
+}
+.settings h2 {
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+}
+.settings > .tabs {
+  padding: 0;
+}
+.settings p {
+  margin-top: 6px;
+  line-height: 1.5;
+  color: var(--sub);
+  word-break: keep-all;
+}
+.settings > section {
+  display: grid;
+  gap: 32px;
+  padding: 32px 0 40px;
+}
+.settings > section + section {
+  border-top: 1px solid var(--line);
+}
+.settings > section > h3 {
+  font-size: var(--text-lead);
+}
+.setting-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  column-gap: 14px;
+}
+:is(.setting-row > div, .samples) > h4 {
+  font-size: var(--text-sample);
+  font-weight: 600;
+  line-height: 20px;
+}
+.setting-row p {
+  margin-top: 4px;
+}
+.setting-row .fields {
+  grid-column: 2 / -1;
+  margin-top: 12px;
+  padding: 0;
+}
+.setting-row > .toggle {
+  align-self: center;
+  width: auto;
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row-actions .btn {
+  width: auto;
+  padding: 0 14px;
+}
+/* 이름이 칸 위에 있어 글이 왼쪽에서 시작한다 */
+.setting-row .fields > .field > input {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.setting-row .tiles,
+.color-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 128px);
+  gap: 16px;
+}
+
+/* 하나씩 더한 것 */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags b {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--round-small);
+  background: var(--pick-soft);
+  font-weight: 500;
+}
+.tags .ib {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+/* 로고. 밝은 로고는 어두운 바탕 위에 보인다 */
+.logo-tones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  font-size: var(--text-small);
+  text-align: center;
+  color: var(--sub);
+}
+.logo-tones figure {
+  margin: 0;
+}
+.logo-tones figure > div {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  margin-bottom: 6px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-medium);
+  background: var(--paper);
+}
+.logo-tones [data-tone='white'] {
+  background: var(--paper-ink);
+}
+.logo-tones img {
+  max-width: 100%;
+  max-height: 78px;
+  object-fit: contain;
+}
+
+/* 예시 슬라이드 */
+.samples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--round-large);
+  background: var(--field);
+}
+.samples > h4 {
+  grid-column: 1 / -1;
+}
+.samples > div {
+  overflow: hidden;
+  border-radius: var(--round-small);
+  box-shadow: var(--thumb-shadow);
+}

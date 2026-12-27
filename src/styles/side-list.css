@@ -1,0 +1,35 @@
+/* 왼쪽에서 하나를 고르는 이름과 개수의 목록 */
+.side-list {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 0 8px 12px;
+}
+.side-list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: var(--round-small);
+  text-align: left;
+}
+.side-list button:hover,
+.side-list button[data-over='true'] {
+  background: var(--hover);
+}
+.side-list button[aria-pressed='true'] {
+  background: var(--pick-soft);
+  color: var(--pick-text);
+  font-weight: 600;
+}
+.side-list span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-list em {
+  font-size: var(--text-small);
+  color: var(--sub);
+}

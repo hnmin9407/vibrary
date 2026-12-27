@@ -1,0 +1,29 @@
+/* 사라지는 모습(useLeaving). 나타날 때의 움직임을 거꾸로 한다 */
+.leaving {
+  pointer-events: none;
+  transition: none;
+  animation: leave var(--ease) forwards;
+}
+/* 메뉴와 함께 사라지는 옆 메뉴 */
+.leaving .menu {
+  transition: none;
+}
+.again.leaving {
+  animation: fade var(--glide-time) ease forwards;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaving {
+    animation-name: fade;
+  }
+}

@@ -1,0 +1,91 @@
+/* 이미지를 시작하기 전의 이미지 탭 */
+.start-images {
+  grid-template-columns: minmax(0, 1fr);
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* 위쪽 막대만큼 올려 창의 가운데에 놓는다 */
+  padding-bottom: 56px;
+}
+.empty > svg {
+  width: 120px;
+  margin-bottom: 20px;
+}
+.empty .behind {
+  fill: var(--empty-back);
+}
+.empty .front {
+  fill: var(--empty-front);
+}
+.empty > svg path {
+  stroke: var(--empty-mark);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.empty h2 {
+  font-size: var(--text-sample);
+  font-weight: 700;
+}
+.empty p {
+  margin-top: 6px;
+  color: var(--sub);
+}
+.empty > div {
+  display: grid;
+  gap: 8px;
+  width: 200px;
+  margin-top: 24px;
+}
+
+/* 이미지마다의 프롬프트 */
+.shots {
+  display: grid;
+  gap: 24px;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+.shot {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.shot > div:first-child {
+  position: relative;
+  align-self: start;
+  overflow: hidden;
+  border-radius: var(--round-medium);
+  box-shadow: var(--thumb-shadow);
+}
+.shot > div:first-child > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  font-weight: 600;
+}
+.shot header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-bottom: 8px;
+}
+.shot h3 {
+  margin-right: auto;
+  font-size: var(--text-sample);
+}
+.shot p {
+  margin: 0 0 14px;
+  line-height: 1.6;
+  color: var(--sub);
+}
+.shot .toggle {
+  width: auto;
+}

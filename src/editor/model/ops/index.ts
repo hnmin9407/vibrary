@@ -1,0 +1,12 @@
+/** 슬라이드를 바꾸는 모든 동작. 원본은 건드리지 않고 새 슬라이드를 돌려준다. */
+export * from './patch'
+export * from './move'
+export * from './scale'
+export * from './list'
+export * from './copy'
+export * from './remove'
+export * from './born'
+export * from './bundle'
+export * from './arrange'
+export * from './replace'
+export * from './stretch'

@@ -1,0 +1,166 @@
+.swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--round-small);
+  background: linear-gradient(var(--fill), var(--fill)), var(--checker);
+  box-shadow: inset 0 0 0 1px var(--swatch-line);
+}
+.none {
+  background: linear-gradient(135deg, #fff 46%, var(--none) 46% 54%, #fff 54%);
+}
+/* 색 이름의 폭이 달라도 네모는 늘 같은 자리에 온다. 가장 긴 색 코드의 폭 */
+.swatch + b {
+  min-width: 64px;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.swatches > * {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--swatch-line);
+}
+.swatches [aria-pressed='true'] {
+  outline: 2px solid var(--pick);
+  outline-offset: 2px;
+}
+/* 고르지 않고 보기만 하는 색 */
+.palette {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--swatch-line);
+  border-radius: var(--round-full);
+}
+.palette > * {
+  flex: 1;
+}
+
+/* 색 고르는 창 */
+.color-window {
+  position: fixed;
+  z-index: var(--z-window);
+  display: grid;
+  gap: 12px;
+  width: 256px;
+  padding: 14px;
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+  transition:
+    opacity var(--ease),
+    transform var(--glide);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+.color-window header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.color-window header .ib {
+  width: 26px;
+  height: 26px;
+  margin: -4px;
+}
+.color-window h4 {
+  margin-bottom: 8px;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--sub);
+}
+.shades,
+.hues {
+  position: relative;
+  touch-action: none;
+}
+.shades {
+  height: 148px;
+  border-radius: var(--round-medium);
+  cursor: crosshair;
+}
+.hues {
+  height: 10px;
+  border-radius: var(--round-full);
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+}
+.shades i,
+.hues i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--knob);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--knob-line);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hex {
+  display: flex;
+  gap: 8px;
+}
+.hex .ib {
+  width: 28px;
+  height: 28px;
+}
+
+/* 메인색 여럿 */
+.main-color {
+  position: relative;
+}
+/* 지우기는 올렸을 때 칸 안쪽에 나타나고, 색은 그만큼 비켜난다 */
+.main-color > .ib {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.main-color .field {
+  transition: padding var(--glide);
+}
+.fields > .main-color:is(:hover, :has(> .ib:focus-visible)):has(> .ib) .field {
+  padding-right: 38px;
+}
+.main-color:hover > .ib,
+.main-color > .ib:focus-visible {
+  opacity: 1;
+}
+.color-dots {
+  display: flex;
+  gap: 2px;
+  margin: 0 4px 0 8px;
+}
+.color-dots button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--round-full);
+}
+.color-dots button::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: inherit;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--swatch-line);
+  transition: box-shadow var(--ease);
+}
+.color-dots button:hover {
+  background: var(--hover-strong);
+}
+.color-dots button[aria-pressed='true']::before {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--pick);
+}

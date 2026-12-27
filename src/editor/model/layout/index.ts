@@ -1,0 +1,12 @@
+/** 다른 곳에서는 이 파일에서만 가져다 쓴다 */
+export { putAside, putItemsAside, takeBack, takeItemsBack } from './aside'
+export { build, contentOf, layoutSlide, logoStyleOf, PROMPT_TEXT } from './build'
+export type { Env } from './builder'
+export { arranged, BLANK, defaultRef, LAYOUTS, layoutOf } from './layouts'
+export { reclaimLogo, shareLogo, styleLogo, withLogo } from './logo'
+export { photoEdges, resizePhoto } from './photo'
+export { isPrompt, PROMPTS } from './prompts'
+export { changeLayout, isUntouched, rebase, type Change } from './rebase'
+export { homeOf, initialSlide, type Initial } from './initial'
+export { ITEM_MARK, ITEM_TITLE, layoutList, LIST_SLOT, LOGO_SLOT, slotKey } from './slots'
+export { LAYOUT_GROUPS, type Layout } from './types'

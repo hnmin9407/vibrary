@@ -1,0 +1,39 @@
+/* 스크롤 막대. 마우스를 올린 곳에서만 서서히 나타나고, 벗어나면 사라진다. 스크롤되는 곳은 모두 여기에 적는다 */
+@property --bar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+:is(body, .scroll, .options, .stage) {
+  --bar: transparent;
+  transition: --bar var(--glide);
+}
+:is(body, .scroll, .options, .stage):hover {
+  --bar: var(--track);
+}
+/* 패널 위에 열린 목록을 가리키면 목록의 막대만 보인다 */
+.scroll:has(.options:hover) {
+  --bar: transparent;
+}
+/* 막대가 있든 없든 내용의 자리가 같고, 왼쪽도 그만큼 띄워 양쪽 여백을 맞춘다 */
+.scroll {
+  padding-left: var(--scroll-size);
+  scrollbar-gutter: stable;
+}
+::-webkit-scrollbar {
+  width: var(--scroll-size);
+  height: var(--scroll-size);
+}
+/* 둥근 모서리에 막대가 잘리지 않게 한다 */
+.options::-webkit-scrollbar-track {
+  margin: 8px 0;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* 투명한 테두리만큼 막대가 가늘어 보인다 */
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--round-full);
+  background: var(--bar) padding-box;
+}

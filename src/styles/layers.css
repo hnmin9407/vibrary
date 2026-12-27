@@ -1,0 +1,89 @@
+.layers {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.layers > ul {
+  padding-bottom: 12px;
+}
+.layers li {
+  position: relative;
+  border-radius: var(--round-small);
+}
+.layer {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-right: 4px;
+  border-radius: var(--round-small);
+  font-size: var(--text-small);
+}
+.layer:hover {
+  background: var(--hover);
+}
+/* 고른 묶음은 안에 든 것까지 한 덩어리로 보인다 */
+.layers li.on {
+  background: var(--pick-inner);
+}
+.layers li.on > .layer {
+  background: var(--pick-soft);
+}
+.layer .twist {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 100%;
+  color: var(--mute);
+  opacity: 0;
+}
+.layers > ul:hover .twist,
+.layer .twist:focus-visible {
+  opacity: 1;
+}
+.layer .kind {
+  margin-right: 8px;
+  color: var(--mute);
+}
+.layer .name {
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layers > ul > li > .layer .name {
+  font-weight: 600;
+}
+.set > .layer :is(.name, .kind) {
+  color: var(--group);
+}
+.dim > .layer :is(.name, .kind) {
+  opacity: 0.4;
+}
+.layer .flag {
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 24px;
+  overflow: hidden;
+  color: var(--sub);
+}
+.layer:hover .flag,
+.layer .flag:is(.keep, :focus-visible) {
+  width: 24px;
+}
+/* 끌어 놓을 자리 */
+.layers li:is(.above, .below)::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--pick);
+  pointer-events: none;
+}
+.layers li.below::after {
+  inset: auto 0 -1px;
+}

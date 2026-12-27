@@ -1,0 +1,207 @@
+/* 속성 패널 */
+.props {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+.props > .head {
+  border-bottom: 1px solid var(--line);
+}
+.path {
+  display: flex;
+  align-items: center;
+  order: -1;
+  margin-left: -10px;
+  color: var(--sub);
+}
+.path span {
+  display: flex;
+  align-items: center;
+}
+.path span button {
+  white-space: nowrap;
+}
+.path span:last-child::after {
+  content: '/';
+  margin: 0 6px;
+  color: var(--mute);
+}
+.path span button:hover {
+  color: var(--pick-text);
+}
+.sec {
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sec h3 {
+  position: relative;
+}
+/* 되돌리기는 화살표 왼쪽에 놓인다 */
+.sec h3 .ib {
+  position: absolute;
+  inset: 0 22px 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: auto 0;
+}
+.sec h3 [aria-expanded] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 42px;
+  font-weight: 700;
+}
+.sec h3 [aria-expanded] svg {
+  transition: transform var(--glide);
+  color: var(--mute);
+}
+.sec h3 [aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+/* 여닫는 동안에만 넘치는 것을 가린다. 다 열리면 목록과 색 창이 밖으로 나올 수 있다 */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--glide);
+}
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.fold[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.fold[data-open='true'] > div {
+  overflow: visible;
+  transition: overflow 0s var(--glide-time) allow-discrete;
+}
+.fields {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 16px;
+}
+/* 카테고리 안에서 여닫는 칸 */
+.sub > .field svg {
+  transition: transform var(--glide);
+}
+.sub > [aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.sub > .field:hover > span,
+.sub > [aria-expanded='true'] > span {
+  color: var(--ink);
+}
+.sub .fields {
+  padding: 6px 0 8px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+.grid2:has(> .toggle) {
+  column-gap: 20px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 지금 레이아웃 */
+.current {
+  display: flex;
+  gap: 12px;
+}
+.current i {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+.current > div:last-child {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+  min-width: 0;
+}
+.current b {
+  font-weight: 600;
+}
+
+/* 사진 바꾸기 */
+.photo-field {
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  height: 112px;
+  padding: 8px;
+  border-radius: var(--round-medium);
+  background: var(--c-photo) center / cover no-repeat;
+  color: var(--on-color);
+}
+.photo-field .pick {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.photo-field span,
+.photo-field .make,
+.photo-field .ib {
+  height: 28px;
+  border-radius: var(--round-small);
+  background: var(--badge);
+  color: var(--on-color);
+  transition: background var(--ease);
+}
+.photo-field :is(span, .make) {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0 10px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 28px;
+}
+/* AI로 만들기는 왼쪽 끝에 놓인다 */
+.photo-field .make {
+  right: auto;
+  left: 8px;
+  width: auto;
+}
+.redraw {
+  display: grid;
+  gap: 10px;
+}
+.redraw p {
+  color: var(--sub);
+  line-height: 1.6;
+}
+/* 지우기가 있으면 사진 바꾸기는 그 왼쪽에 놓인다 */
+.photo-field:has(.ib) span {
+  right: 40px;
+}
+.photo-field .ib {
+  position: relative;
+  width: 28px;
+  margin-left: auto;
+}
+.photo-field .pick:hover span,
+.photo-field .make:is(:hover, [aria-expanded='true']),
+.photo-field .ib:enabled:hover {
+  background: var(--badge-over);
+  color: var(--on-color);
+}
+
+/* 찾아 바꾸기. 숫자와 달리 글은 이름 바로 뒤에서 시작한다 */
+.replace {
+  display: grid;
+  gap: 8px;
+  padding: 4px 16px;
+}
+.replace label > input:not([type='range']) {
+  text-align: left;
+}

@@ -1,0 +1,215 @@
+/* 원고를 쓰는 종이와 그 안의 글 */
+.desk > .scroll {
+  padding-block: 24px;
+}
+.paper {
+  --side: 72px;
+  --thumb-shadow: 0 0 0 1px var(--paper-line);
+  position: relative;
+  --picture: 700px;
+  max-width: calc(var(--picture) + var(--side) * 2);
+  min-height: 100%;
+  margin: 0 auto;
+  border-radius: var(--round-medium);
+  background: var(--paper);
+  box-shadow: var(--page-shadow);
+  color: var(--paper-ink);
+  font-size: 16px;
+  line-height: 1.8;
+}
+/* 네이버 블로그의 모바일 폭. 글자 크기와 함께 바꾸면 config.ts의 MOBILE_LINE도 맞춘다 */
+.paper[data-screen='mobile'] {
+  --side: 20px;
+  max-width: 360px;
+}
+.paper[data-screen='mobile'] .tiptap {
+  padding-top: 32px;
+}
+.paper[data-screen='mobile'] .grip {
+  left: -28px;
+}
+.paper .tiptap {
+  padding: 56px var(--side) 96px;
+  outline: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.paper .tiptap > * {
+  margin: 0 0 1.4em;
+  scroll-margin-top: 16px;
+}
+.paper :is(p, h1, h2) {
+  margin: 0;
+}
+.paper h1 {
+  margin-bottom: 1.6em;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.paper h1:has(> .ProseMirror-trailingBreak:only-child)::before {
+  content: '제목';
+  float: left;
+  width: 100%;
+  height: 0;
+  color: var(--paper-line);
+}
+.paper h2 {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.paper :is(ul, ol) {
+  padding-left: 1.6em;
+}
+.paper ul {
+  list-style: disc;
+}
+.paper hr {
+  height: 1px;
+  border: 0;
+  background: var(--paper-line);
+}
+.paper mark {
+  color: inherit;
+}
+
+/* 인용구 */
+.paper blockquote {
+  padding: 16px 24px;
+}
+.paper [data-look='marks'] {
+  font-size: 18px;
+  text-align: center;
+}
+.paper [data-look='marks']::before,
+.paper [data-look='marks']::after {
+  display: block;
+  font:
+    700 32px / 1 Georgia,
+    serif;
+  color: var(--paper-sub);
+}
+.paper [data-look='marks']::before {
+  content: '“';
+  height: 26px;
+}
+.paper [data-look='marks']::after {
+  content: '”';
+  height: 14px;
+  margin-top: 10px;
+}
+.paper [data-look='line'] {
+  padding-block: 4px;
+  border-left: 1px solid var(--paper-ink);
+}
+.paper [data-look='frame'] {
+  border: 1px solid var(--paper-line);
+}
+
+/* 표 */
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.paper :is(th, td) {
+  position: relative;
+  padding: 8px 12px;
+  border: 1px solid var(--paper-line);
+  font-size: 15px;
+  font-weight: inherit;
+}
+.paper th {
+  background: var(--paper-soft);
+  font-weight: 600;
+}
+.paper .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--select);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* 이미지나 지도가 들어갈 자리 */
+.paper .spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--paper-sub);
+  font-size: var(--text-base);
+  cursor: grab;
+}
+.paper .spot .cover {
+  width: min(100%, var(--picture));
+  border-radius: var(--round-small);
+}
+.paper .ProseMirror-selectednode:not(:has(.spot)),
+.paper .ProseMirror-selectednode .spot {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+
+.photo-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 420px;
+}
+.photo-choices button {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--round-small);
+}
+.photo-choices button:hover {
+  opacity: 0.75;
+}
+.photo-choices button[aria-pressed='true'] {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.photo-choices img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 보일 그림이 없으면 이름만 놓인 칸 */
+.paper .spot:not(:has(.cover)) {
+  min-height: 72px;
+  padding: 14px 0;
+  border-radius: var(--round-medium);
+  background: var(--paper-soft);
+}
+
+/* 찾은 말, 지난 원고에서 달라진 블록, 끌어 놓을 자리 */
+.paper .found {
+  background: var(--paper-found);
+}
+.paper .changed {
+  border-radius: var(--round-small);
+  background: var(--paper-changed);
+}
+.drop-line {
+  background: var(--select);
+}
+.grip {
+  position: absolute;
+  left: calc(var(--side) - 36px);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 28px;
+  border-radius: var(--round-small);
+  color: var(--paper-sub);
+  cursor: grab;
+}
+.grip:hover {
+  background: var(--paper-soft);
+}

@@ -1,0 +1,110 @@
+/* 거래처 설정의 색과 글꼴. 편집기와 같은 부품을 견본 타일과 글꼴 카드로 놓는다 */
+/* 색: 견본 아래에 이름과 값 */
+.color-tiles .field {
+  display: grid;
+  gap: 2px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.color-tiles .swatch {
+  order: -1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 72px;
+  margin-bottom: 6px;
+  border-radius: var(--round-medium);
+  transition: box-shadow var(--ease);
+}
+.color-tiles .field:hover > .swatch {
+  box-shadow: 0 0 0 4px var(--hover-strong);
+}
+.color-tiles .field[aria-expanded='true'] > .swatch {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--pick);
+}
+/* 아직 정하지 않은 색은 더하는 칸으로 보인다 */
+.color-tiles .swatch.none {
+  background: var(--field);
+}
+.color-tiles .swatch.none::before {
+  content: '+';
+  color: var(--sub);
+  font-size: var(--text-title);
+  font-style: normal;
+  font-weight: 300;
+}
+.color-tiles .main-color > .ib {
+  background: var(--panel);
+}
+.color-tiles > .btn {
+  height: 72px;
+}
+
+/* 글꼴: 글꼴 이름이 그 글꼴로 크게 보인다 */
+.font-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.font-cards .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  height: auto;
+  padding: 14px 16px;
+}
+.font-cards .field > b {
+  grid-area: 2 / 1;
+  font-size: var(--text-lead);
+  line-height: 26px;
+}
+.font-cards .field > svg {
+  grid-area: 2 / 2;
+}
+
+/* 병원 이미지 */
+.clinic-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.clinic-photos > * {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--round-medium);
+}
+.clinic-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clinic-photos .ib {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background: var(--panel);
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.clinic-photos > :hover .ib,
+.clinic-photos .ib:focus-visible {
+  opacity: 1;
+}
+.clinic-photos > button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  background: var(--field);
+  color: var(--sub);
+}
+.clinic-photos > button:hover {
+  background: var(--hover-strong);
+}

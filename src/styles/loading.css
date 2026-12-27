@@ -1,0 +1,84 @@
+/* AI의 답을 기다리는 화면과 진행 바 */
+.progress {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--round-full);
+  background: var(--hover-strong);
+}
+.progress > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--pick);
+  transition: width var(--glide);
+}
+/* 멈춰 있지 않음을 알리는 빛 */
+.progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--mute), transparent);
+  animation: sweep var(--wait) ease-in-out infinite;
+}
+.elapsed {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.loading {
+  animation: appear var(--ease);
+}
+.loading .elapsed {
+  margin-top: 6px;
+}
+.loading .progress {
+  margin-bottom: 16px;
+}
+.loading > svg path {
+  stroke-dasharray: 1;
+  animation: write var(--wait) ease-in-out infinite;
+}
+.loading > svg path + path {
+  animation-delay: 0.25s;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  50%,
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress::after,
+  .loading > svg path {
+    animation: none;
+  }
+}
+
+/* 그림을 만드는 동안의 위쪽 막대 */
+.format > .drawing-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 8px;
+}
+.drawing-state .progress {
+  width: 200px;
+}

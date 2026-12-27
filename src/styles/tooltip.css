@@ -1,0 +1,59 @@
+/* 단추의 이름 */
+.tip {
+  position: fixed;
+  z-index: var(--z-tip);
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-small);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--ease) var(--dwell);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+.tip[data-alert='true'] {
+  border-color: transparent;
+  background: var(--alert);
+  color: var(--on-color);
+  font-weight: 600;
+  transition: none;
+}
+/* 누른 단추를 가리키는 화살표 */
+.tip[data-alert='true']::after {
+  --size: 9px;
+  content: '';
+  position: absolute;
+  left: calc(var(--middle) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.tip[data-side='below']::after {
+  top: calc(var(--size) / -2);
+}
+.tip[data-side='above']::after {
+  bottom: calc(var(--size) / -2);
+}
+/* 한 번 더 누르라는 알림. 막과 툴팁이 함께 나타난다 */
+.again {
+  position: fixed;
+  z-index: var(--z-tip);
+  pointer-events: none;
+  transition: opacity var(--glide-time) ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+/* 누른 단추 자리만 뚫린 어두운 막 */
+.spotlight {
+  position: fixed;
+  box-shadow: 0 0 0 200vmax var(--spotlight);
+}

@@ -1,0 +1,133 @@
+/* 위쪽 */
+.topbar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-right: 16px;
+  border-bottom: 1px solid var(--line);
+}
+/* 이름, 탭, 단추 */
+.topbar > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.topbar .choice button {
+  min-width: 72px;
+}
+.brand {
+  margin-left: 20px;
+  font:
+    700 var(--text-brand) / 1 'Wanted Sans',
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.brand small {
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+}
+/* 지금 연 것의 이름 */
+.here {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 20px;
+}
+.brand + .here {
+  margin-left: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.here span {
+  flex: none;
+  color: var(--sub);
+}
+.here button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: 28px;
+  color: var(--sub);
+}
+.here button:hover {
+  color: var(--ink);
+}
+.here input {
+  field-sizing: content;
+  max-width: 320px;
+  height: 28px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--round-small);
+  outline: 0;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.here input:is(:hover, :focus) {
+  background: var(--hover);
+}
+.topbar .btn {
+  width: auto;
+  margin-left: 12px;
+  padding: 0 14px;
+}
+.problem {
+  margin: 0 8px 0 auto;
+  font-size: var(--text-small);
+  color: var(--none);
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.zoom > button:not(.ib) {
+  min-width: 46px;
+  height: 32px;
+  border-radius: var(--round-medium);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.zoom > button:not(.ib):hover {
+  background: var(--hover);
+}
+
+/* 이미지 저장 */
+.save {
+  position: relative;
+}
+.save-box {
+  position: absolute;
+  z-index: var(--z-menu);
+  top: calc(100% + 4px);
+  right: 0;
+  display: grid;
+  gap: 8px;
+  width: 240px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+  transform-origin: top right;
+  transition:
+    opacity var(--ease),
+    scale var(--glide);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+.save-box .btn {
+  margin-left: 0;
+}

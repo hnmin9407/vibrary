@@ -1,0 +1,94 @@
+/* 보관함에서 끄는 작업 */
+[data-dragging],
+[data-dragging] * {
+  cursor: grabbing;
+}
+.drag-card {
+  position: fixed;
+  z-index: var(--z-tip);
+  pointer-events: none;
+  scale: 0.56;
+  rotate: -4deg;
+  transition:
+    scale var(--glide),
+    rotate var(--glide),
+    opacity var(--glide);
+
+  @starting-style {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+.drag-card .mat {
+  border-radius: var(--round-large);
+  box-shadow: var(--float-shadow);
+}
+/* 여럿이면 뒤에 한 장이 더 겹치고 수가 보인다 */
+.drag-card[data-count]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+  rotate: 7deg;
+}
+.drag-card[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--round-full);
+  background: var(--pick);
+  color: var(--panel);
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+.drag-card[data-state='over'] {
+  scale: 0.4;
+  rotate: 0deg;
+}
+.drag-card:is([data-state='home'], [data-state='inside']) {
+  transition:
+    translate var(--glide),
+    scale var(--glide),
+    rotate var(--glide),
+    opacity var(--glide);
+}
+.drag-card[data-state='home'] {
+  scale: 1;
+  rotate: 0deg;
+}
+.drag-card[data-state='inside'] {
+  scale: 0.1;
+  rotate: 0deg;
+  opacity: 0;
+}
+/* 집어 든 자리 */
+.work-tile {
+  transition: opacity var(--ease);
+}
+.work-tile[data-dragged='true'] {
+  opacity: 0.3;
+}
+/* 받을 수 있는 폴더는 앞면이 열린다 */
+.folder-art .front {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform var(--glide);
+}
+.work-tile[data-over='true'] .front {
+  transform: scaleY(0.88) skewX(-5deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drag-card,
+  .folder-art .front {
+    transition: none;
+  }
+}

@@ -1,0 +1,137 @@
+/** 슬라이드 목록, 속성 칸, 저장 */
+export default async ({ page, t, el, js, wait, at, click, reset, ready }) => {
+  await reset("s.els.push(C.shape('rect', 0, 0, 1080, 1080, { id: 'a', fill: '#ff0000', radius: 0 }))")
+  const add = page.getByRole('button', { name: '슬라이드 추가', exact: true })
+  const popup = page.locator('.popup-back:not(.leaving) .popup')
+  const count = () => page.evaluate(() => S.get().doc.slides.length)
+  await page.evaluate(() => S.select(['a']))
+  await add.click()
+  await popup.waitFor()
+  t(
+    '레이아웃마다 새 슬라이드의 모습',
+    (await popup.locator('.tile .slide-frame').count()) === (await page.evaluate(() => L.LAYOUTS.length))
+  )
+  const tiles = popup.locator('.tile')
+  await popup.getByRole('button', { name: /^표지/ }).click()
+  t('고른 묶음만 보임', (await tiles.count()) === 3, await tiles.count())
+  await popup.getByRole('button', { name: /^전체보기/ }).click()
+  t('전체보기', (await tiles.count()) === (await page.evaluate(() => L.LAYOUTS.length)))
+  await page.keyboard.press('Delete')
+  t('팝업이 떠 있으면 뒤의 편집 화면은 글쇠를 받지 않음', !!(await el('a')))
+  await page.keyboard.press('Escape')
+  await popup.waitFor({ state: 'detached' })
+  await add.click()
+  await popup.waitFor()
+  await page.mouse.click(5, 5)
+  await popup.waitFor({ state: 'detached' })
+  t('Esc나 바깥을 누르면 추가하지 않고 닫힘', (await count()) === 1)
+  await add.click()
+  await popup.getByRole('button', { name: '빈 슬라이드' }).click()
+  await page.waitForFunction(() => S.get().doc.slides.length === 2)
+  await popup.waitFor({ state: 'detached' })
+  t('추가', (await page.evaluate(() => S.get().doc.slides.length)) === 2)
+  await wait(100)
+  t(
+    '추가한 슬라이드가 목록에 바로 보임',
+    (await page.locator('.th').count()) === 2 &&
+      (await page.getByRole('button', { name: '2번 슬라이드', exact: true }).getAttribute('aria-current')) === 'true'
+  )
+  await wait(100)
+  t(
+    '작은 미리보기에 내용이 보임',
+    await page.evaluate(() => {
+      const r = document.querySelector('.th').getBoundingClientRect(),
+        i = [...document.querySelector('.th').querySelectorAll('div')].at(-1).getBoundingClientRect()
+      return Math.abs(r.width - i.width) < 3 && Math.abs(r.height - i.height) < 3
+    })
+  )
+  const order = () =>
+    page.evaluate(() =>
+      S.get()
+        .doc.slides.map(s => s.els.length)
+        .join()
+    )
+  const thumb = i => page.locator('.slides li').nth(i)
+  const drag = async (from, to, hold) => {
+    const [a, b] = [await thumb(from).boundingBox(), await thumb(to).boundingBox()]
+    await page.mouse.move(a.x + 30, a.y + 30)
+    await page.mouse.down()
+    await wait(hold)
+    await page.mouse.move(b.x + 30, b.y + 30, { steps: 8 })
+    await wait(200)
+    await page.mouse.up()
+    await wait(200)
+  }
+  await drag(1, 0, 0)
+  t('바로 끌면 순서가 그대로', (await order()) === '1,0')
+  await drag(1, 0, 450)
+  t('길게 눌러 끌면 순서가 바뀜', (await order()) === '0,1')
+  const focused = () => page.evaluate(() => document.activeElement.ariaLabel)
+  const thumbAt = n => page.getByRole('button', { name: `${n}번 슬라이드`, exact: true })
+  await thumbAt(1).focus()
+  await page.keyboard.press('Control+ArrowRight')
+  await wait(100)
+  t('Ctrl+방향키로 순서가 바뀜', (await order()) === '1,0', await order())
+  t('순서를 바꿔도 초점이 따라감', (await focused()) === '2번 슬라이드', await focused())
+  await page.keyboard.press('Control+ArrowRight')
+  t('끝에서는 더 가지 않음', (await order()) === '1,0', await order())
+  await page.keyboard.press('Control+ArrowLeft')
+  await wait(100)
+  t('반대로도 바뀜', (await order()) === '0,1', await order())
+  await page.getByRole('button', { name: '2번 슬라이드 지우기' }).focus()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await wait(100)
+  t('키보드로 지우면 옆 슬라이드로 초점이 옮겨 감', (await focused()) === '1번 슬라이드', await focused())
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Control+z')
+  await wait(100)
+  const remove = page.getByRole('button', { name: '1번 슬라이드 지우기' })
+  const visible = () => remove.evaluate(b => getComputedStyle(b).opacity === '1')
+  await page.mouse.move(700, 20)
+  await wait(250)
+  t('지우기 단추는 평소에 숨김', !(await visible()))
+  await page.locator('.slides li').first().hover()
+  await wait(250)
+  t('슬라이드에 올리면 지우기 단추가 보임', await visible())
+  const tip = page.locator('.tip[data-alert]')
+  await remove.click()
+  await tip.waitFor()
+  t(
+    '한 번 누르면 지우지 않고 알림',
+    (await order()) === '0,1' && (await tip.innerText()) === '한 번 더 누르면 삭제됩니다'
+  )
+  await page.locator('.slides li').last().hover()
+  await tip.waitFor({ state: 'detached' })
+  await remove.click()
+  t('벗어나면 처음부터 다시', (await order()) === '0,1')
+  await wait(600)
+  await remove.click()
+  t('올린 슬라이드를 지움', (await order()) === '1')
+  await wait(100)
+  t('한 장만 남으면 지우기 단추 없음', (await remove.count()) === 0)
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  t('슬라이드 동작도 한 단계씩 되돌리기', (await page.evaluate(() => S.get().doc.slides.length)) === 1)
+  await reset("s.els.push(C.shape('rect', 300, 300, 200, 200, { id: 'a' }))")
+  await click(400, 400)
+  await page.getByLabel('X', { exact: true }).fill('5000')
+  await page.keyboard.press('Enter')
+  t('숫자로도 밖으로 안 나감', (await el('a')).x === 880, await el('a'))
+  await page.getByLabel('너비').fill('150')
+  await click(980, 980)
+  t('숫자를 쓰고 바깥을 누르면 적용', (await el('a')).w === 150, await el('a'))
+  {
+    const p = await at(900, 400)
+    await page.mouse.click(p.x, p.y, { button: 'right' })
+    await page.getByRole('menuitem', { name: '잠그기' }).click()
+    t('오른쪽 클릭 메뉴', (await el('a')).locked === true)
+  }
+
+  // 저장
+  await wait(1200)
+  const before = await js()
+  await page.reload()
+  await ready()
+  t('새로 고쳐도 작업 유지', (await js()) === before)
+}

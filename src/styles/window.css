@@ -1,0 +1,71 @@
+/* 보관함 위에 뜨는 편집 창 */
+.window-back {
+  --inset: 20px;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-window-back);
+  padding: var(--inset);
+  background: var(--window-back);
+  transition: background-color var(--ease);
+}
+/* 뒤가 흐리게 비치는 창의 바탕. 창에 직접 주면 안에서 여는 메뉴의 자리가 어긋난다 */
+.window-back::before {
+  content: '';
+  position: absolute;
+  inset: var(--inset);
+  border-radius: var(--round-large);
+  background: var(--glass);
+  backdrop-filter: var(--glass-effect);
+  box-shadow: var(--float-shadow);
+}
+.window {
+  --line: var(--glass-line);
+  --field: var(--glass-field);
+  position: relative;
+  height: 100%;
+  border-radius: var(--round-large);
+  overflow: hidden;
+}
+.window,
+.window-back::before {
+  transition:
+    opacity var(--ease),
+    transform var(--glide);
+}
+.window-back[data-on='false'] {
+  background: transparent;
+  pointer-events: none;
+}
+.window-back[data-on='false']::before,
+.window-back[data-on='false'] .window {
+  opacity: 0;
+  transform: scale(0.98);
+}
+@starting-style {
+  .window-back {
+    background: transparent;
+  }
+  .window,
+  .window-back::before {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .window-back::before {
+    transition-property: opacity;
+  }
+}
+/* 원고와 이미지는 한 창에 겹쳐 두고 고른 쪽만 보인다 */
+.window > .app {
+  position: absolute;
+  inset: 0;
+}
+.window > .app[inert] {
+  visibility: hidden;
+}
+/* 다 불러오기 전에는 앞서 연 작업이 보이지 않게 한다 */
+.window > [aria-busy='true'] :is(.here, .topbar ~ *) {
+  visibility: hidden;
+}

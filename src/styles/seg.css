@@ -1,0 +1,54 @@
+/* 여럿 가운데 하나를 고르는 탭과, 단추를 모은 묶음 */
+.seg {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round-medium);
+  background: var(--field);
+}
+.seg button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  width: auto;
+  height: 100%;
+  border-radius: var(--round-small);
+  color: var(--sub);
+}
+.seg button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.seg button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.seg:not(.choice) button[aria-pressed='true'],
+.choice::before {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+}
+/* 하나만 고르는 묶음에서는 고른 칸의 바탕이 새 자리로 미끄러져 간다 */
+.choice {
+  --gap: 2px;
+  position: relative;
+  isolation: isolate;
+}
+.choice button {
+  min-width: 0;
+}
+.choice::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px - var(--gap) * (var(--count) - 1)) / var(--count));
+  border-radius: var(--round-small);
+  transform: translateX(calc((100% + var(--gap)) * var(--at)));
+  transition: var(--glide);
+  transition-property: transform;
+}
+.choice[data-chosen='false']::before {
+  display: none;
+}

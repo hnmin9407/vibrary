@@ -1,0 +1,243 @@
+/* 입력 부품 */
+/* 막대와 토글이 함께 쓰는 선과 고리 */
+:root {
+  --rail: 3px;
+  --ring: 14px;
+  /* 고리 둘레의 번짐. 뒤의 선이 비친다 */
+  --halo: 0 0 0 4px color-mix(in srgb, var(--pick) 18%, transparent);
+  --halo-off: 0 0 0 4px color-mix(in srgb, var(--mute) 22%, transparent);
+}
+/* 이름은 왼쪽, 값은 오른쪽 */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  text-align: left;
+}
+.field > span,
+.named > span {
+  flex: none;
+  margin-right: auto;
+  color: var(--sub);
+  font-size: var(--text-small);
+}
+.field > b {
+  min-width: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 목록에서 고르거나 써넣는 칸만 배경이 있고, 막대와 토글은 바탕에 바로 놓인다 */
+.boxed {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--round-medium);
+  background: var(--field);
+}
+.boxed:hover {
+  background: var(--hover-strong);
+}
+.boxed:has(> input:focus, > .presets > [aria-expanded='true']),
+.boxed[aria-expanded='true'] {
+  border-color: var(--pick);
+}
+.boxed > .presets {
+  margin-right: -5px;
+}
+/* 화살표는 따로 떨어진 단추가 아니라 칸의 일부로 보인다 */
+.presets > .ib:enabled:hover {
+  background: none;
+}
+.field > i > svg {
+  display: block;
+  color: var(--sub);
+}
+.field > .ib,
+.presets > .ib {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--round-small);
+}
+.field > svg {
+  color: var(--mute);
+  pointer-events: none;
+}
+.field > input {
+  flex: 1;
+  width: 100%;
+}
+.field > input:not([type='range']) {
+  /* 숫자의 끝을 다른 값의 끝과 맞춘다 */
+  margin-right: -4px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: var(--round-small);
+  outline: 0;
+  text-align: right;
+  transition: var(--ease);
+  transition-property: background, box-shadow;
+}
+.field:not(.boxed) > input:not([type='range']):is(:hover, :focus) {
+  background: var(--hover);
+}
+.field:not(.boxed) > input:focus:not([type='range']) {
+  box-shadow: inset 0 0 0 1px var(--pick);
+}
+/* 고르는 목록은 칸 아래에, 자리가 없으면 위에 열린다 */
+.select,
+.field:has(> .presets) {
+  anchor-scope: --select;
+}
+.select .field,
+.field:has(> .presets) {
+  anchor-name: --select;
+}
+.options {
+  position-anchor: --select;
+  top: calc(anchor(bottom) + 6px);
+  left: anchor(left);
+  width: anchor-size(width);
+  min-width: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  position-try-fallbacks: flip-block, --shrink;
+  transition:
+    opacity var(--ease),
+    --bar var(--glide);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+/* 글꼴 이름은 그 글꼴로 보인다. */
+.options .sample {
+  height: 32px;
+  font-size: var(--text-sample);
+}
+/* 위아래 모두 좁으면 화면 끝에서 멈춘다 */
+@position-try --shrink {
+  bottom: 8px;
+}
+.options h4 {
+  padding: 4px 10px;
+  color: var(--sub);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slider > span {
+  min-width: 48px;
+  white-space: nowrap;
+}
+.slider {
+  height: auto;
+}
+.slider > .boxed {
+  flex: none;
+  width: 92px;
+}
+.slider > input[type='range'] {
+  appearance: none;
+  cursor: pointer;
+}
+.slider > input::-webkit-slider-runnable-track {
+  height: var(--rail);
+  border-radius: var(--round-full);
+  background: linear-gradient(90deg, var(--pick) var(--filled), var(--track) var(--filled));
+}
+.slider > input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--ring);
+  height: var(--ring);
+  margin-top: calc((var(--rail) - var(--ring)) / 2);
+  border: var(--rail) solid var(--pick);
+  border-radius: 50%;
+  background: var(--knob);
+  transition: box-shadow var(--ease);
+}
+.slider > input:hover::-webkit-slider-thumb {
+  box-shadow: var(--halo);
+}
+
+/* 이름은 왼쪽, 숫자와 단추는 오른쪽 끝에 모은다 */
+.stepper {
+  gap: 0;
+}
+.stepper > input:not([type='range']) {
+  flex: none;
+  width: 32px;
+  margin: 0;
+  text-align: center;
+}
+.named {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 선 위의 고리가 켜면 오른쪽, 끄면 왼쪽으로 간다 */
+.toggle > i {
+  position: relative;
+  width: calc(var(--ring) * 2);
+  height: var(--rail);
+  border-radius: var(--round-full);
+  background: var(--track);
+  transition: background var(--ease);
+}
+.toggle > i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--ring);
+  height: var(--ring);
+  border: var(--rail) solid var(--track);
+  border-radius: 50%;
+  background: var(--knob);
+  transform: translateY(-50%);
+  transition:
+    left var(--glide),
+    border-color var(--ease),
+    box-shadow var(--ease);
+}
+/* 가리키면 고리 둘레가 옅게 번지고, 꺼진 것은 선도 진해진다 */
+.toggle > span {
+  transition: color var(--ease);
+}
+.toggle:hover > span {
+  color: var(--ink);
+}
+.toggle:hover > i {
+  background: var(--mute);
+}
+.toggle:hover > i::after {
+  border-color: var(--mute);
+  box-shadow: var(--halo-off);
+}
+.toggle[aria-checked='true'] > span {
+  color: var(--ink);
+}
+.toggle[aria-checked='true'] > i {
+  background: var(--pick);
+}
+.toggle[aria-checked='true'] > i::after {
+  left: var(--ring);
+  border-color: var(--pick);
+}
+.toggle[aria-checked='mixed'] > i::after {
+  left: calc(var(--ring) / 2);
+}
+.toggle[aria-checked='true']:hover > i::after {
+  box-shadow: var(--halo);
+}

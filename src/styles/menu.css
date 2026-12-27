@@ -1,0 +1,80 @@
+/* 오른쪽 클릭 메뉴와 고르는 목록 */
+.menu {
+  position: fixed;
+  z-index: var(--z-menu);
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+  /* 누른 자리에서 펼쳐진다 */
+  transform-origin: top left;
+  transition:
+    opacity var(--ease),
+    scale var(--glide);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+.menu > div + div {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  padding: 6px 10px;
+  border-radius: var(--round-small);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu [role='menuitem']:hover:not(:disabled),
+.menu button:focus-visible,
+.menu [data-active='true'] {
+  background: var(--hover);
+}
+.menu [data-on='true'] {
+  color: var(--pick-text);
+  font-weight: 700;
+}
+.menu [role='menuitem'] > svg:not(.next) {
+  margin: 0 6px 0 -1px;
+  vertical-align: -2px;
+}
+/* 옆에 하나 더 열리는 메뉴 */
+.menu .more {
+  position: relative;
+}
+.menu .more > button {
+  display: flex;
+  align-items: center;
+}
+.menu .next {
+  margin: 0 -4px 0 auto;
+  color: var(--mute);
+}
+.menu .more > [aria-expanded='true'] {
+  background: var(--hover);
+}
+.menu.side {
+  position: absolute;
+  top: -7px;
+  left: calc(100% + 4px);
+}
+.menu.side[data-side='left'] {
+  right: calc(100% + 4px);
+  left: auto;
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition-property: opacity;
+  }
+}

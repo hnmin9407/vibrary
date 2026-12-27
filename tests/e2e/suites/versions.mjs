@@ -1,0 +1,20 @@
+/** 버전 기록: 간격을 두고 남기고, 누르면 돌아가고, 돌아간 것도 되돌린다 */
+export default async ({ page, t, wait, button, left }) => {
+  const layout = () => page.evaluate(() => S.slide().layout.id)
+  const start = await layout()
+  await page.evaluate(() => A.applyLayout('causes'))
+  await wait(1000)
+  await button('버전')
+  const tiles = left.locator('.tile')
+  await tiles.first().waitFor()
+  await page.evaluate(() => A.applyLayout('stages'))
+  await wait(1000)
+  t('10분 안에는 하나만 남김', (await tiles.count()) === 1, await tiles.count())
+  await tiles.first().click()
+  await page.waitForFunction(id => S.slide().layout.id === id, start)
+  t('누르면 그때의 모습', (await layout()) === start)
+  await wait(300)
+  t('돌아가기 전의 모습도 남음', (await tiles.count()) === 2, await tiles.count())
+  await button('되돌리기')
+  t('돌아간 것도 되돌림', (await layout()) === 'stages', await layout())
+}

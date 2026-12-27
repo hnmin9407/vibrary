@@ -1,0 +1,199 @@
+/* 블로그와 거래처 메뉴 */
+.library {
+  grid: 56px minmax(0, 1fr) / 64px 264px minmax(0, 1fr);
+}
+.starred-folders {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.starred-folders span {
+  width: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.starred-folders [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.shelf .ib[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.failed {
+  padding: 24px;
+  color: var(--none);
+}
+.shelf {
+  position: relative;
+  user-select: none;
+  padding: 24px 32px 48px;
+  background: var(--canvas);
+}
+.shelf > .marquee {
+  position: absolute;
+  pointer-events: none;
+}
+.shelf > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+.shelf h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-brand);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf > header > .ib:first-child {
+  margin-left: -8px;
+}
+.shelf h1 input {
+  field-sizing: content;
+  max-width: 320px;
+  padding: 0 6px;
+  border-radius: var(--round-small);
+  outline: 0;
+  font: inherit;
+}
+.shelf h1 input:is(:hover, :focus),
+.shelf .ib:enabled:hover {
+  background: var(--hover-strong);
+}
+.shelf > header .field {
+  flex: 0 1 240px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.shelf > header .field input {
+  text-align: left;
+}
+.shelf > header .btn {
+  width: auto;
+  margin-left: 8px;
+  padding: 0 14px;
+}
+.shelf section + section {
+  margin-top: 32px;
+}
+.shelf section h2 {
+  margin-bottom: 12px;
+  color: var(--sub);
+}
+.works {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 28px 20px;
+}
+
+/* 작업 하나 */
+.work-tile {
+  position: relative;
+  min-width: 0;
+}
+.work-tile .open {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.work-tile :is(b, .open > span:last-child) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-tile b {
+  margin-top: 10px;
+  padding-right: 32px;
+  font-weight: 600;
+}
+.work-tile .open > span:last-child {
+  font-size: var(--text-small);
+  color: var(--sub);
+}
+/* 비율이 달라도 같은 크기의 칸 안에 슬라이드 전체가 보인다 */
+.mat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--round-small);
+  overflow: hidden;
+  background: var(--field);
+  box-shadow: var(--thumb-shadow);
+}
+.mat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dim);
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.work-tile .open:hover .mat::after {
+  opacity: 0.5;
+}
+.cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--round-small);
+  overflow: hidden;
+  background: var(--field);
+  box-shadow: var(--thumb-shadow);
+}
+.mat .cover {
+  width: min(100%, 100% * var(--ratio));
+  border-radius: 0;
+  box-shadow: none;
+}
+.work-tile > .menu-button {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+}
+
+/* 버전 */
+.tile .cover {
+  border-radius: 0;
+  box-shadow: none;
+}
+.tile i:has(> .cover) {
+  height: auto;
+  overflow: hidden;
+}
+
+/* 즐겨찾는 레이아웃 */
+.starred {
+  position: relative;
+}
+.starred .tile {
+  width: 100%;
+}
+.starred > .ib {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+.starred:hover > .ib,
+.starred > .ib:is(:focus-visible, [aria-pressed='true']) {
+  opacity: 1;
+}
+.starred > .ib[aria-pressed='true'] {
+  color: var(--pick);
+}
+.starred > .ib[aria-pressed='true'] svg {
+  fill: currentColor;
+}

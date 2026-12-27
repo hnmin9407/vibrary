@@ -1,0 +1,97 @@
+/* 원고 편집 화면 */
+.writer {
+  grid-template-columns: 64px minmax(224px, 264px) minmax(320px, 1fr);
+}
+.desk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 서식 단추 */
+.format {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.format > div {
+  display: flex;
+  gap: 2px;
+}
+.format > div + div {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+.format .ib:is([aria-pressed='true'], .on) {
+  background: var(--pick-soft);
+  color: var(--pick-text);
+}
+.past {
+  gap: 8px;
+}
+.past b {
+  margin-right: auto;
+}
+.past .btn {
+  width: auto;
+  padding: 0 14px;
+}
+.swatch-button {
+  position: relative;
+}
+.swatch-button .swatches {
+  position: absolute;
+  z-index: var(--z-menu);
+  top: calc(100% + 4px);
+  left: 0;
+  grid-template-columns: repeat(7, 20px);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+}
+
+/* 구성과 버전 */
+.outline {
+  padding-bottom: 12px;
+}
+.outline button {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: var(--round-small);
+  text-align: left;
+  word-break: keep-all;
+}
+.outline button:hover {
+  background: var(--hover);
+}
+.outline button[aria-pressed='true'] {
+  background: var(--pick-soft);
+  color: var(--pick-text);
+  font-weight: 600;
+}
+.outline .gap {
+  opacity: 0.4;
+}
+.letters {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+}
+.letters dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}

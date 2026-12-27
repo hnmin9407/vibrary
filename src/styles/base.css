@@ -1,0 +1,189 @@
+/* 바탕이 되는 모양과 여러 곳에서 쓰는 단추, 메뉴, 알림 */
+*,
+::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font:
+    500 var(--text-base) / 1.4 'Pretendard Variable',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  /* 굵기가 하나뿐인 글꼴의 획을 억지로 두껍게 만들지 않는다 */
+  font-synthesis: none;
+  color: var(--ink);
+  background: var(--panel);
+  overflow: auto hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  color: var(--off);
+  cursor: default;
+}
+/* 마우스를 올리거나 켜고 끌 때 부드럽게 바뀐다 */
+button,
+.field,
+.layer,
+.tile i {
+  transition: var(--ease);
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, width;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 2px solid var(--pick);
+  outline-offset: 1px;
+}
+h2,
+h3,
+h4,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+h2,
+h3 {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+em,
+i {
+  font-style: normal;
+}
+
+/* 단추 */
+/* 작게 보여도 24px까지 눌린다 */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  transform: translate(-50%, -50%);
+}
+.ib {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--round-medium);
+  flex: none;
+}
+.ib:enabled {
+  color: var(--sub);
+}
+.ib:enabled:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--button-line);
+  border-radius: var(--round-medium);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+/* 화면에서 가장 중요한 단추 */
+.btn.main:not(:disabled) {
+  border-color: transparent;
+  background: var(--pick);
+  color: var(--panel);
+}
+.btn.main:is(:hover, [aria-expanded='true']):not(:disabled) {
+  background: var(--pick-text);
+}
+.btn:disabled {
+  color: var(--sub);
+}
+.btn img {
+  height: 20px;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+/* 아이콘 고르기 */
+.icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.icons button {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: var(--round-small);
+  color: var(--sub);
+}
+.icons button:hover,
+.icons button[aria-pressed='true'] {
+  background: var(--pick-soft);
+  color: var(--pick-text);
+}
+
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--toast);
+  color: var(--on-color);
+  padding: 10px 16px;
+  border-radius: var(--round-medium);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease);
+  z-index: var(--z-toast);
+}
+.toast[data-on='true'] {
+  opacity: 1;
+}
+
+/* 바꿔도 달라지는 것이 없는 칸 */
+.idle {
+  display: contents;
+}
+.idle:disabled {
+  --pick: var(--track);
+  --sub: var(--off);
+  --mute: var(--off);
+  --ink: var(--off);
+  color: var(--off);
+}
+.idle:disabled * {
+  cursor: default;
+  pointer-events: none;
+}
