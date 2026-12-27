@@ -78,13 +78,16 @@ async function aiImages(h) {
   }, `data:image/gif;base64,${DOT}`)
   const spots = name => page.locator(`.writer .spot[aria-label="${name}"]`)
   let answer = {}
+  // 처음에는 삽화의 프롬프트를 빠뜨리고 병원 이미지의 것은 비워 보낸다
+  const unprompted = { illustration: undefined, doctor: ' ' }
+  let given = SHOTS.map(shot => (shot.kind in unprompted ? { ...shot, prompt: unprompted[shot.kind] } : shot))
   const parts = [
     { name: '표피', kind: 'layer', point: [150, 500], box_2d: [100, 0, 400, 1000] },
     { name: '진피', kind: 'part', point: [500, 900], box_2d: [400, 800, 600, 1000] }
   ]
   const asked = await fakeGemini(page, ({ response_format: { type, schema } }) => {
     if (type === 'image') return { image: DOT, ...answer }
-    return { json: schema.properties.parts ? { parts } : { shots: SHOTS } }
+    return { json: schema.properties.parts ? { parts } : { shots: given } }
   })
   const drawings = () => asked.filter(a => a.response_format.type === 'image')
   /** 그림을 부탁한 글 */
@@ -108,6 +111,21 @@ async function aiImages(h) {
   // 구성
   const shots = page.locator('.shot')
   await shots.first().waitFor()
+  for (const [at, note] of [
+    [3, '피부 단면'],
+    [4, '상담']
+  ]) {
+    const shot = shots.nth(at)
+    t(
+      `프롬프트가 비어 오면 원고에 적힌 내용으로: ${note}`,
+      (await shot.getByRole('switch').getAttribute('aria-checked')) === 'true' &&
+        (await shot.locator('p').innerText()) === note,
+      await shot.innerText()
+    )
+  }
+  given = SHOTS
+  await button('다시 구성')
+  await shots.nth(4).getByText('상담하는 손').waitFor()
   const { input } = asked.at(-1)
   t('썸네일 제목은 줄여 달라고 부탁', input.includes('"<b>울쎄라</b> 통증"을 26자 이내로 요약'), input)
   t('원고를 보냄', /첫 문단/.test(input) && /\[메디컬 삽화: 피부 단면\]/.test(input) && !/지도/.test(input), input)

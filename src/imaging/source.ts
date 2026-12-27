@@ -5,11 +5,17 @@ import { kindOf } from '../manuscript/places'
 import { titleIn } from '../manuscript/title'
 import type { ShotKind } from './types'
 
+/** 만들 이미지 하나 */
+export interface Spot {
+  kind: ShotKind
+  /** 원고의 자리에 적힌, 담을 내용 */
+  note: string
+}
 export interface Source {
   title: string
   text: string
-  /** 만들 이미지의 종류. 원고의 이미지 번호와 맞게 스튜디오 이미지가 먼저 온다 */
-  kinds: ShotKind[]
+  /** 원고의 이미지 번호와 맞게 스튜디오 이미지가 먼저 온다 */
+  spots: Spot[]
   /** 원고에 넣은 병원 이미지의 id. 그리지 않고 그대로 쓴다 */
   photos: string[]
 }
@@ -36,16 +42,18 @@ function lineOf(node: JSONContent): string {
 }
 export function sourceOf({ content = [] }: JSONContent): Source {
   const all = content.filter(({ type, attrs }) => type === 'place' && kindOf(attrs?.name))
-  const places = all.filter(({ attrs }) => !attrs?.photo).map(({ attrs }) => kindOf(attrs?.name))
-  const count = (kind: ShotKind) => places.filter(place => place === kind).length
-  const repeat = (kind: ShotKind, times: number) => Array.from({ length: times }, () => kind)
+  const places = all
+    .filter(({ attrs }) => !attrs?.photo)
+    .map(({ attrs }): Spot => ({ kind: kindOf(attrs?.name)!, note: attrs?.note ?? '' }))
+  const spotsOf = (kind: ShotKind) => places.filter(place => place.kind === kind)
+  const slides = spotsOf('slide')
   return {
     title: titleIn({ content }),
     text: content.map(lineOf).filter(Boolean).join('\n\n'),
-    kinds: [
-      ...repeat('slide', count('slide') || SLIDE_COUNT),
-      ...repeat('illustration', count('illustration')),
-      ...repeat('doctor', count('doctor'))
+    spots: [
+      ...(slides.length ? slides : Array.from({ length: SLIDE_COUNT }, (): Spot => ({ kind: 'slide', note: '' }))),
+      ...spotsOf('illustration'),
+      ...spotsOf('doctor')
     ],
     photos: all.flatMap(({ attrs }) => (attrs?.photo ? [attrs.photo as string] : []))
   }

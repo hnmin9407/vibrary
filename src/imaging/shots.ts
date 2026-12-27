@@ -20,7 +20,7 @@ import {
   WHOLE_LAYOUT
 } from './config'
 import { ITEM_FIELDS, TEXT_FIELDS, type ShotAnswer } from './request'
-import type { Source } from './source'
+import type { Source, Spot } from './source'
 import { labelEls } from './labels'
 import type { Drawn, ImagePlan, Shot, ShotKind } from './types'
 
@@ -48,11 +48,12 @@ const illustrated = ({ ratio = '', labels = [] }: ShotAnswer) => ({
   ratio: ILLUSTRATION_RATIOS.includes(ratio) ? ratio : ILLUSTRATION_RATIOS[0],
   labels: [...new Set(labels.map(name => name.trim()).filter(Boolean))].slice(0, LABELS_MAX)
 })
-function toShot(kind: ShotKind, answer: ShotAnswer): Shot {
+/** AI가 프롬프트를 비워 보냈으면 원고의 자리에 적힌 내용으로 그린다 */
+function toShot({ kind, note }: Spot, answer: ShotAnswer): Shot {
   const layout = layoutFor(kind, answer)
   const whole = layout === WHOLE_LAYOUT
   const drawn = whole || layoutOf(layout).fields.includes('photo')
-  const prompt = drawn ? (answer.prompt ?? '').trim() : ''
+  const prompt = drawn ? answer.prompt?.trim() || note.trim() : ''
   return {
     id: uid(),
     kind,
@@ -64,8 +65,8 @@ function toShot(kind: ShotKind, answer: ShotAnswer): Shot {
   }
 }
 /** 첫 스튜디오 이미지는 썸네일이다 */
-const toCover = (title: string, answer: ShotAnswer) =>
-  toShot('slide', { ...answer, layout: COVER_LAYOUT, title: answer.title?.trim() || title })
+const toCover = (title: string, spot: Spot, answer: ShotAnswer) =>
+  toShot(spot, { ...answer, layout: COVER_LAYOUT, title: answer.title?.trim() || title })
 const photoShot = (photo: string): Shot => ({
   id: uid(),
   kind: 'doctor',
@@ -76,13 +77,13 @@ const photoShot = (photo: string): Shot => ({
   on: false
 })
 /** 부탁한 종류와 차례를 지키고, 올려 둔 병원 이미지는 뒤에 붙인다 */
-export function planOf({ title, kinds, photos }: Source, answers: ShotAnswer[]): ImagePlan {
+export function planOf({ title, spots, photos }: Source, answers: ShotAnswer[]): ImagePlan {
   const left = [...answers]
-  const shots = kinds.flatMap((kind, i) => {
-    const at = left.findIndex(answer => answer.kind === kind)
+  const shots = spots.flatMap((spot, i) => {
+    const at = left.findIndex(answer => answer.kind === spot.kind)
     if (at < 0) return []
     const [answer] = left.splice(at, 1)
-    return [i === 0 && kind === 'slide' ? toCover(title, answer) : toShot(kind, answer)]
+    return [i === 0 && spot.kind === 'slide' ? toCover(title, spot, answer) : toShot(spot, answer)]
   })
   return { id: uid(), shots: shots.length ? [...shots, ...photos.map(photoShot)] : [] }
 }

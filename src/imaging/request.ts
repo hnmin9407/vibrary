@@ -56,14 +56,16 @@ const schemaOf = (count: number) =>
               ['icon', 'body', 'extra']
             )
           ),
-          prompt: text('이 이미지에 넣을 그림을 설명하는 한국어 두세 문장. 그림이 없는 레이아웃이면 빈 글'),
+          prompt: text(
+            '이 이미지에 넣을 그림을 설명하는 한국어 두세 문장. illustration과 doctor에는 반드시 쓰고, slide에서 그림이 없는 레이아웃일 때만 빈 글'
+          ),
           ratio: { type: 'string', enum: ILLUSTRATION_RATIOS, description: 'illustration의 가로세로 비율' },
           labels: list(text('부위나 층의 이름. 8자 이내'), {
             maxItems: LABELS_MAX,
             description: 'illustration에서 이름을 붙일 곳'
           })
         },
-        ['lead', 'sub', 'foot', 'headA', 'headB', 'items', 'prompt', 'ratio', 'labels']
+        ['lead', 'sub', 'foot', 'headA', 'headB', 'items', 'ratio', 'labels']
       ),
       { minItems: count, maxItems: count }
     )
@@ -85,10 +87,10 @@ const SYSTEM = `너는 한국 병원 블로그의 이미지를 구성하는 편�
 
 [종류]
 - slide: 원고의 [이미지] 자리 순서대로. 자리에 적힌 내용을 따르고, 첫 장은 표지, 마지막 장은 마무리로 한다. 그림이 있는 레이아웃과 없는 레이아웃을 섞는다. 제목과 그림만으로 전해지면 definition을 먼저 고르고, 나열할 것이 뚜렷할 때만 목록이 있는 레이아웃을 쓴다.
-- illustration: [메디컬 삽화] 자리. 레이아웃 없이 그림 하나로 보이는 ${WHOLE_LAYOUT}이 기본이고, 이때는 글을 쓰지 않는다. 겹친 층마다 이름과 설명이 있어야 이해되는 구조일 때만 layers를 쓰고, title과 items를 3개까지(title, body) 쓴다.
+- illustration: [메디컬 삽화] 자리. 레이아웃 없이 그림 하나로 보이는 ${WHOLE_LAYOUT}이 기본이고, 이때는 title과 items를 비우고 prompt에 그릴 내용을 쓴다. 겹친 층마다 이름과 설명이 있어야 이해되는 구조일 때만 layers를 쓰고, title과 items를 3개까지(title, body) 쓴다.
 - illustration의 ratio는 구조의 모양에 맞춘다. 위아래로 긴 구조만 1:1로 한다.
 - illustration의 labels에는 원고를 이해하는 데 꼭 필요한 부위의 이름만 적는다. 비중격을 설명하면 '비중격' 하나면 된다. 많아도 ${LABELS_MAX}개를 넘기지 않고, 설명하는 문장은 적지 않는다. 이름이 없어도 이해되면 비운다.
-- doctor: [병원 이미지] 자리. 레이아웃은 ${WHOLE_LAYOUT}. 글 없이 그림만 쓴다.
+- doctor: [병원 이미지] 자리. 레이아웃은 ${WHOLE_LAYOUT}. title과 items를 비우고 prompt에 그릴 내용을 쓴다.
 
 [그림]
 - prompt에는 무엇이, 어디에서, 어떤 구도로 보이는지 적는다. 글자나 이름표를 그려 달라고 하지 않는다.
@@ -104,14 +106,14 @@ ${Object.entries(LAYOUT_USES).map(layoutLine).join('\n')}
 const coverLine = (title: string) =>
   `원고의 제목 "${title}"을 ${COVER_TITLE_MAX}자 이내로 요약한다. 키워드와 묻는 내용, 말의 순서는 그대로 두고 '정말', '같이' 같은 군더더기를 덜어 낸 뒤 '~까요?'는 '~까?'처럼 짧게 맺는다. 새로운 내용으로 바꾸지 않는다`
 
-export function shotsRequest({ title, text: manuscript, kinds }: Source, avoid: string): Request {
+export function shotsRequest({ title, text: manuscript, spots }: Source, avoid: string): Request {
   const wanted = (Object.keys(KIND_NAMES) as ShotKind[]).map(
-    kind => `- ${kind}: ${kinds.filter(k => k === kind).length}장`
+    kind => `- ${kind}: ${spots.filter(spot => spot.kind === kind).length}장`
   )
   return {
     task: 'shots',
     system: SYSTEM,
-    schema: schemaOf(kinds.length),
+    schema: schemaOf(spots.length),
     input: `[원고]
 ${manuscript}
 
