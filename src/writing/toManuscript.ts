@@ -3,7 +3,8 @@ import type { JSONContent } from '@tiptap/core'
 import type { QuoteLook } from '../manuscript/config'
 import { ENDINGS } from '../manuscript/endings'
 import { CLINIC_PLACE, ILLUSTRATION_PLACE, VIDEO_PLACE } from '../manuscript/places'
-import { greetingOf, type Assignment } from './prompts'
+import { videoLink } from '../manuscript/youtube'
+import { greetingOf, type Assignment, type DraftAssignment } from './prompts'
 import type { DraftAnswer, DraftBlock } from './schemas'
 
 const MARKED = /(\*\*[^*]+\*\*)/
@@ -54,7 +55,7 @@ function table(rows: string[][], accent: string): JSONContent {
 }
 function toBlock(
   { kind, text, rows = [] }: DraftBlock,
-  { extras, writing }: Pick<Assignment, 'extras' | 'writing'>,
+  { extras, writing, videos }: Pick<DraftAssignment, 'extras' | 'writing' | 'videos'>,
   accent: string
 ): JSONContent | null {
   switch (kind) {
@@ -64,8 +65,10 @@ function toBlock(
       return extras.illustration ? place(ILLUSTRATION_PLACE, text) : null
     case 'doctor':
       return extras.doctor ? place(CLINIC_PLACE, text) : null
-    case 'youtube':
-      return extras.youtube ? place(VIDEO_PLACE, writing.channel || text) : null
+    case 'youtube': {
+      const video = videos.find(({ id }) => text.includes(id))
+      return extras.youtube ? place(VIDEO_PLACE, video ? videoLink(video.id) : writing.channel || text) : null
+    }
     case 'table':
       return rows.length ? table(rows, accent) : null
   }
@@ -115,7 +118,7 @@ function endingsOf({ writing: { endings, order }, banners }: Pick<Assignment, 'w
     })
 }
 /** accent: 강조한 구절의 색 */
-export function toManuscript({ title, blocks }: DraftAnswer, assignment: Assignment, accent: string): JSONContent {
+export function toManuscript({ title, blocks }: DraftAnswer, assignment: DraftAssignment, accent: string): JSONContent {
   const body = withGreeting(blocks, greetingOf(assignment))
     .map(block => toBlock(block, assignment, accent))
     .filter(block => block !== null)

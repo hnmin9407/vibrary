@@ -6,10 +6,10 @@ import { clientOf, editBrief, openManuscript, openWork, saveWork, workOf } from 
 import { writingOf } from '../writing/assignment'
 import { draw, generate, GeminiProblem } from '../writing/gemini'
 import { AT_ONCE, LOGO_FOOT } from './config'
-import { crop } from './crop'
-import { findSpots } from './labels'
+import { compose } from './labels'
 import { shotsRequest, type ShotsAnswer } from './request'
 import { askOf, changeOf, docOf, planOf, promptOf, ratioFor, withPicture } from './shots'
+import { findParts } from './parts'
 import { sourceOf } from './source'
 import type { Drawn, ImagePlan, Shot } from './types'
 
@@ -89,12 +89,12 @@ async function drawOne(id: string, plan: ImagePlan, shot: Shot, slide: Slide, si
     : { input: promptOf(askOf(plan, shot), kind), ratio: ratio ?? ratioFor(slide) }
   const src = await draw(drawing, signal)
   if (!ratio) return { src }
-  const cropped = await crop(src, workOf(id)?.doc.theme.logo ? LOGO_FOOT : 0)
-  const spots = await findSpots(cropped.src, labels, signal).catch(() => {
+  const foot = workOf(id)?.doc.theme.logo ? LOGO_FOOT : 0
+  const parts = await findParts(src, labels, signal).catch(() => {
     if (!signal.aborted) toast('이름표를 달지 못함')
     return []
   })
-  return { ...cropped, spots }
+  return compose(src, parts, foot)
 }
 /** 고른 이미지의 그림을 몇 장씩 나누어 그린다. 실패한 것은 비워 두고 나머지를 이어 간다 */
 export async function drawShots(id: string, ids: string[], change?: string) {

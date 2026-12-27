@@ -18,7 +18,7 @@
 .popup {
   display: flex;
   flex-direction: column;
-  height: min(680px, 100vh - 80px);
+  max-height: min(680px, 100vh - 80px);
   border-radius: var(--round-large);
   background: var(--panel);
   box-shadow: var(--float-shadow);
@@ -44,7 +44,10 @@
   margin-bottom: 12px;
 }
 
-/* 레이아웃 고르기 */
+/* 레이아웃 고르기. 묶음을 바꿔도 크기가 그대로다 */
+.popup:has(.layout-groups) {
+  height: 100%;
+}
 .layout-groups {
   display: grid;
   grid-template-columns: 176px 1fr;
@@ -57,4 +60,30 @@
   display: grid;
   grid-template-columns: repeat(3, var(--tile));
   gap: 20px 16px;
+}
+
+/* 올려 둔 이미지 고르기 */
+.popup .photo-choices {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 216px);
+  gap: 12px;
+  padding: 4px 24px 24px;
+}
+.photo-choices button {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--round-small);
+  background: var(--field);
+}
+.photo-choices button:hover {
+  opacity: 0.8;
+}
+.photo-choices button[aria-pressed='true'] {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.photo-choices img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

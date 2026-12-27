@@ -92,7 +92,7 @@ export const LAYOUT_GLYPHS: Record<string, Glyph> = {
   },
   signs: {
     photo: RIGHT_PHOTO,
-    line: LEFT_TITLE + each([19, 25, 31], y => dot(6, y, 1)) + row(10, 15, 19, 25, 31)
+    line: LEFT_TITLE + row(5, 13, 21, 26, 31)
   },
   stages: { photo: THREE_COLS.map((c, i) => box(c.at, 21 - i * 5, c.size, 10 + i * 5)).join(''), line: TITLE },
   similar: {

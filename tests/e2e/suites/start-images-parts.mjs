@@ -55,19 +55,58 @@ export async function redraws({ page, t, button, ready, wait }, asked, reply) {
   t('프롬프트가 없으면 슬라이드의 글로', /글의 제목: [\s\S]*울쎄라/.test(asked[0]?.input), asked)
 }
 
-/** 위아래의 배경만 잘라 낸다 */
-export async function crops(page, t) {
-  const sizes = await page.evaluate(async () => {
-    const { crop } = await import('/src/imaging/crop.ts')
-    const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 400 })
-    const pen = canvas.getContext('2d')
-    pen.fillStyle = '#fff'
-    pen.fillRect(0, 0, 400, 400)
-    pen.fillStyle = '#a33'
-    pen.fillRect(100, 150, 200, 100)
-    const src = canvas.toDataURL('image/png')
-    return [await crop(src, 0), await crop(src, 0.5)].map(({ size }) => size)
+/** 메디컬 삽화의 여백과 이름표 */
+export async function labels(page, t) {
+  const { plain, footed, named, full } = await page.evaluate(async () => {
+    const { compose } = await import('/src/imaging/labels.ts')
+    const draw = background => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 400 })
+      const pen = canvas.getContext('2d')
+      pen.fillStyle = background
+      pen.fillRect(0, 0, 400, 400)
+      pen.fillStyle = '#a33'
+      pen.fillRect(100, 150, 200, 100)
+      return canvas.toDataURL('image/png')
+    }
+    const parts = [
+      { name: '표피', point: { x: 0.5, y: 0.4 }, span: [0.375, 0.5] },
+      { name: '진피', point: { x: 0.5, y: 0.55 }, span: [0.5, 0.625] },
+      { name: '왼쪽 부위', point: { x: 0.3, y: 0.45 } },
+      { name: '오른쪽 부위', point: { x: 0.7, y: 0.55 } }
+    ]
+    return {
+      plain: await compose(draw('#fff'), [], 0),
+      footed: await compose(draw('#fff'), [], 120),
+      named: await compose(draw('#fff'), parts, 0),
+      full: await compose(draw('#533'), parts, 0)
+    }
   })
-  t('메디컬 삽화의 위아래 여백을 자름', sizes[0].w === 400 && Math.abs(sizes[0].h - 140) < 6, sizes)
-  t('로고가 있으면 아래를 비움', Math.abs(sizes[1].h - 320) < 6, sizes)
+  t('빈 여백을 자르고 가장자리만 남김', plain.size.w === 1080 && Math.abs(plain.size.h - 580) < 6, plain.size)
+  t('로고가 있으면 아래를 비움', footed.size.h - plain.size.h === 80, footed.size)
+  /** 그림이 놓인 자리. 여백 없이 가득 찬 그림도 흰 바탕 위에 놓인다 */
+  const figureOf = ({ src }) =>
+    page.evaluate(async src => {
+      const { decode, figureIn } = await import('/src/imaging/ink.ts')
+      const image = await decode(src)
+      const { figure } = figureIn(image)
+      const k = 1080 / image.naturalWidth
+      return {
+        left: figure.x * k,
+        right: (figure.x + figure.w) * k,
+        top: figure.y * k,
+        bottom: (figure.y + figure.h) * k
+      }
+    }, src)
+  for (const [name, drawn] of [
+    ['', named],
+    [', 가득 찬 그림', full]
+  ]) {
+    const { left, right, top, bottom } = await figureOf(drawn)
+    const outside = drawn.labels.every(({ x, y, align }) =>
+      align === 'right' ? x < left : align === 'left' ? x > right : y < top || y > bottom
+    )
+    t(`이름은 그림 바깥에${name}`, drawn.labels.length === 4 && outside, [drawn.labels, left, right, top, bottom])
+  }
+  const lines = name => named.labels.find(l => l.name === name).lines.length
+  t('층은 괄호로, 부위는 선 하나로', lines('표피') === 4 && lines('왼쪽 부위') === 1, named.labels)
 }

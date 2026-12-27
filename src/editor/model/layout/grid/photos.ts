@@ -59,7 +59,7 @@ const signs: Plan = {
     colRule(b, 'column', x)
     const y = headline(b, c, { x: m, w: x - m - PAD })
     rowRule(b, 'headRule', y, 0, x)
-    cells(b, { x: 0, y, w: x, h: footRow(b, c.foot, x) - y }, c.items, 1, (cell, item) => {
+    cells(b, { x: 0, y, w: x, h: b.floor - y }, c.items, 1, (cell, item) => {
       b.stack(textIn(b, cell, 10), pair(b, item), 'center')
     })
   }

@@ -225,15 +225,24 @@ export default async ({ page, t, wait, near, button, paint: pick, choose: select
     L.LAYOUTS.flatMap(({ id, group }) => {
       const { els } = A.newSlide(id)
       const logo = els.find(e => e.slot === 'logo')
+      // 세로 사진 위에 로고를 얹는 레이아웃
+      const onPhoto = id === 'signs'
       const up = ['표지'].includes(group) || ['message', 'end-summary'].includes(id)
       const over = els.filter(e => {
         const { x, y, w, h } = { ...e, h: e.type === 'text' ? e.fs : e.h }
         const apart = x >= logo.x + logo.w || x + w <= logo.x || y >= logo.y + logo.h || y + h <= logo.y
-        return e !== logo && !(e.hug && e.x < logo.x) && !apart && !(up && (e.type === 'image' || e.h > 500))
+        return (
+          e !== logo &&
+          !(e.hug && e.x < logo.x) &&
+          !apart &&
+          !(up && (e.type === 'image' || e.h > 500)) &&
+          !(onPhoto && e.type === 'image')
+        )
       })
       const side = Math.min(logo.x, 1080 - logo.x - logo.w)
       const centered = Math.abs(logo.x + logo.w / 2 - 540) < 1
-      const placed = up ? side === 64 && logo.y < 120 : centered && logo.y > 900
+      const low = logo.y > 900 && (onPhoto ? 1080 - logo.x - logo.w === 64 : centered)
+      const placed = up ? side === 64 && logo.y < 120 : low
       return [...over.map(e => `${id} ${e.slot}`), ...(placed ? [] : [`${id} ${logo.x} ${logo.y}`])]
     })
   )

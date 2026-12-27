@@ -183,11 +183,22 @@ export default async h => {
     /진료 과목: 피부과\n- 주력 시술과 수술: 울쎄라\n- 전체 진료: 울쎄라, 보톡스/.test(asked.at(-1).input),
     asked.at(-1).input
   )
+  const channels = []
+  await page.route('**/api/videos?*', route => {
+    channels.push(new URL(route.request().url()).searchParams.get('channel'))
+    const videos = [
+      { id: 'aaaaaaaaaaa', title: '보톡스 이야기', about: '' },
+      { id: 'bbbbbbbbbbb', title: '울쎄라 통증 줄이기', about: '마취와 냉각' }
+    ]
+    return route.fulfill({ json: videos })
+  })
   await button('이 구성으로 쓰기')
   await page.getByRole('toolbar', { name: '서식' }).waitFor()
+  t('거래처의 채널에서 영상 목록을 읽음', channels.join() === '/@test', channels)
+  t('영상의 제목을 알리고 고르게 함', asked.at(-1).input.includes('- bbbbbbbbbbb: 울쎄라 통증 줄이기 (마취와 냉각)'))
   const address = field('영상 주소', paper)
-  t('초안의 영상 자리에 링크', (await address.inputValue()) === 'https://youtube.com/@test')
-  t('채널 주소로는 영상을 볼 수 없음', (await paper.locator('iframe').count()) === 0)
+  t('고른 영상이 들어감', (await address.inputValue()) === 'https://youtu.be/bbbbbbbbbbb', await address.inputValue())
+  t('원고에서 영상이 바로 보임', (await paper.locator('iframe').getAttribute('src')).includes('/embed/bbbbbbbbbbb'))
   await address.fill('https://youtu.be/abcdefghijk?t=3')
   await paper.locator('iframe').waitFor()
   t(

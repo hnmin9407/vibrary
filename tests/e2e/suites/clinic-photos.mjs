@@ -92,7 +92,7 @@ export default async h => {
   t('초안의 병원 이미지 자리에 들어감', (await placed())[0] === first, await placed())
   const spot = page.locator('.writer .spot[aria-label="병원 이미지"]')
   t('원고에서 사진이 보임', (await spot.locator('img.cover').count()) === 1)
-  t('사진이 있으면 이름을 적지 않음', (await spot.innerText()).trim() === '')
+  t('사진이 있으면 이름을 적지 않음', (await spot.locator('.photo-spot > span').count()) === 0)
   t('사진은 700px 폭으로', (await spot.locator('img.cover').evaluate(e => e.clientWidth)) === 700)
   const last = page.locator('.writer .spot').last()
   t('맨 아래에 의료법 준수 이미지', (await last.locator('img.cover').count()) === 1)
@@ -103,8 +103,21 @@ export default async h => {
   t('.docx에 사진이 들어감', inside.filter(name => /^word\/media\/.+\.png$/.test(name)).length === 2, inside)
 
   // 바꾸기
-  await spot.locator('img.cover').click()
-  await spot.getByRole('button', { name: '병원 이미지 2' }).click()
+  const change = spot.getByRole('button', { name: '이미지 변경' })
+  await spot.scrollIntoViewIfNeeded()
+  await page.mouse.move(0, 0)
+  await wait(300)
+  const seen = () => change.evaluate(e => getComputedStyle(e).opacity)
+  const hidden = await seen()
+  await spot.hover()
+  await wait(300)
+  t('사진에 올려야 바꾸는 단추가 보임', hidden === '0' && (await seen()) === '1', [hidden, await seen()])
+  await change.click()
+  const popup = page.getByRole('dialog', { name: '이미지 변경' })
+  t('팝업에 올려 둔 이미지', (await popup.locator('.photo-choices button').count()) === 2)
+  t('지금 이미지를 표시', (await popup.locator('[aria-pressed=true]').getAttribute('aria-label')) === '병원 이미지 1')
+  await popup.getByRole('button', { name: '병원 이미지 2' }).click()
+  t('고르면 팝업이 닫힘', (await popup.count()) === 0)
   await wait(1000)
   t('원고에서 다른 사진으로 바꿈', (await placed())[0] === second, await placed())
   await button('작업 닫기')
@@ -171,12 +184,9 @@ export default async h => {
   const legalSpot = page.locator('.writer .spot[aria-label="의료법 준수 이미지"] img.cover')
   const shown = () => legalSpot.getAttribute('src')
   const basic = await shown()
-  await page.evaluate(async () => {
-    const { id, doc } = B.library().works.at(-1)
-    await B.saveWork(id, 'doc', { ...doc, theme: { ...doc.theme, main: '#c2552d' } })
-  })
-  await wait(300)
-  t('작업의 색에 맞는 이미지', (await shown()) !== basic)
+  await button('색 2')
+  await wait(400)
+  t('원고 화면에서 색을 바꾸면 그 색의 이미지', (await shown()) !== basic)
   await button('작업 닫기')
   await page.locator('.window').waitFor({ state: 'detached' })
   await go(`#/work/${await page.evaluate(() => B.library().works[1].id)}/manuscript`)
@@ -188,7 +198,7 @@ export default async h => {
   await go('#/')
   const count = await page.evaluate(async () => {
     const { theme } = B.library().clients[0]
-    const work = B.library().works[0]
+    const work = B.library().works.at(-1)
     await B.saveWork(work.id, 'doc', {
       ...work.doc,
       theme: { ...work.doc.theme, main: theme.main, mains: theme.mains }
@@ -243,5 +253,7 @@ export default async h => {
   await page.reload()
   await page.locator('.writer[aria-busy=false]').waitFor()
   t('예전 이름의 자리도 새 이름으로', (await spot.count()) === 2 && !(await page.getByText('원장 컨셉 이미지').count()))
-  t('사진이 없는 자리에서는 고르는 칸이 보임', (await spot.nth(1).getByRole('button').count()) === 2)
+  await spot.nth(1).getByRole('button', { name: '이미지 선택' }).click()
+  await page.getByRole('dialog', { name: '이미지 선택' }).getByRole('button', { name: '병원 이미지 1' }).click()
+  t('사진이 없던 자리에 고른 사진이 들어감', (await spot.nth(1).locator('img.cover').count()) === 1)
 }

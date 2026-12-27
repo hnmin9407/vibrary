@@ -9,7 +9,6 @@ import {
   frame,
   head,
   strongLine,
-  label,
   pair,
   part,
   POINT,
@@ -75,20 +74,20 @@ const signs: Layout = {
   name: '오른쪽 세로 사진, 왼쪽 목록',
   group: '사진 한 장',
   photoEdges: ['w'],
-  fields: [...FRAME, 'photo'],
+  logo: 'bottomRight',
+  fields: ['lead', 'title', 'sub', 'photo'],
   items: { fields: ['title', 'body'], max: 4 },
-  sample: prompts(['lead', 'title', 'foot'], 3),
+  sample: prompts(['lead', 'title'], 3),
   build(b, c) {
     b.bg = color('field')
     const { margin: m, edge } = b.mood
-    const x = sidePhoto(b, c.photo)
-    b.line('ruleTop', 0, b.top, x + b.w * 0.3, 0, color('ink'))
-    const w = x + b.w * 0.06
-    let y = head(b, c, { align: 'left', y: b.top + 64, w }) + 28
-    if (c.foot) y = bottom(label(b, c.foot, m, y, 'left', w)) + 28
-    const area = { x: m, y, w: x, h: b.floor - edge / 2 - y }
+    // 사진은 로고 아래까지 채운다
+    const x = sidePhoto(b, c.photo, b.h)
+    b.line('ruleTop', 0, edge, x + b.w * 0.3, 0, color('ink'), { sw: 2 })
+    const y = head(b, c, { align: 'left', y: edge + 64, w: x - m }) + 90
+    const area = { x: m, y, w: x + 10, h: b.h - edge * 2 - y }
     b.list(area, c.items, {}, (cell, item, i) => {
-      if (i) b.line('rule', cell.x, cell.y, cell.w, 0, color('ink'), { sw: 1.5 })
+      if (i) b.line('rule', cell.x, cell.y, cell.w, 0, color('line'), { sw: 1.5 })
       const [title, body] = pair(b, item)
       b.stack(inset(cell, 0, 8), [title, { ...body, style: b.type('body') }], 'center')
     })

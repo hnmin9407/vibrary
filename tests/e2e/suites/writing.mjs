@@ -47,7 +47,7 @@ export const DRAFT = {
     { kind: 'slide', text: '표지' },
     { kind: 'group', text: '통증이 다른 까닭' },
     { kind: 'paragraph', text: '자세한 과정은 영상으로 보시면 이해가 쉽습니다.' },
-    { kind: 'youtube', text: '시술 과정' },
+    { kind: 'youtube', text: 'bbbbbbbbbbb' },
     { kind: 'heading', text: '턱선' },
     { kind: 'illustration', text: '턱선의 단면' },
     { kind: 'list', text: '- 마취\n- 냉각' },

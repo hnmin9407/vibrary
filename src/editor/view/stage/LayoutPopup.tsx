@@ -1,46 +1,21 @@
 /** 레이아웃마다 새 슬라이드의 모습을 그려 보이고 고르게 한다 */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { X } from 'lucide-react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useOpenClient } from '../../../library/open'
 import { addLayout, newSlide } from '../../actions'
 import { arranged, LAYOUTS } from '../../model/layout'
 import { MOODS } from '../../model/theme/moods'
 import { useEditor } from '../../store'
-import { IconButton, PaneHead } from '../fields'
 import { groupsFor } from '../layoutGroups'
+import { Popup } from '../Popup'
 import { SlideView } from '../slide/SlideView'
-import { useLeaving } from '../useLeaving'
 
 const TILE_WIDTH = 248
 
-interface LayoutPopupProps {
-  box: RefObject<HTMLDivElement | null>
-  close: () => void
-}
-export function LayoutPopup({ box, close }: LayoutPopupProps) {
-  const back = useRef<HTMLDivElement>(null)
-  useLeaving(back)
-  useEffect(() => box.current!.focus(), [box])
+export function LayoutPopup({ close }: { close: () => void }) {
   return (
-    <div className="popup-back" ref={back}>
-      {/* 뒤의 편집 화면이 글쇠를 받지 않게 한다 */}
-      <div
-        className="popup"
-        role="dialog"
-        aria-modal
-        aria-label="슬라이드 추가"
-        tabIndex={-1}
-        ref={box}
-        onKeyDown={e => e.stopPropagation()}
-      >
-        <PaneHead title="슬라이드 추가">
-          <IconButton label="닫기" onClick={close}>
-            <X size={16} />
-          </IconButton>
-        </PaneHead>
-        <LayoutGroups close={close} />
-      </div>
-    </div>
+    <Popup title="슬라이드 추가" close={close}>
+      <LayoutGroups close={close} />
+    </Popup>
   )
 }
 

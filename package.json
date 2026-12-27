@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "format": "prettier --write --log-level warn src tests vite.config.ts",
-    "check": "tsc --noEmit && oxlint src tests && node tests/css-lines.mjs && prettier --check --log-level warn src tests vite.config.ts",
+    "format": "prettier --write --log-level warn api src tests vite.config.ts",
+    "check": "tsc --noEmit && oxlint api src tests && node tests/css-lines.mjs && prettier --check --log-level warn api src tests vite.config.ts",
     "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {

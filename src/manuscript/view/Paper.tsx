@@ -7,17 +7,17 @@ import { FormatBar } from './FormatBar'
 import { ScreenTools, type Screen } from './ScreenTools'
 
 export function Paper({ editor }: { editor: Editor }) {
-  const paper = useRef<HTMLDivElement>(null)
+  const area = useRef<HTMLDivElement>(null)
   const [screen, setScreen] = useState<Screen>('pc')
   return (
     <main className="desk">
       <FormatBar editor={editor}>
         <ScreenTools editor={editor} screen={screen} setScreen={setScreen} />
       </FormatBar>
-      <div className="scroll">
-        <div className="paper" data-screen={screen} ref={paper}>
+      <div className="scroll" ref={area}>
+        <div className="paper" data-screen={screen}>
           <EditorContent editor={editor} />
-          <BlockHandle editor={editor} area={paper} />
+          <BlockHandle editor={editor} area={area} />
         </div>
       </div>
     </main>

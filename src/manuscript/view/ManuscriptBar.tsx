@@ -1,9 +1,10 @@
-/** 원고 화면의 위쪽: 되돌리기, 복사, .docx 저장 */
+/** 원고 화면의 위쪽: 되돌리기, 색 골라 보기, 복사, .docx 저장 */
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Copy, Download } from 'lucide-react'
 import { toast } from '../../editor/store'
+import { ColorDots } from '../../editor/view/ColorDots'
 import { MenuButton } from '../../editor/view/Menu'
 import { UndoButtons } from '../../editor/view/UndoButtons'
 import { useOpenClient, useOpenWork } from '../../library/open'
@@ -20,8 +21,14 @@ const copying = (work: Promise<void>) =>
     () => toast('복사하지 못함')
   )
 
-export function ManuscriptBar({ editor, problem }: { editor: Editor; problem: string | null }) {
+interface ManuscriptBarProps {
+  editor: Editor
+  problem: string | null
+  show: (main: string) => void
+}
+export function ManuscriptBar({ editor, problem, show }: ManuscriptBarProps) {
   const doc = useEditorDoc(editor)
+  const { doc: images } = useOpenWork()
   const can = useEditorState({
     editor,
     selector: ({ editor }) => ({ canUndo: editor.can().undo(), canRedo: editor.can().redo() })
@@ -33,6 +40,7 @@ export function ManuscriptBar({ editor, problem }: { editor: Editor; problem: st
         undo={() => editor.chain().focus().undo().run()}
         redo={() => editor.chain().focus().redo().run()}
       />
+      <ColorDots theme={images.theme} show={show} />
       <MenuButton
         label="복사"
         className="btn"

@@ -1,11 +1,22 @@
 /** 보관함 위에 뜨는 편집 창. 닫으면 사라지는 움직임이 끝날 때까지 남아 있는다 */
 import { useState } from 'react'
+import { showMain } from '../../editor/actions'
 import { Editor } from '../../editor/Editor'
 import { startTheme } from '../../editor/model/theme'
 import { ManuscriptEditor } from '../../manuscript/view/ManuscriptEditor'
 import { OpenWork, useOpenWork } from '../open'
 import type { WorkPlace } from '../place'
-import { clientOf, openManuscript, openWork, saveWork, titleOf, workOf, type Part, type Work } from '../store'
+import {
+  clientOf,
+  openManuscript,
+  openWork,
+  saveWork,
+  showWorkIn,
+  titleOf,
+  workOf,
+  type Part,
+  type Work
+} from '../store'
 import { StartImages } from './StartImages'
 
 const docSource = ({ id, clientId }: Work) => {
@@ -50,10 +61,15 @@ function WorkParts({ work, part }: { work: Work; part: Part }) {
   const { unstarted: waiting } = useOpenWork()
   const [opened, setOpened] = useState<Part[]>([])
   if (!opened.includes(part) && !(waiting && part === 'doc')) setOpened([...opened, part])
+  /** 뒤에 남겨 둔 이미지 화면도 같은 색으로 맞춘다 */
+  const show = (main: string) => {
+    if (opened.includes('doc')) showMain(main)
+    void showWorkIn(work.id, main)
+  }
   return (
     <>
       {opened.includes('manuscript') && (
-        <ManuscriptEditor source={manuscriptSource(work)} active={part === 'manuscript'} />
+        <ManuscriptEditor source={manuscriptSource(work)} active={part === 'manuscript'} show={show} />
       )}
       {waiting && part === 'doc' && <StartImages />}
       {!waiting && opened.includes('doc') && <Editor source={docSource(work)} active={part === 'doc'} />}

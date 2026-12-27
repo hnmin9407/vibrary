@@ -11,6 +11,7 @@ import { draftRequest, plansRequest } from './prompts'
 import type { DraftAnswer, PlansAnswer } from './schemas'
 import { toManuscript } from './toManuscript'
 import type { Plan } from './types'
+import { videosOf } from './videos'
 
 /** 기다리는 동안 화면에 보이는 말 */
 const LABELS = { plans: '구성안을 만드는 중', draft: '초안을 쓰는 중' }
@@ -18,6 +19,14 @@ interface Busy {
   label: string
   since: number
 }
+
+/** 영상을 읽지 못해도 초안은 쓴다 */
+const channelVideos = (channel: string, signal: AbortSignal) =>
+  videosOf(channel, signal).catch(e => {
+    if (signal.aborted) throw e
+    toast('유튜브 영상을 불러오지 못함')
+    return []
+  })
 
 export function useWriter(editor: Editor) {
   const { id } = useOpenWork()
@@ -53,7 +62,9 @@ export function useWriter(editor: Editor) {
       }),
     writeDraft: (plan: Plan) =>
       run('draft', async signal => {
-        const assignment = assignmentOf(id)
+        const given = assignmentOf(id)
+        const videos = given.extras.youtube ? await channelVideos(given.writing.channel, signal) : []
+        const assignment = { ...given, videos }
         const answer = await generate<DraftAnswer>(draftRequest(assignment, plan), signal)
         await replaceManuscript(editor, id, toManuscript(answer, assignment, theme.main))
         await editBrief(id, { used: plan })

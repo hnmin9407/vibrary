@@ -125,9 +125,9 @@ export function circle(b: Builder, slot: string, photo: Photo | undefined, cx: n
   b.photo(slot, photo, { x: cx - d / 2, y: cy - d / 2, w: d, h: d }, { radius: Math.ceil(d / 2) })
 }
 /** 오른쪽을 채우고 왼쪽 바탕으로 스며드는 사진. 사진이 시작하는 자리를 돌려준다 */
-export function sidePhoto(b: Builder, photo: Photo | undefined) {
+export function sidePhoto(b: Builder, photo: Photo | undefined, h = b.floor) {
   const w = b.photoSize('w', b.w * 0.56, b.w)
-  b.photo('photo', photo, { x: b.w - w, y: 0, w, h: b.floor }, { fade: 'left' })
+  b.photo('photo', photo, { x: b.w - w, y: 0, w, h }, { fade: 'left' })
   return b.w - w
 }
 /** 칸의 위쪽을 채우는 사진. 그 아래 글이 들어갈 영역을 돌려준다. text는 글의 처음 높이 */

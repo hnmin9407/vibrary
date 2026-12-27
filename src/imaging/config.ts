@@ -26,8 +26,10 @@ export const ILLUSTRATION_RATIOS = ['3:2', '4:3', '16:9', '1:1']
 /** 삽화 하나에 붙이는 이름표의 수 */
 export const LABELS_MAX = 4
 
-/** 삽화 아래에 로고가 놓일 만큼 비우는 높이. 폭에 견준 비율 */
-export const LOGO_FOOT = 0.11
+/** 모든 비율에서 같은 슬라이드의 폭 */
+export const SLIDE_WIDTH = 1080
+/** 삽화 아래에 로고가 놓일 만큼 비우는 높이 */
+export const LOGO_FOOT = 120
 
 /** 모든 그림에 함께 보내는 말 */
 const RULES = `글자, 숫자, 로고, 워터마크를 넣지 않는다.
@@ -39,7 +41,7 @@ export const STYLES: Record<ShotKind, string> = {
   slide: PHOTO_STYLE,
   doctor: PHOTO_STYLE,
   illustration: `한국 병원 블로그에 쓰는 깔끔한 의학 삽화. 절제된 색, 부드러운 명암, 무늬와 그림자가 없는 한 가지 흰 배경.
-그림은 가운데에 크게 두고 좌우에 빈 자리를 남긴다. 화살표, 가리키는 선, 테두리를 그리지 않는다.
+그림은 가운데에 크게 두고 가장자리에 닿지 않게 한다. 화살표, 가리키는 선, 테두리를 그리지 않는다.
 ${RULES}`
 }
 
@@ -47,7 +49,7 @@ ${RULES}`
 export const LAYOUT_USES: Record<string, string> = {
   [COVER_LAYOUT]: '표지. 첫 장에만',
   definition: '한 가지를 그림 하나로 설명',
-  signs: '그림과 짧은 목록',
+  signs: '그림 옆에 세 가지까지 나열. 이름은 10자, 설명은 20자 이내의 한 줄로',
   reasons: '가운데 그림과 네 가지 까닭',
   device: '그림과 특징 목록',
   causes: '원인이나 요소를 아이콘으로 나란히',

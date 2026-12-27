@@ -1,5 +1,5 @@
 /** 이미지를 시작하지 않은 작업의 이미지 탭: 직접 만들기와 AI로 만들기 */
-import { crops, redraws } from './start-images-parts.mjs'
+import { labels, redraws } from './start-images-parts.mjs'
 import { fakeGemini, openManuscript, SHOTS } from './writing.mjs'
 
 const DOT = 'R0lGODlhAQABAAAAACwAAAAAAQABAAA='
@@ -79,8 +79,8 @@ async function aiImages(h) {
   const spots = name => page.locator(`.writer .spot[aria-label="${name}"]`)
   let answer = {}
   const parts = [
-    { name: '표피', box_2d: [100, 100, 200, 300] },
-    { name: '진피', box_2d: [500, 700, 600, 900] }
+    { name: '표피', kind: 'layer', point: [150, 500], box_2d: [100, 0, 400, 1000] },
+    { name: '진피', kind: 'part', point: [500, 900], box_2d: [400, 800, 600, 1000] }
   ]
   const asked = await fakeGemini(page, ({ response_format: { type, schema } }) => {
     if (type === 'image') return { image: DOT, ...answer }
@@ -208,18 +208,12 @@ async function aiImages(h) {
   )
   t('그림이 들어감', slides.map(s => s.pictures.join()).join('|') === 'true|false||true|true|true', slides)
   t('썸네일 제목은 줄인 제목', slides[0].text.includes('&lt;b&gt;통증&lt;/b&gt;이 걱정될 때'), slides[0].text)
-  t('이름표는 편집할 수 있는 글', slides[3].text.join() === '표피,진피' && slides[3].pictures.length === 1, slides[3])
-  const tags = await page.evaluate(() =>
-    S.get()
-      .doc.slides[3].els.filter(e => e.type === 'text')
-      .map(({ x, align, ff }) => ({ x, align, ff }))
-  )
   t(
-    '가까운 쪽에 Pretendard로',
-    tags[0].align === 'left' && tags[1].align === 'right' && tags.every(e => e.ff.startsWith('Pretendard')),
-    tags
+    '이름표는 편집할 수 있는 글',
+    slides[3].text.toSorted().join() === '진피,표피' && slides[3].pictures.length === 1,
+    slides[3]
   )
-  await crops(page, t)
+  await labels(page, t)
 
   // 원고에 보이는 이미지
   await tab('작업', '원고')

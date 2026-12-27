@@ -1,6 +1,7 @@
 /** 원고로 만드는 이미지들. 만들기 전에 확인하고 고친다 */
 import type { Content } from '../editor/model/content'
 import type { Size } from '../editor/model/geometry'
+import type { Label } from './placing'
 import type { SlideKind } from '../editor/model/types'
 
 /** slide: 글을 요약한 스튜디오 이미지, illustration: 메디컬 삽화, doctor: 병원 이미지. 올려 둔 것이 없으면 그린다 */
@@ -22,18 +23,19 @@ export interface Shot {
   /** 그림을 만들지 */
   on: boolean
 }
-/** 이름표가 가리킬 곳. 그림의 가로와 세로에서 차지하는 자리(0~1) */
-export interface Spot {
+/** 이름을 붙일 부위. 자리는 그림의 가로와 세로에 견준 비율(0~1) */
+export interface Part {
   name: string
-  x: number
-  y: number
+  point: { x: number; y: number }
+  /** 가로로 쌓인 층이면 그 위와 아래 */
+  span?: [top: number, bottom: number]
 }
 /** 만든 그림 */
 export interface Drawn {
   src: string
-  /** 메디컬 삽화의 크기와 이름을 붙일 곳 */
+  /** 메디컬 삽화의 크기와 이름표 */
   size?: Size
-  spots?: Spot[]
+  labels?: Label[]
 }
 export interface ImagePlan {
   id: string

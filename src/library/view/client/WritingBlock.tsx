@@ -46,7 +46,7 @@ export function WritingBlock({ client }: { client: Client }) {
         <TextRow
           Icon={Link}
           label="유튜브 채널 링크"
-          note="유튜브 영상 자리에 함께 적어 둘 병원 채널의 주소입니다."
+          note="원고를 만들 때 이 채널에서 글에 맞는 영상을 골라 넣습니다."
           {...bindLink('channel')}
         />
       )}

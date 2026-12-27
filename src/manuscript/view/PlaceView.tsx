@@ -2,14 +2,14 @@
 import { useMemo } from 'react'
 import { NodeViewWrapper, useEditorState, type ReactNodeViewProps } from '@tiptap/react'
 import { useOpenClient, useOpenWork } from '../../library/open'
-import type { Picture } from '../../editor/model/theme'
 import type { Slide } from '../../editor/model/types'
 import { Cover } from '../../library/view/Cover'
 import { TextBox } from '../../editor/view/TextBox'
 import { photoFor, photosFor, placeName, placeNumber, slideFor, VIDEO_PLACE } from '../places'
 import { embedOf } from '../youtube'
+import { PhotoSpot } from './PhotoSpot'
 
-export function PlaceView({ editor, node, getPos, selected, updateAttributes }: ReactNodeViewProps) {
+export function PlaceView({ editor, node, getPos, updateAttributes }: ReactNodeViewProps) {
   const { name, note, photo } = node.attrs
   const { doc, unstarted } = useOpenWork()
   const number = useEditorState({
@@ -19,23 +19,22 @@ export function PlaceView({ editor, node, getPos, selected, updateAttributes }: 
   const client = useOpenClient()
   const label = placeName(node, number)
   const slide = unstarted || photo ? undefined : slideFor(doc, name, number)
-  const picture = photoFor(node, client, doc.theme)
   const video = name === VIDEO_PLACE
   const playing = video ? embedOf(note ?? '') : undefined
   return (
     <NodeViewWrapper className="spot" data-drag-handle role="group" aria-label={label}>
       {playing && <Video src={playing} />}
       {slide && <SlideThumb slide={slide} />}
-      {!slide && (
-        <ClinicPhoto
-          name={name}
-          picture={picture}
+      {!slide && !playing && (
+        <PhotoSpot
+          name={label}
+          photos={photosFor(name, client)}
+          picture={photoFor(node, client, doc.theme)}
           chosen={photo}
-          choosing={editor.isEditable && selected}
+          editable={editor.isEditable}
           choose={photo => updateAttributes({ photo })}
         />
       )}
-      {!slide && !picture && !playing && <span>{label}</span>}
       {(video || (note != null && !slide)) && (
         <TextBox
           label={video ? '영상 주소' : '담을 내용'}
@@ -60,31 +59,6 @@ function Video({ src }: { src: string }) {
       allow="encrypted-media; picture-in-picture; fullscreen"
       referrerPolicy="strict-origin-when-cross-origin"
     />
-  )
-}
-interface ClinicPhotoProps {
-  name: string
-  picture?: Picture
-  chosen: string | null
-  /** 고르는 칸을 펼칠지. 아직 고르지 않았으면 늘 펼친다 */
-  choosing: boolean
-  choose: (id: string) => void
-}
-function ClinicPhoto({ name, picture, chosen, choosing, choose }: ClinicPhotoProps) {
-  const photos = photosFor(name, useOpenClient())
-  return (
-    <>
-      {picture && <img className="cover" src={picture.src} alt="" />}
-      {(choosing || !picture) && photos.length > 0 && (
-        <div className="photo-choices" role="group" aria-label={`${name} 고르기`}>
-          {photos.map(({ id, src }, i) => (
-            <button key={id} aria-label={`${name} ${i + 1}`} aria-pressed={id === chosen} onClick={() => choose(id)}>
-              <img src={src} alt="" />
-            </button>
-          ))}
-        </div>
-      )}
-    </>
   )
 }
 function SlideThumb({ slide }: { slide: Slide }) {

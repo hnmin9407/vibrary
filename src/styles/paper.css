@@ -4,7 +4,6 @@
 }
 .paper {
   --side: 72px;
-  --thumb-shadow: 0 0 0 1px var(--paper-line);
   position: relative;
   --picture: 700px;
   max-width: calc(var(--picture) + var(--side) * 2);
@@ -26,7 +25,7 @@
   padding-top: 32px;
 }
 .paper[data-screen='mobile'] .grip {
-  left: -28px;
+  left: -32px;
 }
 .paper .tiptap {
   padding: 56px var(--side) 96px;
@@ -147,9 +146,13 @@
 .paper .spot .cover {
   width: min(100%, var(--picture));
   border-radius: var(--round-small);
+  box-shadow: none;
 }
-.paper .ProseMirror-selectednode:not(:has(.spot)),
-.paper .ProseMirror-selectednode .spot {
+/* 이미지에는 선을 두르지 않고 흐리게만 한다 */
+.paper .ProseMirror-selectednode .cover {
+  opacity: 0.85;
+}
+.paper .ProseMirror-selectednode:not(:has(.cover)) {
   outline: 2px solid var(--select);
   outline-offset: 2px;
 }
@@ -161,30 +164,31 @@
 .paper .spot .text-box {
   width: min(100% - 40px, 420px);
 }
-.photo-choices {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 420px;
-}
-.photo-choices button {
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  border-radius: var(--round-small);
-}
-.photo-choices button:hover {
-  opacity: 0.75;
-}
-.photo-choices button[aria-pressed='true'] {
-  outline: 2px solid var(--select);
-  outline-offset: 1px;
-}
-.photo-choices img {
+.photo-spot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+}
+.photo-spot .btn {
+  width: auto;
+  padding: 0 14px;
+}
+.photo-spot .cover + .btn {
+  position: absolute;
+  align-self: center;
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--paper-ink);
+  opacity: 0;
+}
+.photo-spot:hover .cover + .btn,
+.photo-spot .cover + .btn:focus-visible {
+  opacity: 1;
+}
+.photo-spot .cover + .btn:hover {
+  background: var(--paper-soft);
 }
 
 /* 보일 그림이 없으면 이름만 놓인 칸 */
@@ -211,8 +215,9 @@
   left: calc(var(--side) - 36px);
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
   border-radius: var(--round-small);
   color: var(--paper-sub);
   cursor: grab;

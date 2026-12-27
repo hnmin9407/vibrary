@@ -13,7 +13,7 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
     await page.keyboard.press('Escape')
     await wait(100)
   }
-  const dots = page.locator('.color-dots button')
+  const dots = page.locator('.editor .color-dots button')
   await button('공통')
   t('칸은 처음부터 둘', (await left.locator('.main-color').count()) === 2)
   t('한 가지면 색을 고르는 점이 없음', (await dots.count()) === 0)
@@ -50,6 +50,21 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
   t('저장해도 보던 색은 그대로', (await theme()).main === (await theme()).mains[2])
   t('마지막에 고른 색 범위를 기억', Object.keys(await save('전체 슬라이드')).length === 15)
   t('이 색만 전체 슬라이드', Object.keys(await save('이 색')).length === 5)
+
+  // 원고 화면에서 골라 보기
+  await wait(1000)
+  await tab('작업', '원고')
+  await page.locator('.writer[aria-busy=false]').waitFor()
+  await button('색 2', page.locator('.writer'))
+  await wait(1200)
+  await tab('작업', '이미지')
+  await wait(300)
+  t('원고에서 고른 색으로 이미지를 엶', (await theme()).main === (await theme()).mains[1], await theme())
+  await page.reload()
+  await ready()
+  t('원고에서 고른 색이 남음', (await theme()).main === (await theme()).mains[1], await theme())
+  await button('공통')
+  await dots.nth(2).click()
 
   await button('색 3 지우기', left)
   t('지우면 첫 색을 보임', (await theme()).mains.length === 2 && (await theme()).main === '#2b6496')

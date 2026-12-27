@@ -134,7 +134,7 @@ export async function docOf({ shots }: ImagePlan, base: Doc, { photos = [], pict
     const s = kind === 'slide' ? slide : { ...slide, kind }
     if (layout !== WHOLE_LAYOUT) return src ? withPicture(s, src) : s
     const page = { w, h: heights[i] ?? h }
-    return { ...s, els: [image(0, 0, page.w, page.h, { src }), ...labelEls(drawn[i]?.spots ?? [], page), ...s.els] }
+    return { ...s, els: [image(0, 0, page.w, page.h, { src }), ...labelEls(drawn[i]?.labels ?? []), ...s.els] }
   })
   return { ...doc, slides }
 }

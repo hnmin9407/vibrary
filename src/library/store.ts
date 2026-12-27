@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { RATIOS } from '../editor/config'
 import { renew, starterDoc } from '../editor/actions'
 import { isPrompt } from '../editor/model/layout'
-import { DEFAULT_THEME, followMains, startTheme } from '../editor/model/theme'
+import { DEFAULT_THEME, followMains, mainsOf, startTheme } from '../editor/model/theme'
 import type { Doc } from '../editor/model/types'
 import { uid } from '../editor/model/uid'
 import { plain } from '../editor/richtext'
@@ -88,6 +88,12 @@ async function editClient(id: string, patch: Partial<Client>) {
   const next = { ...client, ...patch }
   set({ clients: swap(state.clients, next) })
   await records.putClient(next)
+}
+/** 작업의 모든 이미지를 이 색으로 본다 */
+export async function showWorkIn(id: string, main: string) {
+  await saving.catch(() => {})
+  const { doc } = workOf(id)!
+  await patchWork(id, { doc: { ...doc, theme: { ...doc.theme, main, mains: [...mainsOf(doc.theme)] } } })
 }
 /** 거래처의 색을 따르던 작업은 바뀐 색을 입는다 */
 export async function saveClient(id: string, patch: Partial<Client>) {

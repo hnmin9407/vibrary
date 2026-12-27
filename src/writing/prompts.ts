@@ -1,5 +1,6 @@
 /** 구성안과 초안을 부탁하는 말 */
 import guide from './guides/column.md?raw'
+import type { Video } from '../../api/videos'
 import type { Client } from '../library/store'
 import { ENDING_LIST } from '../manuscript/endings'
 import { PLAN_COUNT } from './config'
@@ -20,6 +21,10 @@ export interface Assignment {
   banners: NonNullable<Client['banners']>
   /** 같은 거래처에서 먼저 쓴 글 */
   recent: { title: string; opening: string }[]
+}
+/** 초안은 채널의 영상 가운데 하나를 골라 넣는다 */
+export interface DraftAssignment extends Assignment {
+  videos: Video[]
 }
 const SYSTEM = `너는 한국어 병원 블로그 원고를 쓰는 전문 작가다. 아래 지침을 지킨다.
 받은 자료에 없는 병원의 사실, 원장의 경험, 수치를 지어내지 않는다. 없는 자료는 묻거나 확인해 달라고 적지 않고, 키워드에 관한 일반적인 의학 상식으로 글을 완성한다.
@@ -92,7 +97,17 @@ const outline = ({ title, opening, sections, closing }: Plan) =>
 ${sections.map(({ group, heading, gist }) => `${group && `[묶음] ${group}\n`}- ${heading}: ${gist}`).join('\n')}
 맺음: ${closing}`
 
-export const draftRequest = (assignment: Assignment, plan: Plan): Request => ({
+const channelOf = (videos: Video[]) =>
+  videos.length
+    ? `
+[병원 채널의 영상]
+${videos.map(({ id, title, about }) => `- ${id}: ${title}${about && ` (${about})`}`).join('\n')}
+`
+    : ''
+const PICK_VIDEO =
+  ' text에는 [병원 채널의 영상] 가운데 이번 글의 키워드와 주제에 가장 가까운 영상의 id만 적고, 영상을 권하는 문단은 그 영상의 내용에 맞춰 쓴다. 관련된 영상이 하나도 없으면 text를 비운다.'
+
+export const draftRequest = (assignment: DraftAssignment, plan: Plan): Request => ({
   task: 'draft',
   system: SYSTEM,
   schema: DRAFT_SCHEMA,
@@ -100,11 +115,11 @@ export const draftRequest = (assignment: Assignment, plan: Plan): Request => ({
 
 [구성]
 ${outline(plan)}
-
+${channelOf(assignment.videos)}
 [할 일]
 이 구성대로 원고를 처음부터 끝까지 쓴다. 제목, 소제목과 그 순서는 구성을 그대로 따른다.
 스튜디오 이미지는 정확히 ${assignment.slides}번 넣는다. 빼기로 정한 이미지는 넣지 않는다. 이미지 자리는 kind로만 나타내고 [이미지1] 같은 표시를 글에 적지 않는다.
 도입은 인사말을 한 글자도 바꾸지 않고 첫 문장으로 써서 시작한다.
-유튜브 영상을 넣기로 했으면 youtube를 정확히 한 번, 영상을 권하는 문단 바로 뒤에 넣는다.
+유튜브 영상을 넣기로 했으면 youtube를 정확히 한 번, 영상을 권하는 문단 바로 뒤에 넣는다.${assignment.videos.length ? PICK_VIDEO : ''}
 ${ENDING_LIST.map(({ name }) => name).join(', ')}는 원고 뒤에 따로 붙으므로 적지 않는다.`
 })

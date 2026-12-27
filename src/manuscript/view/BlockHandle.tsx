@@ -9,13 +9,14 @@ interface Spot {
   index: number
   top: number
 }
-function spotAt(editor: Editor, area: HTMLElement, y: number): Spot | null {
+function spotAt(editor: Editor, y: number): Spot | null {
   const rows = [...editor.view.dom.children].map(el => el.getBoundingClientRect())
   const index = rows.findIndex(({ bottom }) => y <= bottom)
   if (index < 1 || y < rows[index].top) return null
-  return { index, top: rows[index].top - area.getBoundingClientRect().top }
+  return { index, top: rows[index].top - editor.view.dom.getBoundingClientRect().top }
 }
 
+/** area: 종이 바깥의 손잡이까지 마우스가 지나가는 곳 */
 export function BlockHandle({ editor, area }: { editor: Editor; area: RefObject<HTMLDivElement | null> }) {
   const [spot, setSpot] = useState<Spot | null>(null)
   useEffect(() => {
@@ -23,7 +24,7 @@ export function BlockHandle({ editor, area }: { editor: Editor; area: RefObject<
     const controller = new AbortController()
     const { signal } = controller
     const follow = (e: MouseEvent) => {
-      const next = spotAt(editor, box, e.clientY)
+      const next = spotAt(editor, e.clientY)
       // 블록 사이의 틈에서는 앞서 가리킨 블록에 머문다
       if (next) setSpot(now => (now?.index === next.index && now.top === next.top ? now : next))
     }

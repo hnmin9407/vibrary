@@ -77,6 +77,10 @@
   margin-left: 12px;
   padding: 0 14px;
 }
+/* 나란한 단추끼리는 가깝게 */
+.topbar :is(.btn, .menu-button) + .btn {
+  margin-left: 4px;
+}
 .problem {
   margin: 0 8px 0 auto;
   font-size: var(--text-small);

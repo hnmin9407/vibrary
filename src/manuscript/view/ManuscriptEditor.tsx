@@ -48,8 +48,10 @@ interface ManuscriptEditorProps {
   source: Source<JSONContent | undefined>
   /** 뒤에 남겨 둔 동안에는 false */
   active: boolean
+  /** 작업의 이미지를 이 색으로 본다 */
+  show: (main: string) => void
 }
-export function ManuscriptEditor({ source, active }: ManuscriptEditorProps) {
+export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps) {
   const editor = useEditor({ extensions: EXTENSIONS, content: EMPTY })
   const { loading, problem } = useAutosave(nodeSource(editor, source), holderOf(editor))
   const [pane, setPane] = useState<ManuscriptPane>('brief')
@@ -64,7 +66,7 @@ export function ManuscriptEditor({ source, active }: ManuscriptEditorProps) {
   }
   return (
     <div className="app writer" aria-busy={loading} inert={!active}>
-      <ManuscriptBar editor={editor} problem={problem} />
+      <ManuscriptBar editor={editor} problem={problem} show={show} />
       <RailMenu items={MENUS} pane={pane} open={open} />
       <aside className="left">
         {pane === 'brief' && <BriefPanel writer={writer} chosen={plan} choose={setPlan} />}
