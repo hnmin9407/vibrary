@@ -1,6 +1,6 @@
 /** 블로그 메뉴: 고른 거래처의 폴더와 작업 */
 import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
-import { ChevronLeft, Plus, Search, Star } from 'lucide-react'
+import { ChevronLeft, Plus, Star } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
 import { DraftInput } from '../../editor/view/inputs'
 import { canPaste, hold, paste } from '../clipboard'
@@ -46,8 +46,7 @@ interface ShelfProps {
   seen: ReturnType<typeof useSeen>
   covered: boolean
 }
-function Shelf({ client, seen: { folders, works, over, ...open }, covered }: ShelfProps) {
-  const [find, setFind] = useState('')
+function Shelf({ client, seen: { folders, works, over, find, ...open }, covered }: ShelfProps) {
   const [menu, setMenu] = useState<MenuPoint | null>(null)
   const shelf = useRef<HTMLElement>(null)
   const { picks, area, pick, pickOnly, sweep } = usePicks(shelf, `${client.id} ${open.folder}`)
@@ -142,10 +141,6 @@ function Shelf({ client, seen: { folders, works, over, ...open }, covered }: She
               <RemoveButton label="폴더 지우기" remove={() => removeFolder(folder.id)} />
             </>
           )}
-          <label className="field boxed">
-            <Search size={15} />
-            <input aria-label="작업 찾기" value={find} onChange={e => setFind(e.target.value)} />
-          </label>
           <AddMenu clientId={client.id} folder={folder} />
         </header>
         {tiles.length > 0 && (

@@ -87,6 +87,15 @@
   overflow-y: auto;
 }
 
+.side-search {
+  flex: none;
+  margin-top: 8px;
+  padding: 0 15px;
+}
+.side-search > input:not([type='range']) {
+  text-align: left;
+}
+
 /* 메뉴 */
 .side-menu > nav {
   display: flex;

@@ -2,19 +2,18 @@
 import { useSyncExternalStore } from 'react'
 import { RATIOS } from '../editor/config'
 import { renew, starterDoc } from '../editor/actions'
-import { isPrompt } from '../editor/model/layout'
 import { DEFAULT_THEME, followMains, mainsOf, startTheme } from '../editor/model/theme'
 import type { Doc } from '../editor/model/types'
 import { uid } from '../editor/model/uid'
-import { plain } from '../editor/richtext'
-import { titleIn } from '../manuscript/title'
 import * as records from '../storage/records'
 import type { Client, Folder, Part, Parts, Work } from '../storage/records'
 import { NEW_BRIEF } from '../writing/config'
 import type { Brief } from '../writing/types'
 import { goClient, goWork } from './place'
+import { titleOf } from './title'
 
 export type { Client, ClinicPhoto, Folder, Part, Version, Work } from '../storage/records'
+export { lastPart, titleOf } from './title'
 
 interface Library {
   clients: Client[]
@@ -24,6 +23,8 @@ interface Library {
   shown: string | null
   /** 열어 둔 폴더 */
   folder: string | null
+  /** 작업과 폴더를 찾는 말. 찾는 동안에는 폴더를 열지 않는다 */
+  find: string
   /** 방금 만들어 이름을 쓸 폴더 */
   fresh: string | null
   /** 끌고 있는 작업을 받을 폴더나 거래처 */
@@ -39,6 +40,7 @@ let state: Library = {
   works: [],
   shown: localStorage.getItem(SHOWN_KEY),
   folder: null,
+  find: '',
   fresh: null,
   over: null,
   pulls: {}
@@ -59,34 +61,18 @@ export const shownClient = ({ clients, shown }: Library): Client | undefined =>
   clients.find(c => c.id === shown) ?? clients[0]
 export function show(shown: string) {
   localStorage.setItem(SHOWN_KEY, shown)
-  set({ shown, folder: null, fresh: null })
+  set({ shown, folder: null, find: '', fresh: null })
 }
 export function aim(over: string | null) {
   if (over !== state.over) set({ over })
 }
-export const openFolder = (folder: string | null) => set({ folder, fresh: null })
+export const openFolder = (folder: string | null) => set({ folder, find: '', fresh: null })
+/** 고른 거래처 전체에서 찾는다 */
+export const search = (find: string) => set({ find, folder: null, fresh: null })
 
 export const clientOf = (id: string) => state.clients.find(c => c.id === id)
 export const workOf = (id: string) => state.works.find(w => w.id === id)
 const swap = <T extends { id: string }>(list: T[], next: T) => list.map(o => (o.id === next.id ? next : o))
-
-const UNTITLED = '제목 없음'
-/** 직접 쓴 제목이 없으면 원고의 제목, 그것도 없으면 첫 슬라이드에 쓴 제목 */
-export function titleOf({
-  title,
-  manuscript,
-  doc,
-  unstarted
-}: Pick<Work, 'title' | 'manuscript' | 'doc' | 'unstarted'>) {
-  const first = !unstarted && doc.slides[0].els.find(e => e.type === 'text' && e.slot === 'title')
-  const text =
-    first && first.type === 'text' && !isPrompt(first.html) ? plain(first.html).replace(/\s+/g, ' ').trim() : ''
-  return title ?? (titleIn(manuscript) || text || UNTITLED)
-}
-
-/** 마지막으로 고친 쪽 */
-export const lastPart = ({ savedAt }: Work): Part =>
-  (savedAt?.manuscript ?? 0) > (savedAt?.doc ?? 0) ? 'manuscript' : 'doc'
 
 /* ---------- 거래처 ---------- */
 const freshClient = (patch: Partial<Client>): Client => ({
@@ -157,7 +143,7 @@ async function makeFolder(clientId: string, name: string) {
 export async function addFolder(clientId: string, works: Work[] = []) {
   const id = await makeFolder(clientId, '새 폴더')
   for (const work of works) await moveWork(work.id, id)
-  set({ folder: id, fresh: id })
+  set({ folder: id, find: '', fresh: id })
 }
 /** 안에 든 작업까지 복사한다 */
 export async function copyFolder({ id, name, clientId }: Folder, to = clientId) {
@@ -176,9 +162,9 @@ export async function removeFolder(id: string) {
   await records.dropFolder(id)
   set({
     folders: state.folders.filter(f => f.id !== id),
-    works: state.works.map(w => (w.folderId === id ? { ...w, folderId: undefined } : w))
+    works: state.works.map(w => (w.folderId === id ? { ...w, folderId: undefined } : w)),
+    folder: state.folder === id ? null : state.folder
   })
-  openFolder(null)
 }
 
 /* ---------- 작업 ---------- */
