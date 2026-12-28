@@ -1,5 +1,5 @@
-/** 버전: 직접 저장할 때만 남고, 누르면 돌아가고, 돌아간 것도 되돌린다. 패널은 닫힌 채 열린다 */
-export default async ({ page, t, wait, button, tab, left, props, ready }) => {
+/** 버전: 직접 저장할 때만 남고, 누르면 돌아가고, 돌아간 것도 되돌린다. 카테고리는 접힌 채 열린다 */
+export default async ({ page, t, wait, button, tab, left, props }) => {
   const layout = () => page.evaluate(() => S.slide().layout.id)
   const tiles = left.locator('.tile')
   await button('버전')
@@ -25,20 +25,32 @@ export default async ({ page, t, wait, button, tab, left, props, ready }) => {
   await button('되돌리기')
   t('돌아간 것도 되돌림', (await layout()) === 'causes', await layout())
 
-  // 패널
-  await button('버전')
-  t('열린 메뉴를 다시 누르면 닫힘', (await left.count()) === 0)
-  await button('속성')
-  t('속성을 닫음', (await props.count()) === 0)
-  await ready()
+  // 카테고리
+  const folded = where => where.locator('.sec > h3 > [aria-expanded=false]').count()
+  const all = where => where.locator('.sec > h3').count()
+  await button('공통')
+  t('펼친 카테고리', (await folded(props)) === 0 && (await folded(left)) === 0)
   await button('작업 닫기')
   await page.locator('.window').waitFor({ state: 'detached' })
   await page.locator('.work-tile .open').first().dblclick()
   await page.locator('.writer[aria-busy=false]').waitFor()
   t('작업은 원고부터 열림', (await page.locator('.editor').count()) === 0)
+  t('초안의 카테고리는 펼친 채', (await all(left)) > 0 && (await folded(left)) === 0)
   await tab('작업', '이미지')
   await page.locator('.editor[aria-busy=false]').waitFor()
-  t('이미지는 양쪽 패널이 닫힌 채 열림', (await left.count()) === 0 && (await props.count()) === 0)
-  await button('속성')
-  t('속성을 폄', (await props.count()) === 1)
+  await button('공통')
+  t('이미지의 카테고리는 모두 접힌 채 열림', (await all(props)) > 3 && (await folded(props)) === (await all(props)))
+  t('왼쪽도 접힌 채 열림', (await all(left)) > 3 && (await folded(left)) === (await all(left)))
+  await page.evaluate(() => A.applyLayout('causes'))
+  await wait(300)
+  await page.evaluate(() => S.select([Object.values(S.slide().groups).find(g => g.kind === 'list').id]))
+  const items = props.locator('.sec > h3 > button').filter({ hasText: '항목' })
+  const before = await items.innerText()
+  await page.evaluate(() => A.setItemCount(2))
+  await wait(200)
+  t(
+    '개수가 바뀌어도 펼친 채',
+    (await items.innerText()) !== before && (await items.getAttribute('aria-expanded')) === 'true',
+    [before, await items.innerText()]
+  )
 }

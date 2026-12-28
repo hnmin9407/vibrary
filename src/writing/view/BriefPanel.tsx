@@ -43,7 +43,7 @@ export function BriefPanel({ editor, writer, chosen, choose }: BriefPanelProps) 
     <PanelContext value="brief">
       <PaneHead title="초안" />
       <div className="scroll">
-        <Section title="이번 글">
+        <Section open title="이번 글">
           {FIELDS.map(({ name, ...field }) => (
             <TextBox key={name} named {...field} value={brief[name]} set={text => set({ [name]: text })} />
           ))}
@@ -57,7 +57,7 @@ export function BriefPanel({ editor, writer, chosen, choose }: BriefPanelProps) 
           </button>
         </Section>
         {brief.plans.length > 0 && (
-          <Section title="구성안">
+          <Section open title="구성안">
             <ul className="outline">
               {brief.plans.map(({ angle }, i) => (
                 <li key={i}>
@@ -74,7 +74,7 @@ export function BriefPanel({ editor, writer, chosen, choose }: BriefPanelProps) 
           </Section>
         )}
         {written && (
-          <Section title="원고">
+          <Section open title="원고">
             <AskAgain
               label="원고 생성"
               since={busy && (busy.what === 'draft' || busy.what === 'whole') ? busy.since : undefined}

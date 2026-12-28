@@ -30,14 +30,34 @@ export async function open(viewport = { width: 1500, height: 1000 }) {
       S.commit(next, { cur: next.slides[0].id, sel: [] })
     }
   })
+  // 카테고리는 접힌 채 열린다. 안의 칸을 시험하도록 처음 보일 때 한 번씩 펼친다
+  await page.addInitScript(() => {
+    const seen = new Set()
+    const unfold = () => {
+      for (const head of document.querySelectorAll('.editor .sec > h3 > [aria-expanded=false]')) {
+        const name = head.closest('aside').className + head.textContent.replace(/\d+/, '')
+        if (!seen.has(name)) {
+          seen.add(name)
+          head.click()
+        }
+      }
+    }
+    new MutationObserver(unfold).observe(document, { childList: true, subtree: true })
+    window.unfoldAgain = () => {
+      seen.clear()
+      unfold()
+    }
+  })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()))
   const ready = async () => {
     await page.waitForFunction(() => document.querySelector('.editor')?.ariaBusy === 'false')
     await page.waitForFunction(() => window.S && window.A)
-    // 작업은 패널을 모두 닫은 채 열린다
-    await page.evaluate(() => S.set({ pane: 'layers', props: true }))
+    await page.evaluate(() => {
+      S.set({ pane: 'layers' })
+      unfoldAgain()
+    })
   }
   await startWork(page)
   await ready()

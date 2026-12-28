@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { visit } from './actions'
 import { ZOOM } from './config'
 import { themeVars } from './model/theme'
-import { useEditor, useTheme } from './store'
+import { useTheme } from './store'
 import { useKeepSlides } from '../library/keep'
 import { useOpenClient } from '../library/open'
 import { useSaveKey } from '../useSaveKey'
@@ -32,7 +32,6 @@ export function Editor({ source, active, target }: EditorProps) {
     if (active && !loading && target) show(target)
   }, [active, loading, target])
   const theme = useTheme()
-  const props = useEditor(s => s.props)
   const [zoom, setZoom] = useState<number | null>(null)
   const [fit, setFit] = useState(ZOOM.fitMax)
   return (
@@ -44,7 +43,7 @@ export function Editor({ source, active, target }: EditorProps) {
         <Stage zoom={zoom} onFit={setFit} />
         <SlideStrip />
       </main>
-      {props && <Inspector />}
+      <Inspector />
     </div>
   )
 }

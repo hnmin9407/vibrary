@@ -1,5 +1,6 @@
 import type { Doc } from './model/types'
-import { load, set, snapshot, subscribe, type House } from './store'
+import { refold } from './view/folds'
+import { load, snapshot, subscribe, type House } from './store'
 import { useAutosave, type Source } from '../useAutosave'
 
 export interface DocSource extends Source<Doc> {
@@ -10,7 +11,7 @@ export const useDocAutosave = (source: DocSource) =>
   useAutosave(source, {
     load: doc => {
       load(doc, source.house)
-      set({ pane: null, props: false })
+      refold()
     },
     snapshot,
     subscribe

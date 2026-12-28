@@ -9,10 +9,14 @@ import { SectionResets, type Resets } from './resets'
 
 interface SectionProps {
   title: string
+  /** 제목이 바뀌어도 여닫은 것을 기억할 이름 */
+  name?: string
+  /** 처음부터 펼쳐 둔다 */
+  open?: boolean
   children: ReactNode
 }
-export function Section({ title, children }: SectionProps) {
-  const { open, toggle, inside } = useFold(title, true)
+export function Section({ title, name = title, open: first = false, children }: SectionProps) {
+  const { open, toggle, inside } = useFold(name, first)
   const [changed, setChanged] = useState<ReadonlySet<string>>(new Set())
   const [runs] = useState(() => new Map<string, Reset>())
   /** 숫자를 쓰다가 되돌리면 칸을 새로 만들어 쓰던 것을 버린다 */
@@ -56,7 +60,7 @@ export function Section({ title, children }: SectionProps) {
 }
 
 /** 카테고리 안에서 처음에는 접혀 있고 필요할 때 여는 칸들. 되돌리기는 카테고리가 맡는다 */
-export function SubSection({ title, children }: SectionProps) {
+export function SubSection({ title, children }: Pick<SectionProps, 'title' | 'children'>) {
   const { open, toggle } = useFold(title, false)
   return (
     <div className="sub">

@@ -18,7 +18,7 @@ export function ListPanel({ id, item, locked }: { id: Unit; item?: Unit; locked:
   const full = fixed && list.items.length >= layoutOf(s.layout.id).items!.max
   const index = item ? list.items.indexOf(item) : -1
   return (
-    <Section title={`항목 ${list.items.length}개`}>
+    <Section title={`항목 ${list.items.length}개`} name="항목">
       <div className={item ? 'grid2' : undefined}>
         <button className="btn" disabled={full} onClick={() => addItem(id)}>
           <Plus size={16} />

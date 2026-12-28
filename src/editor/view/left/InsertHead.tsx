@@ -9,7 +9,7 @@ const TABS: { value: 'elements' | 'slides'; name: string }[] = [
   { value: 'slides', name: '슬라이드' }
 ]
 export function InsertHead() {
-  const pane = useEditor(s => s.pane)!
+  const pane = useEditor(s => s.pane)
   return (
     <>
       <PaneHead title="추가" />
