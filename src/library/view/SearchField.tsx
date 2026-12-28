@@ -18,7 +18,10 @@ export function SearchField() {
       <IconButton
         label="검색"
         onClick={() => {
-          if (!open) search('')
+          if (!open) {
+            search('')
+            goLibrary()
+          }
           input.current!.focus()
         }}
       >
@@ -32,10 +35,7 @@ export function SearchField() {
         onKeyDown={e => {
           if (e.key === 'Escape') close()
         }}
-        onChange={e => {
-          search(e.target.value)
-          goLibrary()
-        }}
+        onChange={e => search(e.target.value)}
       />
       {open && (
         <IconButton label="검색 닫기" onClick={close}>

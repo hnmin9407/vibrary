@@ -62,13 +62,22 @@
 .side-menu:has(.side-search.boxed) .side-folders > button {
   padding: 0 var(--pad);
   color: var(--ink);
-  animation: rise var(--spring) calc(var(--step) * min(var(--i), 8)) backwards;
+  animation: rise var(--spring) calc(var(--step) * min(var(--i, 0), 8)) backwards;
 }
 .side-folders > button[data-out='true'] {
   height: 0;
   margin-bottom: calc(-1 * var(--gap));
   opacity: 0;
   visibility: hidden;
+}
+.side-folders > button > svg {
+  flex: none;
+  color: var(--sub);
+}
+/* 폴더에 든 작업은 폴더의 이름에 맞춰 들여 놓는다 */
+.side-menu .side-folders > .found-work[data-nested] {
+  width: auto;
+  margin-left: calc(var(--pad) + 16px);
 }
 @keyframes rise {
   from {
@@ -85,7 +94,7 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--round-medium);
-  overflow: hidden;
+  overflow: clip;
   transition:
     width var(--spring),
     background-color var(--ease),
@@ -99,6 +108,10 @@
 .side-search > .ib {
   width: calc(var(--row) - 2px);
   height: 100%;
+}
+.side-search > .ib:last-child {
+  position: absolute;
+  right: 0;
 }
 .side-search > .ib:hover {
   background: none;
@@ -121,7 +134,10 @@
     rotate: -90deg;
   }
 }
+/* 너비가 0인 동안에는 한글을 쓸 때 커서가 따라오지 않으므로, 칸이 열리기 전부터 제 너비로 둔다 */
 .side-search > input:not([type='range']) {
+  flex: none;
+  width: calc(var(--wide) - 2 * var(--inset) - 2 * var(--row));
   margin: 0;
   padding: 0 0 0 1px;
   text-align: left;

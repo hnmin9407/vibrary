@@ -25,6 +25,8 @@ interface Library {
   folder: string | null
   /** 작업과 폴더를 찾는 말. 검색을 닫았으면 null */
   find: string | null
+  /** 왼쪽 메뉴의 폴더 목록을 펼침. 폴더를 열면 펼친다 */
+  unfolded: boolean
   /** 방금 만들어 이름을 쓸 폴더 */
   fresh: string | null
   /** 끌고 있는 작업을 받을 폴더나 거래처 */
@@ -41,6 +43,7 @@ let state: Library = {
   shown: localStorage.getItem(SHOWN_KEY),
   folder: null,
   find: null,
+  unfolded: true,
   fresh: null,
   over: null,
   pulls: {}
@@ -66,7 +69,9 @@ export function show(shown: string) {
 export function aim(over: string | null) {
   if (over !== state.over) set({ over })
 }
-export const openFolder = (folder: string | null) => set({ folder, find: null, fresh: null })
+export const openFolder = (folder: string | null) =>
+  set({ folder, find: null, fresh: null, unfolded: !!folder || state.unfolded })
+export const unfold = (unfolded: boolean) => set({ unfolded })
 /** 고른 거래처 전체에서 찾는다. 찾는 말을 쓰면 폴더에서 나온다 */
 export const search = (find: string | null) => set({ find, folder: find ? null : state.folder, fresh: null })
 
@@ -143,7 +148,8 @@ async function makeFolder(clientId: string, name: string) {
 export async function addFolder(clientId: string, works: Work[] = []) {
   const id = await makeFolder(clientId, '새 폴더')
   for (const work of works) await moveWork(work.id, id)
-  set({ folder: id, find: null, fresh: id })
+  openFolder(id)
+  set({ fresh: id })
 }
 /** 안에 든 작업까지 복사한다 */
 export async function copyFolder({ id, name, clientId }: Folder, to = clientId) {

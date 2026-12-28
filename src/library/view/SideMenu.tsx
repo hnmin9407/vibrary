@@ -42,8 +42,8 @@ export function SideMenu({ screen }: { screen: Screen }) {
       <nav aria-label="메뉴">
         {client && (
           <>
-            <BlogMenu client={client} open={screen === 'blog'} />
             <SideRow Icon={Settings2} name="거래처 설정" on={screen === 'client'} onClick={goClient} />
+            <BlogMenu client={client} open={screen === 'blog'} />
           </>
         )}
       </nav>
