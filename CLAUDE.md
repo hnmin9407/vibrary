@@ -71,7 +71,7 @@
 - 글 쓰는 규칙은 `writing/guides`의 지침에만 적는다. 다른 글의 원고 문장을 예시로 Gemini에 보내지 않고(이미지를 만들 때 그 글의 원고만 보낸다), 원고 전체를 바꾸는 것은 `replaceManuscript`를 거쳐 앞의 원고를 버전으로 남긴다. 거래처에 올려 둔 병원 이미지는 `Client.photos`, 원고 하단에 넣는 이미지는 `Client.banners`에 있고(종류와 차례는 `manuscript/endings.ts`), 원고의 자리와 이미지 구성에는 id만 적는다. 거래처와 상관없는 설정은 설정 메뉴(`library/view/SettingsScreen.tsx`)에 둔다. 인증키는 `storage/account.ts`로만 읽고 쓰며 백업에 넣지 않는다.
 - 새 작업의 슬라이드는 `unstarted`로 시작하고, 이때 이미지 탭에는 `StartImages`가 보인다. 이미지마다의 프롬프트(원고를 바탕으로 AI가 적은 것)와 덧붙인 의견은 `brief.images`에, 편집을 시작한 뒤에는 사진 요소의 `ask`에 저장하고, 만든 그림은 `편집하기`를 누를 때까지 `imaging/job.ts`에만 있다.
 - 작업과 거래처처럼 되돌릴 수 없는 것은 `useAgain`으로 한 번 더 눌러야 지워진다. 메뉴에서는 `again`을 준다.
-- 바깥 화면은 늘 거래처 하나를 본다. 지금 거래처는 `shownClient`로만 읽고 `show`로 바꾼다. 거래처마다 있는 메뉴는 `SideMenu`의 `nav`에, 거래처와 상관없는 것은 `footer`에 `SideRow`로 더한다.
+- 바깥 화면은 늘 거래처 하나를 본다. 지금 거래처는 `shownClient`로만 읽고 `show`로 바꾼다. 거래처마다 있는 메뉴는 `SideMenu`의 `nav`에, `SideRow`로 더하고, 거래처와 상관없는 것은 계정의 더 보기(`AccountRow`)에 더한다.
 - 보관함에서 작업을 끄는 것은 `library/view/useWorkDrag.ts`, 여러 개 고르기는 `usePicks.ts`가 맡고, 둘 다 `followDrag.ts`로 마우스를 따라간다. 받는 자리에는 `data-spot`에 폴더나 거래처의 id를, 고를 수 있는 것에는 `data-item`에 id를 적는다.
 - 보관함의 `⋯` 메뉴와 오른쪽 클릭 메뉴는 `library/view/menus.ts`의 같은 목록을 쓴다. 고른 것 모두에 하는 일은 `library/clipboard.ts`에 둔다.
 - 떠 있는 메뉴는 `view/Menu.tsx`의 `Menu`와 `MenuButton`을 쓴다. 나타나는 움직임은 `@starting-style`로, 사라지는 움직임은 `useLeaving`으로 준다.

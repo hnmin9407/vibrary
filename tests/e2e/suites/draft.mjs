@@ -33,7 +33,8 @@ export default async h => {
   const secret = page.locator('.settings').getByLabel('인증키', { exact: true })
   await button('작업 닫기')
   await page.locator('.window').waitFor({ state: 'detached' })
-  await button('설정')
+  await button('계정 메뉴')
+  await page.getByRole('menuitem', { name: '설정', exact: true }).click()
   await button('연결 확인')
   t('인증키가 비면 확인하지 않음', (await toast()).includes('비어 있음') && !asked.length, await toast())
   await secret.fill(' test-key ')
@@ -131,7 +132,8 @@ export default async h => {
   t('새로 고쳐도 주제와 구성안이 남음', (await field('키워드', left).inputValue()) === '울쎄라')
   await button('작업 닫기')
   await page.locator('.window').waitFor({ state: 'detached' })
-  await button('설정')
+  await button('계정 메뉴')
+  await page.getByRole('menuitem', { name: '설정', exact: true }).click()
   t('인증키도 남음', (await secret.inputValue()) === 'test-key')
 
   // 거래처 설정

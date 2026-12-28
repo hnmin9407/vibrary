@@ -41,9 +41,15 @@ export function ClientSwitch({ client, chosen }: ClientSwitchProps) {
     </MenuButton>
   )
 }
-/** 거래처의 메인색에 이름의 첫 글자 */
+/** 거래처의 로고. 없으면 메인색에 이름의 첫 글자 */
 function ClientMark({ client: { name, theme } }: { client: Client }) {
   const [main] = mainsOf(theme)
+  if (theme.logo)
+    return (
+      <i className="logo">
+        <img src={theme.logo.src} alt="" />
+      </i>
+    )
   return (
     <i style={{ background: main }} data-bright={!prefersWhite(main)} aria-hidden="true">
       {[...name][0]}

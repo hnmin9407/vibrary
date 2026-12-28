@@ -28,6 +28,8 @@ interface MenuProps {
   groups: MenuItem[][]
   x: number
   y: number
+  /** 아래에 자리가 없을 때 메뉴의 아래쪽이 놓일 곳 */
+  above?: number
   box: RefObject<HTMLDivElement | null>
   close: () => void
 }
@@ -49,15 +51,18 @@ const Groups = ({ groups, close }: Pick<MenuProps, 'groups' | 'close'>) =>
       </div>
     ))
 
-export function Menu({ groups, x, y, box, close }: MenuProps) {
+export function Menu({ groups, x, y, above, box, close }: MenuProps) {
   const [place, setPlace] = useState({ left: x, top: y })
   useLeaving(box)
   useLayoutEffect(() => {
     // 나타나는 동안 줄어 보이는 것과 상관없는 크기
     const { offsetWidth: width, offsetHeight: height } = box.current!
     box.current!.querySelector('button')?.focus()
-    setPlace({ left: Math.min(x, innerWidth - width - EDGE), top: Math.min(y, innerHeight - height - EDGE) })
-  }, [x, y, box])
+    const lowest = innerHeight - height - EDGE
+    const over = above === undefined ? -1 : above - height
+    const top = y > lowest && over >= EDGE ? over : Math.min(y, lowest)
+    setPlace({ left: Math.min(x, innerWidth - width - EDGE), top })
+  }, [x, y, above, box])
   return (
     <div
       className="menu"
@@ -152,7 +157,7 @@ interface MenuButtonProps {
 }
 /** 누르면 바로 아래에 메뉴가 열리는 단추 */
 export function MenuButton({ label, className, tip, disabled, groups, children }: MenuButtonProps) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null)
+  const [at, setAt] = useState<{ x: number; y: number; above: number } | null>(null)
   const close = () => setAt(null)
   const box = usePopup<HTMLSpanElement>(!!at, close)
   const menu = useRef<HTMLDivElement>(null)
@@ -167,8 +172,8 @@ export function MenuButton({ label, className, tip, disabled, groups, children }
         aria-expanded={!!at}
         disabled={disabled}
         onClick={e => {
-          const { left, bottom } = e.currentTarget.getBoundingClientRect()
-          setAt(at ? null : { x: left, y: bottom + GAP })
+          const { left, top, bottom } = e.currentTarget.getBoundingClientRect()
+          setAt(at ? null : { x: left, y: bottom + GAP, above: top - GAP })
         }}
       >
         {children}

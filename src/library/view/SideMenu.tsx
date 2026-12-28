@@ -1,7 +1,6 @@
 /** 바깥 틀의 왼쪽 메뉴: 거래처를 고르고, 그 거래처의 블로그와 설정을 연다 */
-import { Cross, Moon, Settings, Sun } from 'lucide-react'
-import { useScreenMode } from '../../screenMode'
-import { goClient, goLibrary, goSettings } from '../place'
+import { Cross } from 'lucide-react'
+import { goClient, goLibrary } from '../place'
 import { openFolder, shownClient, useLibrary } from '../store'
 import { AccountRow } from './AccountRow'
 import { BlogMenu } from './BlogMenu'
@@ -12,8 +11,6 @@ export type Screen = 'blog' | 'client' | 'settings'
 
 export function SideMenu({ screen }: { screen: Screen }) {
   const client = useLibrary(shownClient)
-  const [mode, setMode] = useScreenMode()
-  const dark = mode === 'dark'
   return (
     <aside className="side-menu">
       <header>
@@ -43,12 +40,6 @@ export function SideMenu({ screen }: { screen: Screen }) {
         )}
       </nav>
       <footer>
-        <SideRow
-          Icon={dark ? Sun : Moon}
-          name={dark ? '밝은 화면' : '어두운 화면'}
-          onClick={() => setMode(dark ? 'light' : 'dark')}
-        />
-        <SideRow Icon={Settings} name="설정" on={screen === 'settings'} onClick={goSettings} />
         <AccountRow />
       </footer>
     </aside>

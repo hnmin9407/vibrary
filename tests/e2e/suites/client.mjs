@@ -26,6 +26,9 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
     (await page.locator('.logo-tones figcaption').allInnerTexts()).join() === '원본,밝게,어둡게'
   )
   const filters = await page.locator('.logo-tones img').evaluateAll(all => all.map(i => getComputedStyle(i).filter))
+  await button('저장')
+  await page.locator('.client-switch img').waitFor()
+  t('왼쪽 메뉴에 로고가 보임', (await page.locator('.client-switch i').innerText()) === '')
   t('밝게와 어둡게는 원본과 다르게 그림', filters[0] === 'none' && new Set(filters).size === 3, filters)
   await button('로고 삭제')
   await wait(600)
