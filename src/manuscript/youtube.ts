@@ -12,8 +12,11 @@ function urlOf(link: string) {
 }
 export const videoLink = (id: string) => `https://youtu.be/${id}`
 const CHANNEL = /^\/(@[^/]+|(channel|c|user)\/[^/]+)/
-/** 채널을 가리키는 길. '/@이름'처럼 적힌다. 채널의 주소가 아니면 undefined */
-export const channelIn = (link: string) => CHANNEL.exec(decodeURI(urlOf(link)?.url.pathname ?? ''))?.[0]
+/** 채널을 가리키는 길. '/@이름'처럼 적힌다. 이름만 적은 '@이름'도 읽는다. 채널의 주소가 아니면 undefined */
+export function channelIn(link: string) {
+  const handle = link.trim().startsWith('@') ? `youtube.com/${link.trim()}` : link
+  return CHANNEL.exec(decodeURI(urlOf(handle)?.url.pathname ?? ''))?.[0]
+}
 
 /** 영상이나 재생 목록, 채널 id를 알 수 없는 주소면 undefined */
 export function embedOf(link: string): string | undefined {

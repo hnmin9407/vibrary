@@ -7,8 +7,8 @@ export interface Video {
 const HOME = 'https://www.youtube.com'
 /** 채널의 주소에서 사이트 이름 뒤에 오는 길 */
 const CHANNEL = /^\/(@[\p{L}\p{N}._·-]+|(channel|c|user)\/[\p{L}\p{N}._-]+)$/u
-/** 영상, 인기 영상, 쇼츠 목록의 앞 글자. 뒤에는 채널 id가 온다 */
-const LISTS = ['UULF', 'UULP', 'UUSH']
+/** 영상, 인기 영상, 쇼츠, 올린 것 모두의 목록의 앞 글자. 뒤에는 채널 id가 온다 */
+const LISTS = ['UULF', 'UULP', 'UUSH', 'UU']
 const ABOUT_MAX = 100
 /** 같은 채널을 다시 묻지 않는 시간(초) */
 const KEEP = 3600
@@ -41,5 +41,6 @@ export async function GET(request: Request) {
   if (!id) return Response.json([], { status: 404 })
   const feeds = await Promise.all(LISTS.map(list => read(`${HOME}/feeds/videos.xml?playlist_id=${list}${id}`)))
   const videos = new Map(feeds.flatMap(videosIn).map(video => [video.id, video]))
+  if (!videos.size) return Response.json([], { status: 502 })
   return Response.json([...videos.values()], { headers: { 'cache-control': `s-maxage=${KEEP}` } })
 }
