@@ -6,6 +6,9 @@ export const DEFAULT_ALIGN = 'center'
 export const TEXT_COLORS = ['#d64545', '#c2552d', '#1f6f5c', '#2b6496', '#6a4c93', '#7d8490']
 export const HIGHLIGHT_COLORS = ['#fff1a8', '#cfe8dc', '#d5e5f2', '#f8d7d0']
 
+/** 종이를 크게 보는 범위 */
+export const PAPER_ZOOM = { min: 0.5, max: 2, step: 0.1 }
+
 /** 인용구의 모양. 첫째가 기본 */
 export const QUOTES = [
   { look: 'marks', name: '따옴표' },

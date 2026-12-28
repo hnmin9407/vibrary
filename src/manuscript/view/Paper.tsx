@@ -4,10 +4,12 @@ import type { Editor } from '@tiptap/core'
 import { EditorContent } from '@tiptap/react'
 import { BlockHandle } from './BlockHandle'
 import { FormatBar } from './FormatBar'
+import { useEdgeScroll } from './useEdgeScroll'
 import { ScreenTools, type Screen } from './ScreenTools'
 
 export function Paper({ editor }: { editor: Editor }) {
   const area = useRef<HTMLDivElement>(null)
+  useEdgeScroll(area)
   const [screen, setScreen] = useState<Screen>('pc')
   return (
     <main className="desk">

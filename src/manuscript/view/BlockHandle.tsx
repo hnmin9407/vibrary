@@ -13,7 +13,10 @@ function spotAt(editor: Editor, y: number): Spot | null {
   const rows = [...editor.view.dom.children].map(el => el.getBoundingClientRect())
   const index = rows.findIndex(({ bottom }) => y <= bottom)
   if (index < 1 || y < rows[index].top) return null
-  return { index, top: rows[index].top - editor.view.dom.getBoundingClientRect().top }
+  const { dom } = editor.view
+  const top = rows[index].top - dom.getBoundingClientRect().top
+  // 종이를 확대하면 화면의 길이와 종이 안의 길이가 다르다
+  return { index, top: top / dom.currentCSSZoom }
 }
 
 /** area: 종이 바깥의 손잡이까지 마우스가 지나가는 곳 */

@@ -1,12 +1,13 @@
 /** 원고를 .docx로 만든다. 블록 사이는 빈 줄로 띄운다 */
 import * as D from 'docx'
 import type { Node } from '@tiptap/pm/model'
-import type { Picture, Theme } from '../../editor/model/theme'
-import type { Client } from '../../library/store'
+import { slidePicture } from '../../editor/export/picture'
+import { pageOf, type Size } from '../../editor/model/geometry'
+import { openDoc, type Client, type Work } from '../../library/store'
 import { blocksOf } from '../blocks'
 import { DOCX, type QuoteLook } from '../config'
 import { shareable } from '../../storage/imageFile'
-import { isImage, photoFor, placeName } from '../places'
+import { editedPhoto, isImage, photoFor, placeName } from '../places'
 
 /** 글자 크기는 반 포인트, 나머지 길이는 1/20포인트로 적는다 */
 const HALF_POINTS = 2
@@ -96,26 +97,38 @@ const LEVELS = [0, 1, 2, 3].map(level => ({
   style: { paragraph: { indent: { left: INDENT * (level + 1), hanging: INDENT } } }
 }))
 
-function picture({ src, w, h }: Picture) {
-  const width = Math.min(w, DOCX.picture)
-  const [head, data] = src.split(',')
-  return new D.ImageRun({
+interface Photo extends Size {
+  type: 'png' | 'jpg'
+  data: Uint8Array | ArrayBuffer
+}
+/** 자리에 넣은 이미지. 이미지 편집기에서 고친 병원 이미지는 고친 모습으로 넣는다 */
+async function photoIn(node: Node, client: Client, work: Work): Promise<Photo | undefined> {
+  const slide = editedPhoto(node, work)
+  if (slide) {
+    const doc = await openDoc({ ...work.doc, slides: [slide] })
+    const drawn = await slidePicture(doc.slides[0], doc)
+    return { type: 'jpg', data: await drawn.arrayBuffer(), ...pageOf(doc, slide) }
+  }
+  const photo = photoFor(node, client, work.doc.theme)
+  if (!photo) return
+  const [head, data] = (await shareable(photo.src)).split(',')
+  return {
     type: head.includes('image/png') ? 'png' : 'jpg',
     data: Uint8Array.from(atob(data), c => c.charCodeAt(0)),
-    transformation: { width, height: Math.round((h * width) / w) }
-  })
+    w: photo.w,
+    h: photo.h
+  }
 }
-/** client, theme: 올려 둔 이미지를 읽을 거래처와 작업의 디자인 */
-export async function docxOf(doc: Node, client: Client, theme: Theme) {
+function picture({ type, data, w, h }: Photo) {
+  const width = Math.min(w, DOCX.picture)
+  return new D.ImageRun({ type, data, transformation: { width, height: Math.round((h * width) / w) } })
+}
+/** client, work: 이미지를 읽을 거래처와 작업 */
+export async function docxOf(doc: Node, client: Client, work: Work) {
   const title = doc.firstChild!.textContent
   let images = 0
   const given = blocksOf(doc)
-  const photos = await Promise.all(
-    given.map(async ({ node }) => {
-      const photo = photoFor(node, client, theme)
-      return photo && { ...photo, src: await shareable(photo.src) }
-    })
-  )
+  const photos = await Promise.all(given.map(({ node }) => photoIn(node, client, work)))
   const blocks = given.flatMap(({ node }, i) => {
     if (node.type.name !== 'place') return [...toDocx(node, i), BLANK()]
     if (isImage(node)) images++

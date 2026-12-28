@@ -94,7 +94,14 @@
   --paper-soft: #f3f5fa;
   --paper-found: #ffe58a;
   --paper-changed: #e3f1e6;
-  /* 글자 크기. title은 화면의 큰 이름, lead는 그 안의 묶음 이름, brand는 앱 이름, sample은 글꼴의 모양을 보이는 이름과 설정 항목의 이름, tiny는 그림 위의 번호와 로고 옆 글자에만 쓴다 */
+  /* 원고의 구성에서 종류를 나타내는 칩 */
+  --chip-ink: #333b55;
+  --chip-section: #dfe4f1;
+  --chip-text: #f1f2f6;
+  --chip-image: #dcebf7;
+  --chip-video: #f9e0df;
+  --chip-ending: #e0efe2;
+  /* 글자 크기. title은 화면의 큰 이름, lead는 그 안의 묶음 이름, brand는 앱 이름, sample은 글꼴의 모양을 보이는 이름과 설정 항목의 이름, tiny는 그림 위의 번호, 로고 옆 글자, 칩에만 쓴다 */
   --text-title: 22px;
   --text-lead: 17px;
   --text-brand: 19px;
@@ -173,6 +180,12 @@
   --thinking-warm: #413f58;
   --thinking-cool: #35495f;
   --thinking-dot: #d3d6de;
+  --chip-ink: #e2e5ec;
+  --chip-section: #454b5e;
+  --chip-text: #34363d;
+  --chip-image: #2f475a;
+  --chip-video: #5c3a3c;
+  --chip-ending: #35503b;
   --pick: #d3d6de;
   --pick-text: #f1f2f5;
   --pick-soft: #303339;

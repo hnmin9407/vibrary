@@ -27,7 +27,7 @@
 | `editor/view/design/` | 왼쪽 `공통`과 오른쪽 슬라이드 패널이 함께 쓰는 카테고리 | |
 | `editor/view/color/` | 색 칸과 색 고르는 창 | |
 | `editor/export/` | 슬라이드를 편집 화면과 같은 코드(`SlideView`)로 그려 JPG와 ZIP으로 저장 | 저장소 |
-| `manuscript/` | 원고. 들어갈 수 있는 것(`schema.ts`), 블록과 단락 계산(`blocks.ts`), 찾기, 붙여 넣기 | 슬라이드 |
+| `manuscript/` | 원고. 들어갈 수 있는 것(`schema.ts`), 블록 계산(`blocks.ts`), 옮길 수 있는 조각으로 나눈 구성(`outline.ts`), 찾기, 붙여 넣기 | 슬라이드 |
 | `manuscript/export/` | 네이버에 붙여 넣을 본문과 .docx | 화면 |
 | `manuscript/view/` | 원고 화면. 편집은 Tiptap(ProseMirror)이 맡는다 | |
 | `writing/` | 구성안과 초안. Gemini 요청(`gemini.ts`), 부탁하는 말(`prompts.ts`), 답의 모양(`schemas.ts`), 답을 원고로 바꾸기(`toManuscript.ts`), 채널의 영상 목록(`videos.ts`) | 슬라이드 |
@@ -69,6 +69,7 @@
 - 작업은 슬라이드(`doc`)와 원고(`manuscript`)로 이루어지고, `savePart`로 따로 저장하며 버전도 따로 남긴다. 버전은 직접 저장할 때(`library/keep.ts`)만 생긴다. 작업은 원고부터 열리고, 이미지 편집기의 양쪽 패널(`pane`, `props`)은 닫힌 채 열린다. 두 화면의 위쪽은 `library/view/WorkBar.tsx`를 함께 쓴다. 한 번 연 탭은 `inert`로 뒤에 남겨 되돌리기를 지킨다.
 - 원고는 제목 하나와 블록들이다. 블록을 더하면 `export/html.ts`와 `export/docx.ts`에도 더한다. 블록 사이의 빈 줄은 저장하지 않고 내보낼 때 넣는다. 다른 곳의 글은 `paste.ts`에서 짜임새와 굵기, 밑줄만 남긴다. 편집기마다 schema가 다르므로 다른 편집기의 노드는 JSON으로 옮긴다.
 - 글 쓰는 규칙은 `writing/guides`의 지침에만 적는다. 다른 글의 원고 문장을 예시로 Gemini에 보내지 않고(이미지를 만들 때 그 글의 원고만 보낸다), 원고 전체를 바꾸는 것은 `replaceManuscript`를 거친다. 거래처에 올려 둔 병원 이미지는 `Client.photos`, 원고 하단에 넣는 이미지는 `Client.banners`에 있고(종류와 차례는 `manuscript/endings.ts`), 원고의 자리와 이미지 구성에는 id만 적는다. 거래처와 상관없는 설정은 설정 메뉴(`library/view/SettingsScreen.tsx`)에 둔다. 인증키는 `storage/account.ts`로만 읽고 쓰며 백업에 넣지 않는다.
+- 병원 이미지로 만든 슬라이드에는 그 이미지의 id(`clinicPhoto`)를 적는다. 원고와 .docx는 고친 슬라이드가 있으면 `manuscript/places.ts`의 `editedPhoto`로 그 모습을 보인다. 원고에서 슬라이드로 가는 것은 주소의 `/image/<id>`와 `actions/visit.ts`가 맡는다.
 - 새 작업의 슬라이드는 `unstarted`로 시작하고, 이때 이미지 탭에는 `StartImages`가 보인다. 이미지마다의 프롬프트(원고를 바탕으로 AI가 적은 것)와 덧붙인 의견은 `brief.images`에, 편집을 시작한 뒤에는 사진 요소의 `ask`에 저장하고, 만든 그림은 `편집하기`를 누를 때까지 `imaging/job.ts`에만 있다.
 - 작업과 거래처처럼 되돌릴 수 없는 것은 `useAgain`으로 한 번 더 눌러야 지워진다. 메뉴에서는 `again`을 준다.
 - 바깥 화면은 늘 거래처 하나를 본다. 지금 거래처는 `shownClient`로만 읽고 `show`로 바꾼다. 거래처마다 있는 메뉴는 `SideMenu`의 `nav`에, `SideRow`로 더하고, 거래처와 상관없는 것은 계정의 더 보기(`AccountRow`)에 더한다.

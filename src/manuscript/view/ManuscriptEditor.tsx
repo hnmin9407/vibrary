@@ -1,5 +1,5 @@
 /** 원고 편집 화면 */
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { Editor, JSONContent } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
 import { useEditor } from '@tiptap/react'
@@ -58,6 +58,7 @@ export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps
   const editor = useEditor({ extensions: EXTENSIONS, content: EMPTY })
   const { loading, problem } = useAutosave(nodeSource(editor, source), holderOf(editor))
   const [pane, setPane] = useState<ManuscriptPane>('brief')
+  const [zoom, setZoom] = useState(1)
   const writer = useWriter(editor)
   const { id } = useOpenWork()
   const keep = () => void keepVersion(id, 'manuscript', editor.getJSON())
@@ -71,8 +72,8 @@ export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps
     setPlan(null)
   }
   return (
-    <div className="app writer" aria-busy={loading} inert={!active}>
-      <ManuscriptBar editor={editor} problem={problem} show={show} />
+    <div className="app writer" aria-busy={loading} inert={!active} style={{ '--zoom': zoom } as CSSProperties}>
+      <ManuscriptBar editor={editor} problem={problem} show={show} zoom={zoom} setZoom={setZoom} />
       <RailMenu items={MENUS} pane={pane} open={open} />
       <aside className="left">
         {pane === 'brief' && <BriefPanel writer={writer} chosen={plan} choose={setPlan} />}

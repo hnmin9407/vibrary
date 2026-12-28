@@ -26,6 +26,7 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--text-brand);
+  letter-spacing: -0.03em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -39,16 +40,23 @@
   border-radius: var(--round-small);
   outline: 0;
   font: inherit;
+  letter-spacing: inherit;
 }
 .shelf h1 input:is(:hover, :focus),
 .shelf .ib:enabled:hover {
   background: var(--hover-strong);
 }
-.shelf > header > :last-child {
+/* 폴더에 하는 일과 새로 만들기는 오른쪽 끝에 모은다 */
+.shelf-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
   margin-left: auto;
 }
-.shelf > header .btn {
+.shelf-tools .btn {
   width: auto;
+  margin-left: 8px;
   padding: 0 14px;
 }
 .shelf section + section {

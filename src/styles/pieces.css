@@ -1,0 +1,60 @@
+/* 원고의 구성: 단락과 그 안의 이미지, 동영상 */
+.pieces {
+  padding-bottom: 12px;
+}
+.pieces ol {
+  /* 빈 단락에도 놓을 자리 */
+  min-height: 6px;
+  margin-left: 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--round-small);
+  text-align: left;
+  cursor: grab;
+}
+.piece:hover {
+  background: var(--hover);
+}
+.piece > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pieces > li > .piece > :last-child {
+  font-weight: 600;
+}
+.pieces ol .piece {
+  color: var(--sub);
+}
+.chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--round-small);
+  background: var(--chip-text);
+  color: var(--chip-ink);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+}
+.chip[data-kind='section'] {
+  background: var(--chip-section);
+}
+.chip[data-kind='image'] {
+  background: var(--chip-image);
+}
+.chip[data-kind='video'] {
+  background: var(--chip-video);
+}
+.chip[data-kind='ending'] {
+  background: var(--chip-ending);
+}
+.pieces .gap {
+  opacity: 0.4;
+}

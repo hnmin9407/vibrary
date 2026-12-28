@@ -36,7 +36,7 @@ const manuscriptSource = ({ id }: Work) => ({
 /** place가 없으면 닫힌 것 */
 export function WorkWindow({ place }: { place?: WorkPlace }) {
   const [last, setLast] = useState(place)
-  if (place && (place.id !== last?.id || place.part !== last.part)) setLast(place)
+  if (place && (place.id !== last?.id || place.part !== last.part || place.target !== last.target)) setLast(place)
   const pulls = useLibrary(s => s.pulls)
   const shown = place ?? last
   const work = shown && workOf(shown.id)
@@ -51,7 +51,7 @@ export function WorkWindow({ place }: { place?: WorkPlace }) {
     >
       <div className="window" role="dialog" aria-modal="true" aria-label={titleOf(work)}>
         <OpenWork value={work.id}>
-          <WorkParts key={`${work.id} ${pulls[work.id] ?? 0}`} work={work} part={shown.part} />
+          <WorkParts key={`${work.id} ${pulls[work.id] ?? 0}`} work={work} part={shown.part} target={shown.target} />
         </OpenWork>
       </div>
     </div>
@@ -59,7 +59,7 @@ export function WorkWindow({ place }: { place?: WorkPlace }) {
 }
 
 /** 한 번 연 탭은 되돌리기와 보던 자리를 잃지 않게 뒤에 남겨 둔다 */
-function WorkParts({ work, part }: { work: Work; part: Part }) {
+function WorkParts({ work, part, target }: { work: Work; part: Part; target?: string }) {
   const { unstarted: waiting } = useOpenWork()
   const [opened, setOpened] = useState<Part[]>([])
   if (!opened.includes(part) && !(waiting && part === 'doc')) setOpened([...opened, part])
@@ -74,7 +74,9 @@ function WorkParts({ work, part }: { work: Work; part: Part }) {
         <ManuscriptEditor source={manuscriptSource(work)} active={part === 'manuscript'} show={show} />
       )}
       {waiting && part === 'doc' && <StartImages />}
-      {!waiting && opened.includes('doc') && <Editor source={docSource(work)} active={part === 'doc'} />}
+      {!waiting && opened.includes('doc') && (
+        <Editor source={docSource(work)} active={part === 'doc'} target={target} />
+      )}
     </>
   )
 }

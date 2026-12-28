@@ -132,7 +132,7 @@ export async function docOf({ shots }: ImagePlan, base: Doc, { photos = [], pict
   const slides = doc.slides.map((slide, i) => {
     const { kind, layout, photo } = shots[i]
     const src = drawn[i]?.src ?? photos.find(p => p.id === photo)?.src ?? null
-    const s = kind === 'slide' ? slide : { ...slide, kind }
+    const s = kind === 'slide' ? slide : { ...slide, kind, clinicPhoto: photo }
     if (layout !== WHOLE_LAYOUT) return src ? withPicture(s, src) : s
     const page = { w, h: heights[i] ?? h }
     return { ...s, els: [image(0, 0, page.w, page.h, { src }), ...labelEls(drawn[i]?.labels ?? []), ...s.els] }

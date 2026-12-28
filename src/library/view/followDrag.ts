@@ -23,6 +23,12 @@ function ignoreClick() {
   setTimeout(() => window.removeEventListener('click', stop, true))
 }
 
+/** 끝에 가까우면 넘길 만큼. 아니면 0 */
+export function edgeStep(list: HTMLElement, y: number) {
+  const { top, bottom } = list.getBoundingClientRect()
+  return y < top + EDGE ? -SCROLL_STEP : y > bottom - EDGE ? SCROLL_STEP : 0
+}
+
 export function followDrag(down: ReactPointerEvent, list: HTMLElement, start: () => Follower) {
   const { clientX: x, clientY: y } = down
   const at = { x, y }
@@ -31,8 +37,7 @@ export function followDrag(down: ReactPointerEvent, list: HTMLElement, start: ()
   let frame = 0
 
   const scroll = () => {
-    const { left, top, bottom } = list.getBoundingClientRect()
-    const by = at.x < left ? 0 : at.y < top + EDGE ? -SCROLL_STEP : at.y > bottom - EDGE ? SCROLL_STEP : 0
+    const by = at.x < list.getBoundingClientRect().left ? 0 : edgeStep(list, at.y)
     if (by) {
       list.scrollTop += by
       follower!.move(at)

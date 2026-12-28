@@ -6,14 +6,16 @@ export interface WorkPlace {
   at: 'work'
   id: string
   part: Part
+  /** 이미지 편집기에서 보일 슬라이드나, 그것으로 만들 병원 이미지의 id */
+  target?: string
 }
 export type Place = { at: 'library' } | { at: 'client' } | { at: 'settings' } | WorkPlace
 
 const read = (hash: string): Place => {
   if (hash === '#/settings') return { at: 'settings' }
   if (hash === '#/client') return { at: 'client' }
-  const [, id, part] = /^#\/work\/(\w+)(\/manuscript)?$/.exec(hash) ?? []
-  if (id) return { at: 'work', id, part: part ? 'manuscript' : 'doc' }
+  const [, id, part, target] = /^#\/work\/(\w+)(\/manuscript|\/image\/(\w+))?$/.exec(hash) ?? []
+  if (id) return { at: 'work', id, part: part && !target ? 'manuscript' : 'doc', target }
   return { at: 'library' }
 }
 const subscribe = (listener: () => void) => {
@@ -30,6 +32,8 @@ export const goWork = (id: string, part: Part) => {
 }
 /** 열린 작업 안에서 옮긴다. 뒤로 가면 작업을 열기 전으로 돌아간다 */
 export const switchPart = (id: string, part: Part) => location.replace(workHash(id, part))
+/** 열린 작업의 이미지 하나로 옮긴다 */
+export const switchImage = (id: string, target: string) => location.replace(`#/work/${id}/image/${target}`)
 /** 보고 있는 거래처의 설정 */
 export const goClient = () => {
   location.hash = '#/client'

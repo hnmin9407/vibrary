@@ -57,6 +57,17 @@
 .paper .spot textarea {
   text-align: center;
 }
+/* 영상 주소는 고칠 수 있는 칸으로 보인다 */
+.video-link {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.paper .video-link textarea {
+  border-color: var(--paper-line);
+  background: var(--paper);
+  text-align: left;
+}
 
 /* 구성안 */
 .plan {

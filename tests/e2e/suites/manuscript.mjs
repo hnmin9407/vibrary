@@ -33,7 +33,9 @@ export default async h => {
   await block(3).click()
   await button('소제목')
   t('소제목', (await blocks())[3] === 'H2:소제목 글')
-  t('구성에 소제목이 보임', (await left.locator('.outline li').allTextContents()).join() === '도입,소제목 글')
+  /** 구성에 보이는 단락의 이름 */
+  const pieces = () => left.locator('.pieces > li > .piece > :last-child')
+  t('구성에 소제목이 보임', (await pieces().allTextContents()).join() === '도입,소제목 글')
   await block(4).dblclick()
   await button('굵게')
   t('고른 말만 굵게', (await block(4).locator('strong').count()) === 1)
@@ -117,9 +119,8 @@ export default async h => {
 
   await block(6).click()
   await button('소제목')
-  const rows = left.locator('.outline li')
-  const last = await rows.nth(2).boundingBox()
-  const second = await rows.nth(1).boundingBox()
+  const last = await pieces().nth(2).boundingBox()
+  const second = await pieces().nth(1).boundingBox()
   await page.mouse.move(last.x + 30, last.y + 10)
   await page.mouse.down()
   await page.mouse.move(second.x + 30, second.y + 20, { steps: 8 })
@@ -127,7 +128,11 @@ export default async h => {
   await page.mouse.up()
   await wait(300)
   t('구성을 끌면 단락째 옮김', (await blocks())[3] === 'H2:끝', await blocks())
-  t('구성의 순서도 같음', (await rows.allTextContents()).join() === '도입,끝,소제목 글', await rows.allTextContents())
+  t(
+    '구성의 순서도 같음',
+    (await pieces().allTextContents()).join() === '도입,끝,소제목 글,플레이스 지도',
+    await pieces().allTextContents()
+  )
 
   // 찾아 바꾸기
   await button('바꾸기')

@@ -35,7 +35,7 @@ export const LOGO_FOOT = 120
 const RULES = `글자, 숫자, 로고, 워터마크를 넣지 않는다.
 시술 전후 비교, 피, 상처, 과장된 효과를 그리지 않는다.`
 const PHOTO_STYLE = `한국 병원 블로그에 쓰는 밝고 차분한 이미지. 부드러운 자연광, 깨끗한 배경, 절제된 색.
-사람은 누구인지 알아볼 수 없게 손, 뒷모습, 옆모습 일부만 보인다.
+사람이 나오면 얼굴이 자연스럽게 보이고, 표정은 밝고 편안하다.
 ${RULES}`
 export const STYLES: Record<ShotKind, string> = {
   slide: PHOTO_STYLE,

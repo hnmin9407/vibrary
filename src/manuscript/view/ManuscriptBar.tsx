@@ -1,4 +1,4 @@
-/** 원고 화면의 위쪽: 되돌리기, 색 골라 보기, 복사, .docx 저장 */
+/** 원고 화면의 위쪽: 되돌리기, 확대, 색 골라 보기, 복사, .docx 저장 */
 import { useState } from 'react'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
@@ -9,8 +9,10 @@ import { MenuButton } from '../../editor/view/Menu'
 import { UndoButtons } from '../../editor/view/UndoButtons'
 import { useOpenClient, useOpenWork } from '../../library/open'
 import { titleOf } from '../../library/store'
+import { ZoomBar } from '../../editor/view/ZoomBar'
 import { WorkBar } from '../../library/view/WorkBar'
 import { download, fileName } from '../../storage/download'
+import { PAPER_ZOOM } from '../config'
 import { copyBody } from '../export/html'
 import { useEditorDoc } from './useEditorDoc'
 
@@ -25,8 +27,10 @@ interface ManuscriptBarProps {
   editor: Editor
   problem: string | null
   show: (main: string) => void
+  zoom: number
+  setZoom: (zoom: number) => void
 }
-export function ManuscriptBar({ editor, problem, show }: ManuscriptBarProps) {
+export function ManuscriptBar({ editor, problem, show, zoom, setZoom }: ManuscriptBarProps) {
   const doc = useEditorDoc(editor)
   const { doc: images } = useOpenWork()
   const can = useEditorState({
@@ -39,6 +43,13 @@ export function ManuscriptBar({ editor, problem, show }: ManuscriptBarProps) {
         {...can}
         undo={() => editor.chain().focus().undo().run()}
         redo={() => editor.chain().focus().redo().run()}
+      />
+      <ZoomBar
+        range={PAPER_ZOOM}
+        home="원래 크기"
+        scale={zoom}
+        zoom={zoom === 1 ? null : zoom}
+        setZoom={z => setZoom(z ?? 1)}
       />
       <ColorDots theme={images.theme} show={show} />
       <MenuButton
@@ -71,7 +82,7 @@ function DocxButton({ editor }: { editor: Editor }) {
     try {
       const { docxOf } = await import('../export/docx')
       const title = titleOf({ ...work, manuscript: editor.getJSON() })
-      download(`${fileName(`${title} 원고`)}.docx`, await docxOf(editor.state.doc, client, work.doc.theme))
+      download(`${fileName(`${title} 원고`)}.docx`, await docxOf(editor.state.doc, client, work))
     } catch {
       toast('저장하지 못함')
     }

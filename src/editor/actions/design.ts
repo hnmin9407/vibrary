@@ -103,7 +103,7 @@ export async function openPane(pane: Pane) {
 /** 열린 화면의 메뉴를 다시 누르면 닫는다 */
 export const togglePane = (pane: Pane, open: boolean) => (open ? set({ pane: null }) : openPane(pane))
 /** 레이아웃으로 만든 새 슬라이드 */
-export const newSlide = (id: string) => layoutSlide(defaultRef(id), {}, envOf(get().doc))
+export const newSlide = (id: string, h?: number) => layoutSlide(defaultRef(id), {}, envOf(get().doc, { h }))
 /** 무드를 고를 때 보이는 예시 */
 export function moodSample(theme: Theme, size: Size) {
   return { slide: layoutSlide(defaultRef(MOOD_SAMPLE), {}, envOf({ ...size, theme })), theme }

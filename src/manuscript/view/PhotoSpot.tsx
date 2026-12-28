@@ -1,6 +1,5 @@
-/** 거래처에 올려 둔 이미지를 넣는 자리. 넣을 이미지는 팝업에서 고른다 */
-import { useState, type CSSProperties } from 'react'
-import type { Picture } from '../../editor/model/theme'
+/** 이미지가 놓이는 자리. 거래처에 올려 둔 것은 팝업에서 골라 넣고, 슬라이드는 이미지 편집기에서 고친다 */
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Popup } from '../../editor/view/Popup'
 import type { ClinicPhoto } from '../../library/store'
 
@@ -10,23 +9,34 @@ const COLUMNS_MAX = 3
 interface PhotoSpotProps {
   name: string
   photos: ClinicPhoto[]
-  picture?: Picture
+  picture?: ReactNode
   chosen: string | null
   editable: boolean
   choose: (id: string) => void
+  /** 이미지 편집기에서 연다 */
+  edit?: () => void
 }
-export function PhotoSpot({ name, photos, picture, chosen, editable, choose }: PhotoSpotProps) {
+export function PhotoSpot({ name, photos, picture, chosen, editable, choose, edit }: PhotoSpotProps) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   const title = picture ? '이미지 변경' : '이미지 선택'
   const choices = photos.length > (picture ? 1 : 0)
   return (
     <div className="photo-spot">
-      {picture ? <img className="cover" src={picture.src} alt="" /> : <span>{name}</span>}
-      {editable && choices && (
-        <button className="btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          {title}
-        </button>
+      {picture ?? <span>{name}</span>}
+      {editable && (choices || edit) && (
+        <div className="spot-tools">
+          {choices && (
+            <button className="btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              {title}
+            </button>
+          )}
+          {edit && (
+            <button className="btn" onClick={edit}>
+              이미지 수정
+            </button>
+          )}
+        </div>
       )}
       {open && (
         <Popup title={title} close={close}>

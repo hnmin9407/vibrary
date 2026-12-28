@@ -1,4 +1,4 @@
-/** 편집 창의 위쪽: 거래처와 제목, 원고와 이미지 탭, 닫기 */
+/** 편집 창의 위쪽: 원고와 이미지 탭, 거래처와 제목, 닫기 */
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Choice, IconButton, type Option } from '../../editor/view/fields'
@@ -26,12 +26,18 @@ export function WorkBar({ part, current, problem, children }: WorkBarProps) {
     <TopBar
       problem={problem}
       start={
-        <div className="here">
-          <span>{client.name}</span>
-          <DraftInput label="제목" value={titleOf({ ...work, ...current })} apply={text => renameWork(work.id, text)} />
-        </div>
+        <>
+          <Choice label="작업" value={part} options={PARTS} set={to => switchPart(work.id, to)} reset={null} />
+          <div className="here">
+            <span>{client.name}</span>
+            <DraftInput
+              label="제목"
+              value={titleOf({ ...work, ...current })}
+              apply={text => renameWork(work.id, text)}
+            />
+          </div>
+        </>
       }
-      middle={<Choice label="작업" value={part} options={PARTS} set={to => switchPart(work.id, to)} reset={null} />}
     >
       {children}
       <IconButton label="작업 닫기" onClick={goLibrary}>

@@ -2,7 +2,8 @@
 import type { Node } from '@tiptap/pm/model'
 import { mainsOf, type Picture, type Theme } from '../editor/model/theme'
 import type { Doc, SlideKind } from '../editor/model/types'
-import type { Client, ClinicPhoto } from '../library/store'
+import type { ImagePlan } from '../imaging/types'
+import type { Client, ClinicPhoto, Work } from '../library/store'
 import { PLACES } from './config'
 import { ENDING_LIST } from './endings'
 
@@ -45,10 +46,25 @@ export function placeNumber(doc: Node, pos: number) {
   })
   return number
 }
-/** 이 자리에 보일 슬라이드 */
+/** 그려서 만든 이미지가 들어가는 자리에 보일 슬라이드 */
 export function slideFor({ slides }: Doc, name: string | null, number: number) {
   const kind = kindOf(name)
-  return kind && slides.filter(s => (s.kind ?? 'slide') === kind)[number - 1]
+  return kind && slides.filter(s => (s.kind ?? 'slide') === kind && !s.clinicPhoto)[number - 1]
+}
+/** 올려 둔 병원 이미지로 만든 슬라이드. 슬라이드에 id를 적기 전의 작업은 구성한 차례로 찾는다 */
+export function photoSlide({ slides }: Doc, photo: string, plan?: ImagePlan) {
+  const found = slides.find(s => s.clinicPhoto === photo)
+  if (found) return found
+  const made = slides.filter(s => s.kind === 'doctor')
+  const shots = plan?.shots.filter(s => s.kind === 'doctor') ?? []
+  if (made.length !== shots.length || made.some(s => s.clinicPhoto)) return
+  return made[shots.findIndex(s => s.photo === photo)]
+}
+/** 이 자리에 넣은 병원 이미지로 만든 슬라이드 */
+export function editedPhoto({ attrs }: Node, { doc, brief, unstarted }: Pick<Work, 'doc' | 'brief' | 'unstarted'>) {
+  return attrs.name === CLINIC_PLACE && attrs.photo && !unstarted
+    ? photoSlide(doc, attrs.photo, brief?.images)
+    : undefined
 }
 
 const IMAGE = /^\[\s*이미지\s*\d*\s*\]$/

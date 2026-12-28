@@ -107,7 +107,7 @@ export default async h => {
   await spot.scrollIntoViewIfNeeded()
   await page.mouse.move(0, 0)
   await wait(300)
-  const seen = () => change.evaluate(e => getComputedStyle(e).opacity)
+  const seen = () => spot.locator('.spot-tools').evaluate(e => getComputedStyle(e).opacity)
   const hidden = await seen()
   await spot.hover()
   await wait(300)

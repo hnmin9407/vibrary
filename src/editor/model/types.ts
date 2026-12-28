@@ -163,6 +163,8 @@ export interface Slide {
   kind?: SlideKind
   /** 그림에 맞춘 높이. 없으면 글 전체의 높이 */
   h?: number
+  /** 거래처에 올려 둔 병원 이미지로 만들었으면 그 id */
+  clinicPhoto?: string
   /** 글 전체의 디자인과 다르게 정한 값 */
   look?: Partial<Theme>
   bg: string

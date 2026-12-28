@@ -58,7 +58,7 @@
   box-shadow: var(--float-shadow);
 }
 
-/* 구성과 버전 */
+/* 구성안과 버전 */
 .outline {
   padding-bottom: 12px;
 }
@@ -77,9 +77,6 @@
   background: var(--pick-soft);
   color: var(--pick-text);
   font-weight: 600;
-}
-.outline .gap {
-  opacity: 0.4;
 }
 .letters {
   display: grid;

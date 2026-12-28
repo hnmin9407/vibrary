@@ -129,19 +129,21 @@ function Shelf({ client, seen: { folders, works, over, find, ...open }, covered 
               '블로그'
             )}
           </h1>
-          {folder && (
-            <>
-              <IconButton
-                label={starName(folder.starred)}
-                on={!!folder.starred}
-                onClick={() => editFolder(folder, { starred: !folder.starred })}
-              >
-                <Star size={17} />
-              </IconButton>
-              <RemoveButton label="폴더 지우기" remove={() => removeFolder(folder.id)} />
-            </>
-          )}
-          <AddMenu clientId={client.id} folder={folder} />
+          <div className="shelf-tools">
+            {folder && (
+              <>
+                <IconButton
+                  label={starName(folder.starred)}
+                  on={!!folder.starred}
+                  onClick={() => editFolder(folder, { starred: !folder.starred })}
+                >
+                  <Star size={17} />
+                </IconButton>
+                <RemoveButton label="폴더 지우기" remove={() => removeFolder(folder.id)} />
+              </>
+            )}
+            <AddMenu clientId={client.id} folder={folder} />
+          </div>
         </header>
         {tiles.length > 0 && (
           <section aria-label="폴더">

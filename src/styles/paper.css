@@ -7,6 +7,7 @@
   position: relative;
   --picture: 700px;
   max-width: calc(var(--picture) + var(--side) * 2);
+  zoom: var(--zoom);
   min-height: 100%;
   margin: 0 auto;
   border-radius: var(--round-medium);
@@ -175,19 +176,27 @@
   width: auto;
   padding: 0 14px;
 }
-.photo-spot .cover + .btn {
+.spot-tools {
+  display: flex;
+  gap: 8px;
+}
+.photo-spot .cover + .spot-tools {
   position: absolute;
   align-self: center;
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.photo-spot:hover .cover + .spot-tools,
+.photo-spot .cover + .spot-tools:focus-within {
+  opacity: 1;
+}
+.cover + .spot-tools .btn {
+  box-shadow: var(--thumb-shadow);
   border-color: transparent;
   background: var(--paper);
   color: var(--paper-ink);
-  opacity: 0;
 }
-.photo-spot:hover .cover + .btn,
-.photo-spot .cover + .btn:focus-visible {
-  opacity: 1;
-}
-.photo-spot .cover + .btn:hover {
+.cover + .spot-tools .btn:hover {
   background: var(--paper-soft);
 }
 
