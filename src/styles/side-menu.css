@@ -42,19 +42,12 @@
   width: 100%;
   height: 48px;
   padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--round-large);
-  background: var(--raised);
-  box-shadow: var(--raised-shadow);
   text-align: left;
-}
-.client-switch:is(:hover, [aria-expanded='true']) {
-  border-color: var(--track);
 }
 .client-switch > i {
   width: var(--mark);
   height: var(--mark);
-  border-radius: var(--round-medium);
+  border-radius: var(--round-small);
   color: var(--on-color);
   font-size: var(--text-sample);
   font-weight: 700;
@@ -114,24 +107,17 @@
   border-radius: var(--round-medium);
   text-align: left;
 }
-.side-row > svg {
-  color: var(--sub);
-}
-.side-row[aria-pressed='true'] > svg {
-  color: inherit;
-}
-.side-menu :is(.side-row, .client-switch, .side-folders button) > span,
-.account :is(b, span) {
+.side-menu :is(.side-row, .client-switch) > span,
+.account > div > :is(b, span) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.side-row, .side-folders button):hover,
-.side-folders [data-over='true'],
+.side-row:hover,
 .side-group[data-over='true'] > .side-row {
   background: var(--hover);
 }
-:is(.side-row, .side-folders button)[aria-pressed='true'] {
+.side-row[aria-pressed='true'] {
   background: var(--pick-soft);
   color: var(--pick-text);
   font-weight: 600;
@@ -153,34 +139,17 @@
 }
 /* 블로그 아이콘 아래로 내려오는 선에 폴더가 이어진다 */
 .side-folders {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
+  flex: 0 1 auto;
   min-height: var(--row);
   margin-left: 24px;
-  padding-left: 9px;
+  padding: 0 0 0 11px;
   border-left: 1px solid var(--line);
   overflow-y: auto;
 }
-.side-folders button {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--round-small);
-  text-align: left;
-}
 .side-folders svg {
+  margin-right: 6px;
   color: var(--mute);
   fill: currentColor;
-}
-.side-folders em {
-  margin-left: auto;
-  font-size: var(--text-small);
-  font-weight: 500;
-  color: var(--sub);
 }
 
 /* 계정 */

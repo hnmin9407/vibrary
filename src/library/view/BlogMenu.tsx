@@ -40,7 +40,7 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
         )}
       </div>
       {listed && unfolded && (
-        <div className="side-folders" role="group" aria-label="폴더 목록">
+        <div className="side-list side-folders" role="group" aria-label="폴더 목록">
           {mine.map(({ id, name, starred }) => (
             <button
               key={id}

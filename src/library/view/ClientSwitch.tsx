@@ -14,7 +14,7 @@ export function ClientSwitch({ client, chosen }: ClientSwitchProps) {
   const clients = useLibrary(s => s.clients)
   if (!client)
     return (
-      <button className="client-switch" onClick={addClient}>
+      <button className="boxed client-switch" onClick={addClient}>
         <i>
           <Plus size={16} />
         </i>
@@ -32,7 +32,7 @@ export function ClientSwitch({ client, chosen }: ClientSwitchProps) {
   return (
     <MenuButton
       label="거래처 고르기"
-      className="client-switch"
+      className="boxed client-switch"
       groups={[choices, [{ name: '거래처 추가', Icon: Plus, run: addClient }]]}
     >
       <ClientMark client={client} />
