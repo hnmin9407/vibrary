@@ -39,7 +39,7 @@ function Library() {
   if (state === 'failed') return <p className="failed">불러오지 못함</p>
   return (
     <>
-      <Frame menu={place.at === 'client' || place.at === 'settings' ? place.at : 'blog'}>
+      <Frame screen={place.at === 'client' || place.at === 'settings' ? place.at : 'blog'}>
         <Screen place={place} />
       </Frame>
       <WorkWindow place={opened} />
@@ -50,6 +50,6 @@ function Library() {
 }
 
 function Screen({ place }: { place: Place }) {
-  if (place.at === 'client') return <ClientScreen id={place.id} />
+  if (place.at === 'client') return <ClientScreen />
   return place.at === 'settings' ? <SettingsScreen /> : <LibraryScreen />
 }

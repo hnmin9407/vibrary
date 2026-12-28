@@ -135,6 +135,20 @@ i {
   object-fit: contain;
 }
 
+/* 앱 이름 */
+.brand {
+  font:
+    700 var(--text-brand) / 1 'Wanted Sans',
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.brand small {
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+}
+
 /* 아이콘 고르기 */
 .icons {
   display: grid;

@@ -111,18 +111,30 @@ export default async ({ page, t, wait, ready, button }) => {
   await title.press('Enter')
   t('제목을 비우면 첫 슬라이드를 따름', (await title.inputValue()) !== '홍조 1편')
 
-  // 거래처가 여럿이면 새 작업의 거래처를 고른다
+  // 고른 거래처의 것만 보인다
   await page.evaluate(() => B.addClient())
   await button('보관함')
-  await page
-    .getByRole('navigation', { name: '거래처' })
-    .getByRole('button', { name: /모든 거래처/ })
-    .click()
+  const choose = async name => {
+    await button('거래처 고르기')
+    await page.getByRole('menuitem', { name, exact: true }).click()
+  }
+  const second = await tiles().count()
+  await choose('거래처 1')
+  t('고른 거래처의 작업만 보임', second === 0 && (await tiles().count()) === 1, second)
+  await choose('거래처 2')
   await button('새 작업')
   await page.getByRole('menuitem', { name: '새 작업', exact: true }).click()
-  await page.getByRole('menuitem', { name: '거래처 2' }).click()
   await page.locator('.writer .paper').waitFor()
   t('고른 거래처의 작업', (await page.locator('.here').textContent()).includes('거래처 2'))
+
+  await toShelf()
+  await page.reload()
+  await tiles().first().waitFor()
+  const switcher = page.getByRole('button', { name: '거래처 고르기' })
+  t('새로 고쳐도 고른 거래처', (await switcher.innerText()).includes('거래처 2'))
+  await tiles().first().locator('.open').dblclick()
+  await button('직접 만들기')
+  await ready()
 
   // 보관함이 없던 때의 작업
   const old = await page.evaluate(async () => {

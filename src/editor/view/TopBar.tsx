@@ -1,11 +1,4 @@
 import type { ReactNode } from 'react'
-import { goLibrary } from '../../library/place'
-
-export const Brand = () => (
-  <button className="brand" aria-label="보관함" onClick={goLibrary}>
-    Vibrary <small>STUDIO</small>
-  </button>
-)
 
 interface TopBarProps {
   problem?: string | null

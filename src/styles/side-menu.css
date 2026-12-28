@@ -1,0 +1,205 @@
+/* 블로그, 거래처 설정, 설정의 왼쪽 메뉴 */
+.library {
+  grid: minmax(0, 1fr) / auto minmax(0, 1fr);
+}
+.side-menu {
+  --wide: 260px;
+  /* 거래처와 계정 표시의 크기, 메뉴 양옆의 여백 */
+  --mark: 32px;
+  --inset: 12px;
+  --row: 38px;
+  display: flex;
+  flex-direction: column;
+  width: var(--wide);
+  min-height: 0;
+  padding: 0 var(--inset) var(--inset);
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+.side-menu > header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 64px;
+  padding-left: 8px;
+}
+.side-menu i {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* 거래처 고르기 */
+.side-menu > .menu-button {
+  flex: none;
+}
+.client-switch {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-large);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  text-align: left;
+}
+.client-switch:is(:hover, [aria-expanded='true']) {
+  border-color: var(--track);
+}
+.client-switch > i {
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: var(--round-medium);
+  color: var(--on-color);
+  font-size: var(--text-sample);
+  font-weight: 700;
+}
+.client-switch > i[data-bright='true'] {
+  color: var(--paper-ink);
+}
+.client-switch > i:has(svg) {
+  background: var(--pick-soft);
+  color: var(--ink);
+}
+.client-switch > span {
+  flex: 1;
+  font-weight: 600;
+}
+.client-switch > svg {
+  margin-right: 4px;
+  color: var(--mute);
+}
+.side-menu > .menu-button > .menu {
+  width: calc(var(--wide) - 2 * var(--inset));
+}
+/* 거래처가 많으면 목록만 넘긴다 */
+.side-menu > .menu-button > .menu > div:first-child {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+/* 메뉴 */
+.side-menu > nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 0;
+}
+.side-row {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  width: 100%;
+  height: var(--row);
+  padding: 0 14px;
+  border-radius: var(--round-medium);
+  text-align: left;
+}
+.side-row > svg {
+  color: var(--sub);
+}
+.side-row[aria-pressed='true'] > svg {
+  color: inherit;
+}
+.side-menu :is(.side-row, .client-switch, .side-folders button) > span,
+.account :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.side-row, .side-folders button):hover,
+.side-folders [data-over='true'],
+.side-group[data-over='true'] > .side-row {
+  background: var(--hover);
+}
+:is(.side-row, .side-folders button)[aria-pressed='true'] {
+  background: var(--pick-soft);
+  color: var(--pick-text);
+  font-weight: 600;
+}
+.side-group {
+  position: relative;
+  flex: none;
+}
+.side-group > .ib {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.side-group > .ib > svg {
+  transition: rotate var(--ease);
+}
+.side-group [data-up='true'] {
+  rotate: 180deg;
+}
+/* 블로그 아이콘 아래로 내려오는 선에 폴더가 이어진다 */
+.side-folders {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--row);
+  margin: 2px 0 6px 24px;
+  padding-left: 11px;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+.side-folders button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--round-small);
+  text-align: left;
+}
+.side-folders svg {
+  color: var(--mute);
+  fill: currentColor;
+}
+.side-folders em {
+  margin-left: auto;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--sub);
+}
+
+/* 계정 */
+.side-menu .problem {
+  display: block;
+  margin: 6px 14px 0;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 0 0 8px;
+  border-top: 1px solid var(--line);
+}
+.account > i {
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background: var(--pick-soft);
+  font-weight: 700;
+}
+.account > div {
+  flex: 1;
+  min-width: 0;
+}
+.account :is(b, div > span) {
+  display: block;
+}
+.account b {
+  font-weight: 600;
+}
+.account div > span {
+  font-size: var(--text-small);
+  color: var(--sub);
+}

@@ -7,12 +7,11 @@ export interface WorkPlace {
   id: string
   part: Part
 }
-export type Place = { at: 'library' } | { at: 'client'; id: string | null } | { at: 'settings' } | WorkPlace
+export type Place = { at: 'library' } | { at: 'client' } | { at: 'settings' } | WorkPlace
 
 const read = (hash: string): Place => {
   if (hash === '#/settings') return { at: 'settings' }
-  const client = /^#\/client(?:\/(\w+))?$/.exec(hash)
-  if (client) return { at: 'client', id: client[1] ?? null }
+  if (hash === '#/client') return { at: 'client' }
   const [, id, part] = /^#\/work\/(\w+)(\/manuscript)?$/.exec(hash) ?? []
   if (id) return { at: 'work', id, part: part ? 'manuscript' : 'doc' }
   return { at: 'library' }
@@ -31,9 +30,9 @@ export const goWork = (id: string, part: Part) => {
 }
 /** 열린 작업 안에서 옮긴다. 뒤로 가면 작업을 열기 전으로 돌아간다 */
 export const switchPart = (id: string, part: Part) => location.replace(workHash(id, part))
-/** 거래처 메뉴. id가 없으면 첫 거래처를 보인다 */
-export const goClient = (id: string | null) => {
-  location.hash = id ? `#/client/${id}` : '#/client'
+/** 보고 있는 거래처의 설정 */
+export const goClient = () => {
+  location.hash = '#/client'
 }
 export const goSettings = () => {
   location.hash = '#/settings'

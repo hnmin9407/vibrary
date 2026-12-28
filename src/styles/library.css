@@ -1,27 +1,4 @@
-/* 블로그와 거래처 메뉴 */
-.library {
-  grid: 56px minmax(0, 1fr) / 64px 264px minmax(0, 1fr);
-}
-.starred-folders {
-  display: grid;
-  gap: 4px;
-  min-height: 0;
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.starred-folders span {
-  width: 100%;
-  padding: 0 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.starred-folders [aria-pressed='true'] svg {
-  fill: currentColor;
-}
+/* 블로그 메뉴 */
 .shelf .ib[aria-pressed='true'] svg {
   fill: currentColor;
 }

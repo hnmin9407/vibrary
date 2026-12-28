@@ -43,7 +43,7 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
   await button('저장')
   await wait(200)
   await button('보관함')
-  t('블로그 목록에도 바뀜', (await page.locator('.side-list').textContent()).includes('제이의원'))
+  t('왼쪽 메뉴에도 바뀜', (await page.locator('.client-switch').textContent()).includes('제이의원'))
   await button('새 작업')
   await page.getByRole('menuitem', { name: '새 작업', exact: true }).click()
   await tab('작업', '이미지')
@@ -79,17 +79,13 @@ export default async ({ page, t, wait, ready, button, tab, left }) => {
   t('즐겨찾기가 남음', (await page.evaluate(() => B.library().clients[0].favorites.length)) === 1)
 
   await button('작업 닫기')
-  await page
-    .getByRole('navigation', { name: '거래처' })
-    .getByRole('button', { name: /제이의원/ })
-    .click()
   await button('거래처 설정')
   await page.locator('.settings h2').waitFor()
   await page.evaluate(() => B.addClient())
   await button('거래처 지우기')
   await wait(600)
   await button('거래처 지우기')
-  await page.locator('.side-list button').nth(1).waitFor({ state: 'detached' })
+  await page.waitForFunction(() => B.library().clients.length === 1)
   t('빈 거래처는 지워짐', (await page.evaluate(() => B.library().clients.length)) === 1)
 
   // 작업이 있는 거래처

@@ -1,5 +1,6 @@
 /** 로그인한 계정과, 서버와 잇고 있는지 */
 import { useSyncExternalStore } from 'react'
+import { toast } from '../editor/store'
 import { pullWorks } from '../library/store'
 import { readMember, writeMember } from '../storage/member'
 import { connect, forget } from '../storage/sync'
@@ -72,12 +73,15 @@ export async function join() {
   })
   flush = joined.flush
 }
-/** 남은 것을 모두 올린 뒤 이 PC의 보관함을 비운다. 올리지 못했으면 false */
+/** 남은 것을 모두 올린 뒤 이 PC의 보관함을 비운다. 올리지 못했으면 로그아웃하지 않는다 */
 export async function signOut() {
-  if (!(await flush())) return false
-  const { logout } = await load()
-  await logout()
-  await forget()
-  location.reload()
-  return true
+  try {
+    if (!(await flush())) throw new Error('unsent')
+    const { logout } = await load()
+    await logout()
+    await forget()
+    location.reload()
+  } catch {
+    toast('서버에 저장하지 못해 로그아웃하지 않음')
+  }
 }

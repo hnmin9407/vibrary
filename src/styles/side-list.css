@@ -14,8 +14,7 @@
   border-radius: var(--round-small);
   text-align: left;
 }
-.side-list button:hover,
-.side-list button[data-over='true'] {
+.side-list button:hover {
   background: var(--hover);
 }
 .side-list button[aria-pressed='true'] {

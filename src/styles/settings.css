@@ -5,10 +5,6 @@
   padding: 48px 40px 0;
   background: var(--panel);
 }
-/* 왼쪽 목록이 없는 설정 */
-.rail + .settings {
-  grid-column: 2 / -1;
-}
 .settings > * {
   flex: none;
   width: 100%;

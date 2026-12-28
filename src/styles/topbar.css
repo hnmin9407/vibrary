@@ -18,30 +18,12 @@
 .topbar .choice button {
   min-width: 72px;
 }
-.brand {
-  margin-left: 20px;
-  font:
-    700 var(--text-brand) / 1 'Wanted Sans',
-    sans-serif;
-  letter-spacing: -0.02em;
-}
-.brand small {
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--sub);
-}
 /* 지금 연 것의 이름 */
 .here {
   display: flex;
   align-items: center;
   min-width: 0;
   margin-left: 20px;
-}
-.brand + .here {
-  margin-left: 14px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
 }
 .here span {
   flex: none;

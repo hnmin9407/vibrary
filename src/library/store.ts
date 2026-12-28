@@ -20,16 +20,29 @@ interface Library {
   clients: Client[]
   folders: Folder[]
   works: Work[]
-  /** 보관함에서 보고 있는 거래처. null이면 모두 */
+  /** 고른 거래처. 읽을 때는 shownClient를 쓴다 */
   shown: string | null
   /** 열어 둔 폴더 */
   folder: string | null
   /** 방금 만들어 이름을 쓸 폴더 */
   fresh: string | null
+  /** 끌고 있는 작업을 받을 폴더나 거래처 */
+  over: string | null
   /** 다른 PC에서 고쳐 새로 받은 횟수. 열어 둔 편집 화면이 다시 읽는다 */
   pulls: Record<string, number>
 }
-let state: Library = { clients: [], folders: [], works: [], shown: null, folder: null, fresh: null, pulls: {} }
+/** 고른 거래처는 이 PC에만 기억한다 */
+const SHOWN_KEY = 'client'
+let state: Library = {
+  clients: [],
+  folders: [],
+  works: [],
+  shown: localStorage.getItem(SHOWN_KEY),
+  folder: null,
+  fresh: null,
+  over: null,
+  pulls: {}
+}
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -41,7 +54,16 @@ const set = (patch: Partial<Library>) => {
 }
 export const library = () => state
 export const useLibrary = <T>(pick: (s: Library) => T): T => useSyncExternalStore(subscribe, () => pick(state))
-export const show = (shown: string | null) => set({ shown, folder: null, fresh: null })
+/** 보고 있는 거래처. 고른 것이 지워졌으면 첫 거래처 */
+export const shownClient = ({ clients, shown }: Library): Client | undefined =>
+  clients.find(c => c.id === shown) ?? clients[0]
+export function show(shown: string) {
+  localStorage.setItem(SHOWN_KEY, shown)
+  set({ shown, folder: null, fresh: null })
+}
+export function aim(over: string | null) {
+  if (over !== state.over) set({ over })
+}
 export const openFolder = (folder: string | null) => set({ folder, fresh: null })
 
 export const clientOf = (id: string) => state.clients.find(c => c.id === id)
@@ -82,7 +104,7 @@ export async function addClient() {
   await records.putClient(client)
   set({ clients: [...state.clients, client] })
   show(client.id)
-  goClient(client.id)
+  goClient()
 }
 async function editClient(id: string, patch: Partial<Client>) {
   const client = clientOf(id)
@@ -116,8 +138,6 @@ export async function removeClient(id: string) {
     folders: state.folders.filter(f => f.clientId !== id),
     works: state.works.filter(w => w.clientId !== id)
   })
-  show(null)
-  goClient(null)
 }
 export function toggleFavorite(id: string, layout: string) {
   const { favorites } = clientOf(id)!
@@ -151,8 +171,6 @@ export async function editFolder(folder: Folder, patch: Partial<Pick<Folder, 'na
   set({ folders: swap(state.folders, next) })
   await records.putFolder(next)
 }
-/** 즐겨찾는 폴더를 그 거래처에서 연다 */
-export const openStarred = ({ id, clientId }: Folder) => set({ shown: clientId, folder: id, fresh: null })
 /** 안에 있던 작업은 거래처에 남는다 */
 export async function removeFolder(id: string) {
   await records.dropFolder(id)
@@ -250,6 +268,7 @@ async function adoptDraft() {
   const client = freshClient({ theme: doc.theme, w: doc.w, h: doc.h })
   const work = await records.createWork({ clientId: client.id, title: null, doc }, client)
   set({ clients: [...state.clients, client], works: [...state.works, work] })
+  show(client.id)
   goWork(work.id, 'doc')
 }
 const byMade = (a: Client | Folder, b: Client | Folder) => a.createdAt - b.createdAt

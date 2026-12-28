@@ -135,8 +135,7 @@ export default async h => {
   t('인증키도 남음', (await secret.inputValue()) === 'test-key')
 
   // 거래처 설정
-  const id = await page.evaluate(() => B.library().clients[0].id)
-  await page.evaluate(id => (location.hash = `#/client/${id}`), id)
+  await page.evaluate(() => (location.hash = '#/client'))
   await field('진료 과목').fill('피부과')
   await field('원장').fill('김하나')
   await field('병원 강점').fill('원장이 직접 시술')

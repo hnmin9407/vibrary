@@ -17,24 +17,17 @@ import {
   openFolder,
   openWork,
   titleOf,
-  type Client,
   type Folder,
   type Work
 } from '../store'
 
 export const openLast = (work: Work) => goWork(work.id, lastPart(work))
 
-/** 새로 만들 것. 거래처가 여럿이면 누구의 것인지 고른다 */
-export function newItems(clients: Client[]): MenuItem[] {
-  const choose = (add: (clientId: string) => void) =>
-    clients.length === 1
-      ? { run: () => add(clients[0].id) }
-      : { more: [clients.map(c => ({ name: c.name, run: () => add(c.id) }))] }
-  return [
-    { name: '새 작업', Icon: Plus, ...choose(addWork) },
-    { name: '새 폴더', Icon: Plus, ...choose(addFolder) }
-  ]
-}
+/** 거래처에 새로 만들 것 */
+export const newItems = (clientId: string): MenuItem[] => [
+  { name: '새 작업', Icon: Plus, run: () => addWork(clientId) },
+  { name: '새 폴더', Icon: Plus, run: () => addFolder(clientId) }
+]
 
 /** 모든 슬라이드와 하단 공통 이미지를 모든 색으로 저장한다 */
 async function saveAll(works: Work[]) {
