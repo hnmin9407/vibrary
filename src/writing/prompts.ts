@@ -4,7 +4,7 @@ import type { Video } from '../../api/videos'
 import type { Client } from '../library/store'
 import { ENDING_LIST } from '../manuscript/endings'
 import { PLAN_COUNT } from './config'
-import type { Request } from './gemini'
+import type { Request } from './ai'
 import { DRAFT_SCHEMA, PLANS_SCHEMA } from './schemas'
 import type { Brief, Extras, Plan, Writing } from './types'
 

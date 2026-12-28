@@ -1,4 +1,4 @@
-/** Gemini가 쓴 초안을 원고로 바꾼다 */
+/** AI가 쓴 초안을 원고로 바꾼다 */
 import type { JSONContent } from '@tiptap/core'
 import type { QuoteLook } from '../manuscript/config'
 import { ENDINGS } from '../manuscript/endings'

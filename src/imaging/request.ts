@@ -2,7 +2,7 @@
 import type { Field } from '../editor/model/content'
 import { layoutOf } from '../editor/model/layout'
 import { ICONS } from '../editor/view/icons'
-import type { Request } from '../writing/gemini'
+import type { Request } from '../writing/ai'
 import { list, object, text } from '../writing/schemas'
 import {
   COVER_LAYOUT,

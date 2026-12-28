@@ -1,5 +1,5 @@
 /** 이름을 붙일 부위와 층이 그림의 어디에 있는지 찾는다 */
-import { generate, type Request } from '../writing/gemini'
+import { generate, type Request } from '../writing/ai'
 import { list, object } from '../writing/schemas'
 import type { Part } from './types'
 
@@ -11,6 +11,8 @@ interface Found {
 const numbers = (count: number) => list({ type: 'integer' }, { minItems: count, maxItems: count })
 const request = (picture: string, names: string[]): Request => ({
   task: 'shots',
+  // 0~1000의 눈금으로 자리를 적는 것은 Gemini만 한다
+  only: 'gemini',
   picture,
   system: '의학 삽화에서 부위의 자리를 찾는다. 보이지 않거나 확실하지 않은 부위는 답에서 뺀다.',
   schema: object({

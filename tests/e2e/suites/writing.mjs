@@ -94,3 +94,29 @@ export async function fakeGemini(page, answer) {
   })
   return asked
 }
+
+/** Claude 대신 답한다. 모델의 정보를 물으면 그대로 알리고, 글은 answer가 돌려주는 답을 조각으로 흘려보낸다 */
+export async function fakeClaude(page, answer) {
+  const asked = []
+  await page.route('https://api.anthropic.com/**', async route => {
+    const request = route.request()
+    const body = request.postDataJSON()
+    const { status = 200, json, stop = 'end_turn' } = answer(body)
+    asked.push({ key: request.headers().authorization?.replace('Bearer ', ''), ...body })
+    if (status !== 200) return route.fulfill({ status, json: { type: 'error', error: { type: 'error', message: '' } } })
+    if (!body) return route.fulfill({ json: { type: 'model', id: request.url().split('/').at(-1) } })
+    const message = { id: 'msg', type: 'message', role: 'assistant', model: body.model, content: [] }
+    const usage = { input_tokens: 1, output_tokens: 1 }
+    const events = [
+      { type: 'message_start', message: { ...message, stop_reason: null, stop_sequence: null, usage } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify(json) } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage },
+      { type: 'message_stop' }
+    ]
+    const lines = events.map(event => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`)
+    await route.fulfill({ contentType: 'text/event-stream', body: lines.join('') })
+  })
+  return asked
+}

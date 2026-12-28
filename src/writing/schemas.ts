@@ -1,4 +1,4 @@
-/** Gemini가 돌려줄 답의 모양 */
+/** AI가 돌려줄 답의 모양 */
 import { PLAN_COUNT } from './config'
 import type { Plan } from './types'
 

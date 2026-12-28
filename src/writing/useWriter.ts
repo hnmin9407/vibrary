@@ -6,7 +6,7 @@ import { useOpenClient, useOpenWork } from '../library/open'
 import { editBrief } from '../library/store'
 import { replaceManuscript } from '../manuscript/replace'
 import { assignmentOf } from './assignment'
-import { generate, GeminiProblem } from './gemini'
+import { generate, AiProblem } from './ai'
 import { draftRequest, plansRequest } from './prompts'
 import type { DraftAnswer, PlansAnswer } from './schemas'
 import { toManuscript } from './toManuscript'
@@ -46,7 +46,7 @@ export function useWriter(editor: Editor) {
       await work(mine.signal)
       return true
     } catch (e) {
-      if (!mine.signal.aborted) toast(e instanceof GeminiProblem ? e.message : '만들지 못함')
+      if (!mine.signal.aborted) toast(e instanceof AiProblem ? e.message : '만들지 못함')
       return false
     } finally {
       if (running.current === mine) setBusy(null)

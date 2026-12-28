@@ -5,7 +5,7 @@ import { isPrompt } from '../editor/model/layout'
 import type { ImageEl, Slide } from '../editor/model/types'
 import { plain } from '../editor/richtext'
 import { toast } from '../editor/store'
-import { draw } from '../writing/gemini'
+import { draw } from '../writing/ai'
 import { reason } from './job'
 import { changeOf, promptOf, ratioOf } from './shots'
 

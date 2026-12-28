@@ -93,8 +93,9 @@ async function aiImages(h) {
   /** 그림을 부탁한 글 */
   const wordsOf = ({ input }) => (typeof input === 'string' ? input : input[0].text)
   await page.evaluate(() => (location.hash = '#/settings'))
-  await page.locator('.settings').getByLabel('인증키', { exact: true }).fill('test-key')
+  await page.locator('.settings').getByLabel('Gemini 인증키', { exact: true }).fill('test-key')
   await button('저장')
+  await page.locator('.toast', { hasText: '저장함' }).waitFor()
   await page.evaluate(() => (location.hash = `#/work/${B.library().works.at(-1).id}`))
   await page.reload()
   await tab('작업', '원고')

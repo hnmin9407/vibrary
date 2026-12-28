@@ -1,32 +1,53 @@
 import { ENDING_LIST } from '../manuscript/endings'
-import type { Account, Task } from '../storage/account'
+import type { Account, Provider, Task } from '../storage/account'
 import type { Brief, Writing } from './types'
 
-const TEXT_MODELS = [
-  { value: 'gemini-4-neon', name: 'Neon' },
-  { value: 'gemini-4-carbon', name: 'Carbon' },
-  { value: 'gemini-helium', name: 'Helium' },
-  { value: 'gemini-4-hydrogen', name: 'Hydrogen' }
+export const PROVIDERS: { id: Provider; name: string }[] = [
+  { id: 'gemini', name: 'Gemini' },
+  { id: 'claude', name: 'Claude' }
 ]
-const PICTURE_MODELS = [
-  { value: 'gemini-nano-banana-3', name: 'Nano Banana 3' },
-  { value: 'gemini-nano-banana-2.1', name: 'Nano Banana 2.1' },
-  { value: 'gemini-3-pro-image', name: 'Nano Banana Pro' },
-  { value: 'gemini-3.1-flash-image', name: 'Nano Banana 2' }
+interface Model {
+  value: string
+  name: string
+  by: Provider
+  /** 글이 아니라 그림을 만드는 모델 */
+  draws?: boolean
+}
+/** 고를 수 있는 모델. 곳마다 첫째가 기본 */
+const MODELS: Model[] = [
+  { value: 'gemini-4-neon', name: 'Neon', by: 'gemini' },
+  { value: 'gemini-4-carbon', name: 'Carbon', by: 'gemini' },
+  { value: 'gemini-helium', name: 'Helium', by: 'gemini' },
+  { value: 'gemini-4-hydrogen', name: 'Hydrogen', by: 'gemini' },
+  { value: 'claude-opus-5-6', name: 'Opus 5.6', by: 'claude' },
+  { value: 'claude-sonnet-5-6', name: 'Sonnet 5.6', by: 'claude' },
+  { value: 'claude-haiku-5-5', name: 'Haiku 5.5', by: 'claude' },
+  { value: 'claude-fable-5-2', name: 'Fable 5.2', by: 'claude' },
+  { value: 'gemini-nano-banana-3', name: 'Nano Banana 3', by: 'gemini', draws: true },
+  { value: 'gemini-nano-banana-2.1', name: 'Nano Banana 2.1', by: 'gemini', draws: true },
+  { value: 'gemini-3-pro-image', name: 'Nano Banana Pro', by: 'gemini', draws: true },
+  { value: 'gemini-3.1-flash-image', name: 'Nano Banana 2', by: 'gemini', draws: true }
 ]
-/** 일마다 고를 수 있는 Gemini 모델. 첫째가 기본 */
-export const TASKS: { task: Task; name: string; models: { value: string; name: string }[] }[] = [
-  { task: 'plans', name: '구성안', models: TEXT_MODELS },
-  { task: 'draft', name: '원고', models: TEXT_MODELS },
-  { task: 'shots', name: '이미지 구성', models: TEXT_MODELS },
-  { task: 'picture', name: '이미지', models: PICTURE_MODELS }
+export const TASKS: { task: Task; name: string }[] = [
+  { task: 'plans', name: '구성안' },
+  { task: 'draft', name: '원고' },
+  { task: 'shots', name: '이미지 구성' },
+  { task: 'picture', name: '이미지' }
 ]
+export const modelsFor = (task: Task, by: Provider) =>
+  MODELS.filter(model => model.by === by && !!model.draws === (task === 'picture'))
 export const DEFAULT_MODELS = Object.fromEntries(
-  TASKS.map(({ task, models }) => [task, models[0].value])
+  TASKS.map(({ task }) => [task, modelsFor(task, 'gemini')[0].value])
 ) as Account['models']
+const modelOf = (value: string) => MODELS.find(model => model.value === value)
 /** 화면에 보이는 모델의 이름 */
-export const modelName = (model: string) =>
-  TASKS.flatMap(({ models }) => models).find(({ value }) => value === model)?.name ?? model
+export const modelName = (value: string) => modelOf(value)?.name ?? value
+export const providerOf = (value: string) => modelOf(value)?.by ?? 'gemini'
+
+/** Claude가 답 하나에 쓸 수 있는 가장 긴 길이. 생각하는 것도 들어간다 */
+export const CLAUDE_TOKENS = 64000
+export const CLAUDE_EFFORT = 'medium'
+
 export const PLAN_COUNT = 3
 /** 구성이 겹치지 않는지 살펴볼 같은 거래처의 지난 글 수 */
 export const RECENT_WORKS = 5

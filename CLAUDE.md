@@ -6,7 +6,7 @@
 
 1. **화면에 설명글을 넣지 않는다.** 이름, 값, 상태(저장하지 못함, 여러 색)만 보인다. 알림은 `자리 부족`처럼 짧은 사실만 쓴다. 사용법, 권유, 빈 화면 안내, 입력칸 예시 문구, 단축키 안내를 만들지 않는다. 사용자가 요청한 문구만 예외다.
 2. **덧대지 않는다.** 문제가 생기면 원인이 되는 구조를 고친다. 한 경우만 막는 조건문이나 덮어쓰는 CSS를 추가하지 않는다. 쓰지 않게 된 코드, CSS, 시험은 같은 작업에서 지운다.
-3. **값을 흩어 놓지 않는다.** 범위, 기본 크기, 시간은 `src/editor/config.ts`, 원고 편집기의 값은 `src/manuscript/config.ts`, Gemini 모델과 구성안의 값은 `src/writing/config.ts`, 글꼴 목록은 `src/editor/fonts.ts`, 슬라이드의 색은 `src/editor/model/theme`, 앱 화면의 색, 글자 크기(`--text-*`), 모서리(`--round-*`), 움직임(`--ease`, `--glide`)은 `src/styles/tokens.css`의 변수에만 적는다. 한 파일에서만 쓰는 모양 값은 그 파일 맨 위에 이름을 붙여 적는다. 범위 제한과 반올림은 `model/geometry.ts`의 `clamp`, `round`를 쓴다. 밝은 화면과 어두운 화면의 값을 함께 정한다.
+3. **값을 흩어 놓지 않는다.** 범위, 기본 크기, 시간은 `src/editor/config.ts`, 원고 편집기의 값은 `src/manuscript/config.ts`, AI 모델과 구성안의 값은 `src/writing/config.ts`, 글꼴 목록은 `src/editor/fonts.ts`, 슬라이드의 색은 `src/editor/model/theme`, 앱 화면의 색, 글자 크기(`--text-*`), 모서리(`--round-*`), 움직임(`--ease`, `--glide`)은 `src/styles/tokens.css`의 변수에만 적는다. 한 파일에서만 쓰는 모양 값은 그 파일 맨 위에 이름을 붙여 적는다. 범위 제한과 반올림은 `model/geometry.ts`의 `clamp`, `round`를 쓴다. 밝은 화면과 어두운 화면의 값을 함께 정한다.
 4. **한 파일은 한 가지 일만 한다.** 250줄을 넘기면 나눈다(검사에서 막힌다).
 
 ## 구조
@@ -30,9 +30,9 @@
 | `manuscript/` | 원고. 들어갈 수 있는 것(`schema.ts`), 블록 계산(`blocks.ts`), 옮길 수 있는 조각으로 나눈 구성(`outline.ts`), 찾기, 붙여 넣기 | 슬라이드 |
 | `manuscript/export/` | 네이버에 붙여 넣을 본문과 .docx | 화면 |
 | `manuscript/view/` | 원고 화면. 편집은 Tiptap(ProseMirror)이 맡는다 | |
-| `writing/` | 구성안과 초안. Gemini 요청(`gemini.ts`), 부탁하는 말(`prompts.ts`), 답의 모양(`schemas.ts`), 답을 원고로 바꾸기(`toManuscript.ts`), 채널의 영상 목록(`videos.ts`) | 슬라이드 |
+| `writing/` | 구성안과 초안. 설정에서 고른 모델에 부탁하기(`ai.ts`)와 곳마다의 요청(`gemini.ts`, `claude.ts`), 부탁하는 말(`prompts.ts`), 답의 모양(`schemas.ts`), 답을 원고로 바꾸기(`toManuscript.ts`), 채널의 영상 목록(`videos.ts`) | 슬라이드 |
 | `imaging/` | 원고로 이미지 만들기. 원고 읽기(`source.ts`), 부탁하는 말(`request.ts`), 슬라이드로 바꾸기(`shots.ts`), 진행(`job.ts`), 편집 화면의 사진 칸 하나를 다시 그리기(`redraw.ts`), 메디컬 삽화에서 부위 찾기(`parts.ts`), 그려진 부분 가려내기(`ink.ts`), 이름표 자리 정하기(`placing.ts`)와 담기(`labels.ts`). 모델과 쓸 수 있는 레이아웃은 `config.ts` | 편집기 상태 |
-| `writing/guides/` | 글 종류별 지침. Gemini에 그대로 보낸다 | |
+| `writing/guides/` | 글 종류별 지침. AI에 그대로 보낸다 | |
 | `/api/` | 브라우저가 바로 읽지 못하는 것을 대신 읽는 서버 함수. Vercel과 개발 서버(`vite.config.ts`)에서 함께 쓴다 | 화면 |
 | `useAutosave.ts` | 불러오기와 자동 저장. 원고와 슬라이드가 함께 쓴다 | 무엇을 저장하는지 |
 | `App.tsx`, `library/place.ts` | 주소에 따라 블로그, 거래처 설정, 설정, 편집 창을 연다. 알림(`Toast`)과 툴팁은 여기에 하나만 둔다 | |
@@ -68,7 +68,7 @@
 - 공통 설정을 되돌리면 거래처의 디자인(`house`)이 된다. 거래처 설정은 여러 메뉴가 함께 쓰는 `공통`과 메뉴마다의 탭으로 나누고, 디자인은 예시 슬라이드를 편집 상태에 올려 같은 부품으로 고친다. 고친 것은 `drafts.ts`의 `createDrafts`로 모아 두었다가 `저장`을 누를 때 한 번에 저장하고, 거래처의 색을 따르던 작업에도 그때 입힌다(`saveClient`, `followMains`). 공통에는 병원 정보만, 메뉴의 탭에는 그 메뉴에서 쓰는 것을 둔다. 화면은 `library/view/client`의 `Row`(아이콘, 이름, 설명)로 짜고, 그 안의 칸은 편집기와 같은 부품을 쓴다. 이 화면의 설명은 사용자가 요청한 예외다.
 - 작업은 슬라이드(`doc`)와 원고(`manuscript`)로 이루어지고, `savePart`로 따로 저장하며 버전도 따로 남긴다. 버전은 직접 저장할 때(`library/keep.ts`)만 생긴다. 작업은 원고부터 열리고, 이미지 편집기의 양쪽 패널(`pane`, `props`)은 닫힌 채 열린다. 두 화면의 위쪽은 `library/view/WorkBar.tsx`를 함께 쓴다. 한 번 연 탭은 `inert`로 뒤에 남겨 되돌리기를 지킨다.
 - 원고는 제목 하나와 블록들이다. 블록을 더하면 `export/html.ts`와 `export/docx.ts`에도 더한다. 블록 사이의 빈 줄은 저장하지 않고 내보낼 때 넣는다. 다른 곳의 글은 `paste.ts`에서 짜임새와 굵기, 밑줄만 남긴다. 편집기마다 schema가 다르므로 다른 편집기의 노드는 JSON으로 옮긴다.
-- 글 쓰는 규칙은 `writing/guides`의 지침에만 적는다. 다른 글의 원고 문장을 예시로 Gemini에 보내지 않고(이미지를 만들 때 그 글의 원고만 보낸다), 원고 전체를 바꾸는 것은 `replaceManuscript`를 거친다. 거래처에 올려 둔 병원 이미지는 `Client.photos`, 원고 하단에 넣는 이미지는 `Client.banners`에 있고(종류와 차례는 `manuscript/endings.ts`), 원고의 자리와 이미지 구성에는 id만 적는다. 거래처와 상관없는 설정은 설정 메뉴(`library/view/SettingsScreen.tsx`)에 둔다. 인증키는 `storage/account.ts`로만 읽고 쓰며 백업에 넣지 않는다.
+- 글 쓰는 규칙은 `writing/guides`의 지침에만 적는다. 다른 글의 원고 문장을 예시로 AI에 보내지 않고(이미지를 만들 때 그 글의 원고만 보낸다), 원고 전체를 바꾸는 것은 `replaceManuscript`를 거친다. 거래처에 올려 둔 병원 이미지는 `Client.photos`, 원고 하단에 넣는 이미지는 `Client.banners`에 있고(종류와 차례는 `manuscript/endings.ts`), 원고의 자리와 이미지 구성에는 id만 적는다. 거래처와 상관없는 설정은 설정 메뉴(`library/view/SettingsScreen.tsx`)에 둔다. 인증키는 `storage/account.ts`로만 읽고 쓰며 백업에 넣지 않는다. AI에는 늘 `ai.ts`의 `generate`와 `draw`로 부탁한다. 연결을 확인한 곳의 모델만 고를 수 있고, 그림과 그림 속 자리 찾기는 Gemini만 한다.
 - 병원 이미지로 만든 슬라이드에는 그 이미지의 id(`clinicPhoto`)를 적는다. 원고와 .docx는 고친 슬라이드가 있으면 `manuscript/places.ts`의 `editedPhoto`로 그 모습을 보인다. 원고에서 슬라이드로 가는 것은 주소의 `/image/<id>`와 `actions/visit.ts`가 맡는다.
 - 새 작업의 슬라이드는 `unstarted`로 시작하고, 이때 이미지 탭에는 `StartImages`가 보인다. 이미지마다의 프롬프트(원고를 바탕으로 AI가 적은 것)와 덧붙인 의견은 `brief.images`에, 편집을 시작한 뒤에는 사진 요소의 `ask`에 저장하고, 만든 그림은 `편집하기`를 누를 때까지 `imaging/job.ts`에만 있다.
 - 작업과 거래처처럼 되돌릴 수 없는 것은 `useAgain`으로 한 번 더 눌러야 지워진다. 메뉴에서는 `again`을 준다.

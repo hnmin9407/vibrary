@@ -4,7 +4,7 @@ import type { Slide } from '../editor/model/types'
 import { toast } from '../editor/store'
 import { clientOf, editBrief, openManuscript, openWork, saveWork, workOf } from '../library/store'
 import { writingOf } from '../writing/assignment'
-import { draw, generate, GeminiProblem } from '../writing/gemini'
+import { draw, generate, AiProblem } from '../writing/ai'
 import { AT_ONCE, LOGO_FOOT } from './config'
 import { compose } from './labels'
 import { shotsRequest, type ShotsAnswer } from './request'
@@ -52,7 +52,7 @@ const planIn = (id: string) => workOf(id)?.brief?.images
 /** 이 작업의 디자인과 거래처의 병원 이미지, 만든 그림으로 이룬 슬라이드들 */
 export const planDoc = async (id: string, plan: ImagePlan, pictures: Job['pictures']) =>
   docOf(plan, await openWork(id), { photos: clientOf(workOf(id)!.clientId)!.photos, pictures })
-export const reason = (e: unknown) => (e instanceof GeminiProblem ? e.message : '만들지 못함')
+export const reason = (e: unknown) => (e instanceof AiProblem ? e.message : '만들지 못함')
 
 export function stop(id: string) {
   jobOf(id).control.abort()
@@ -69,7 +69,7 @@ export async function makePlan(id: string) {
     const images = planOf(source, shots)
     if (control.signal.aborted || !workOf(id)) return
     if (images.shots.length) await editBrief(id, { images })
-    else toast('Gemini의 답이 완전하지 않음')
+    else toast('답이 완전하지 않음')
   } catch (e) {
     if (!control.signal.aborted) toast(reason(e))
   } finally {

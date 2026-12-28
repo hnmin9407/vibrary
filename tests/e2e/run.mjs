@@ -42,6 +42,7 @@ import exported from './suites/export.mjs'
 import manuscript from './suites/manuscript.mjs'
 import manuscriptParts from './suites/manuscript-parts.mjs'
 import manuscriptOut from './suites/manuscript-out.mjs'
+import ai from './suites/ai.mjs'
 import pieces from './suites/pieces.mjs'
 import draft from './suites/draft.mjs'
 import startImages from './suites/start-images.mjs'
@@ -95,6 +96,7 @@ const SUITES = {
   원고: manuscript,
   '원고와 이미지': manuscriptParts,
   '원고 내보내기': manuscriptOut,
+  'AI 연결': ai,
   '원고 구성': pieces,
   초안: draft,
   '이미지 시작': startImages,
