@@ -2,18 +2,21 @@
 .library {
   grid: minmax(0, 1fr) / auto minmax(0, 1fr);
 }
+/* 아이콘은 모두 같은 세로줄에, 이름도 모두 같은 세로줄에 놓인다 */
 .side-menu {
-  --wide: 260px;
-  /* 거래처와 계정 표시의 크기, 메뉴 양옆의 여백 */
-  --mark: 32px;
+  --wide: 256px;
   --inset: 12px;
-  --row: 38px;
+  /* 줄의 안쪽 여백과, 아이콘과 이름 사이 */
+  --pad: 10px;
+  --row: 36px;
   --gap: 4px;
+  /* 거래처와 계정 표시의 크기 */
+  --mark: 28px;
   display: flex;
   flex-direction: column;
   width: var(--wide);
   min-height: 0;
-  padding: 0 var(--inset) var(--inset);
+  padding: 0 var(--inset) 16px;
   border-right: 1px solid var(--line);
   background: var(--panel);
 }
@@ -21,13 +24,16 @@
   display: flex;
   align-items: center;
   flex: none;
-  height: 64px;
-  padding-left: 8px;
+  height: 68px;
+  padding-left: var(--pad);
 }
 .side-menu i {
   display: grid;
   place-items: center;
   flex: none;
+  width: var(--mark);
+  height: var(--mark);
+  font-weight: 700;
 }
 
 /* 거래처 고르기 */
@@ -38,27 +44,28 @@
   display: flex;
   align-items: center;
   flex: none;
-  gap: 10px;
+  gap: var(--pad);
   width: 100%;
-  height: 48px;
-  padding: 0 7px;
+  height: 46px;
+  padding: 0 var(--pad) 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-medium);
   text-align: left;
 }
+.client-switch:is(:hover, [aria-expanded='true']) {
+  background: var(--hover);
+}
 .client-switch > i {
-  width: var(--mark);
-  height: var(--mark);
   border-radius: var(--round-small);
   color: var(--on-color);
-  font-size: var(--text-sample);
-  font-weight: 700;
 }
 .client-switch > i[data-bright='true'] {
   color: var(--paper-ink);
 }
 .client-switch > .logo {
-  padding: 3px;
-  border: 1px solid var(--line);
+  padding: 2px;
   background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .client-switch img {
   width: 100%;
@@ -75,7 +82,6 @@
   font-weight: 600;
 }
 .client-switch > svg {
-  margin-right: 4px;
   color: var(--mute);
 }
 .side-menu > .menu-button > .menu {
@@ -86,14 +92,17 @@
   max-height: 50vh;
   overflow-y: auto;
 }
-
 .side-search {
   flex: none;
+  gap: 6px;
   margin-top: 8px;
-  padding: 0 15px;
+  padding: 0 calc(var(--pad) - 1px);
 }
 .side-search > input:not([type='range']) {
   text-align: left;
+}
+.side-search > input::placeholder {
+  color: var(--sub);
 }
 
 /* 메뉴 */
@@ -103,18 +112,21 @@
   flex: 1;
   gap: var(--gap);
   min-height: 0;
-  padding: 12px 0;
+  padding: 20px 0;
 }
 .side-row {
   display: flex;
   align-items: center;
   flex: none;
-  gap: 12px;
+  gap: var(--pad);
   width: 100%;
   height: var(--row);
-  padding: 0 16px;
-  border-radius: var(--round-medium);
+  padding: 0 var(--pad);
+  border-radius: var(--round-small);
   text-align: left;
+}
+.side-row > svg {
+  color: var(--sub);
 }
 .side-menu :is(.side-row, .client-switch) > span,
 .account > div > :is(b, span) {
@@ -131,14 +143,20 @@
   color: var(--pick-text);
   font-weight: 600;
 }
+.side-row[aria-pressed='true'] > svg {
+  color: inherit;
+}
 .side-group {
   position: relative;
   flex: none;
 }
 .side-group > .ib {
   position: absolute;
-  top: 3px;
-  right: 3px;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--round-small);
 }
 .side-group > .ib > svg {
   transition: rotate var(--ease);
@@ -150,13 +168,16 @@
 .side-folders {
   flex: 0 1 auto;
   min-height: var(--row);
-  margin-left: 24px;
-  padding: 0 0 0 11px;
+  margin-left: 18px;
+  padding: 0 0 0 9px;
   border-left: 1px solid var(--line);
   overflow-y: auto;
 }
+.side-folders > button {
+  color: var(--sub);
+}
 .side-folders svg {
-  margin-right: 6px;
+  margin: 0 6px;
   color: var(--mute);
   fill: currentColor;
 }
@@ -164,28 +185,26 @@
 /* 계정 */
 .side-menu .problem {
   display: block;
-  margin: 6px 16px 0;
+  margin: 0 var(--pad);
 }
 .account {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 12px 0 0 8px;
-  border-top: 1px solid var(--line);
+  gap: var(--pad);
+  height: 48px;
+  padding-left: 8px;
 }
 .account > i {
-  width: var(--mark);
-  height: var(--mark);
   border-radius: 50%;
   background: var(--pick-soft);
-  font-weight: 700;
+  font-size: var(--text-small);
 }
 .account > div {
   flex: 1;
   min-width: 0;
+  line-height: 1.35;
 }
-.account :is(b, div > span) {
+.account > div > :is(b, span) {
   display: block;
 }
 .account b {

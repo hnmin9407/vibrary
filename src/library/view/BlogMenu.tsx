@@ -1,6 +1,6 @@
 /** 왼쪽 메뉴의 블로그와 그 아래의 폴더. 작업을 끌어 폴더에 넣거나, 블로그로 끌어 폴더에서 꺼낸다 */
 import { useState } from 'react'
-import { ChevronDown, NotebookPen, Star } from 'lucide-react'
+import { ChevronDown, PenLine, Star } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
 import { goLibrary } from '../place'
 import { openFolder, useLibrary, type Client, type Folder } from '../store'
@@ -28,14 +28,14 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
     <>
       <div className="side-group" data-spot={client.id} data-over={over === client.id}>
         <SideRow
-          Icon={NotebookPen}
+          Icon={PenLine}
           name="블로그"
           on={open && !(here && listed && unfolded)}
           onClick={() => openBlog(null)}
         />
         {listed && (
           <IconButton label={unfolded ? '폴더 접기' : '폴더 펼치기'} onClick={() => setUnfolded(!unfolded)}>
-            <ChevronDown size={16} data-up={unfolded} />
+            <ChevronDown size={14} data-up={unfolded} />
           </IconButton>
         )}
       </div>
@@ -51,7 +51,7 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
             >
               <span>{name}</span>
               {starred && <Star size={12} />}
-              <em>{works.filter(w => w.folderId === id).length}</em>
+              <em>{works.filter(w => w.folderId === id).length || null}</em>
             </button>
           ))}
         </div>

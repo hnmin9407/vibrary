@@ -1,5 +1,5 @@
 /** 바깥 틀의 왼쪽 메뉴: 거래처를 고르고, 그 거래처의 블로그와 설정을 연다 */
-import { Cross, Search } from 'lucide-react'
+import { Search, Settings2 } from 'lucide-react'
 import { goClient, goLibrary } from '../place'
 import { openFolder, search, shownClient, useLibrary } from '../store'
 import { AccountRow } from './AccountRow'
@@ -37,6 +37,7 @@ export function SideMenu({ screen }: { screen: Screen }) {
           <Search size={16} />
           <input
             aria-label="작업 찾기"
+            placeholder="검색"
             value={find}
             onChange={e => {
               search(e.target.value)
@@ -49,7 +50,7 @@ export function SideMenu({ screen }: { screen: Screen }) {
         {client && (
           <>
             <BlogMenu client={client} open={screen === 'blog'} />
-            <SideRow Icon={Cross} name="거래처 설정" on={screen === 'client'} onClick={goClient} />
+            <SideRow Icon={Settings2} name="거래처 설정" on={screen === 'client'} onClick={goClient} />
           </>
         )}
       </nav>
