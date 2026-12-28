@@ -124,7 +124,7 @@ export default async h => {
   t('한 번에 되돌림', (await blocks()).includes('P:직접 쓴 글'), await blocks())
   await button('버전')
   await wait(300)
-  t('쓰던 원고도 버전으로 남음', (await left.locator('.outline li').count()) === 2)
+  t('초안을 써도 버전은 저절로 남지 않음', (await left.locator('.outline li').count()) === 0)
 
   // 저장
   await page.reload()

@@ -3,7 +3,7 @@ import { Fragment, useEffect, useRef, type CSSProperties } from 'react'
 import { FileText, Folder as FolderIcon } from 'lucide-react'
 import { finder } from '../find'
 import { titleOf, useLibrary, type Client, type Folder, type Work } from '../store'
-import { openLast } from './menus'
+import { enter } from './menus'
 
 interface FolderListProps {
   client: Client
@@ -77,7 +77,7 @@ function FolderRow({ folder: { id, name }, order, on, out, open }: FolderRowProp
 }
 
 const FoundWork = ({ work, nested }: { work: Work; nested?: boolean }) => (
-  <button className="found-work" data-nested={nested} onClick={() => openLast(work)}>
+  <button className="found-work" data-nested={nested} onClick={() => enter(work)}>
     <FileText size={16} />
     <span>{titleOf(work)}</span>
   </button>

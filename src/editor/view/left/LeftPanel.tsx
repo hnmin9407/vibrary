@@ -18,7 +18,9 @@ const PANES: Record<Pane, ComponentType> = {
   layout: ChangeLayoutPanel
 }
 export function LeftPanel() {
-  const Shown = PANES[useEditor(s => s.pane)]
+  const pane = useEditor(s => s.pane)
+  if (!pane) return null
+  const Shown = PANES[pane]
   return (
     <aside className="left">
       <Shown />

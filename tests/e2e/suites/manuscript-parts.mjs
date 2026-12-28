@@ -40,6 +40,8 @@ export default async h => {
   t('새로 고쳐도 그대로', (await blocks())[1] === 'P:첫 문단', await blocks())
 
   // 버전
+  await page.keyboard.press('Control+s')
+  await wait(300)
   await block(1).click()
   await page.keyboard.press('End')
   await page.keyboard.type(' 고침')
@@ -53,14 +55,14 @@ export default async h => {
   await page.getByRole('toolbar', { name: '서식' }).waitFor()
   t('지난 원고로 돌아감', (await blocks())[1] === 'P:첫 문단', await blocks())
   await wait(300)
-  t('돌아가기 전의 원고도 남음', (await past.count()) === 2, await past.count())
+  t('돌아가도 버전은 늘지 않음', (await past.count()) === 1, await past.count())
   await button('되돌리기')
   t('돌아간 것도 되돌림', (await blocks())[1] === 'P:첫 문단 고침', await blocks())
   await tab('작업', '이미지')
   await ready()
   await button('버전')
   await wait(300)
-  t('이미지의 버전에는 원고가 섞이지 않음', (await left.locator('.tile').count()) <= 1)
+  t('이미지의 버전에는 원고가 섞이지 않음', (await left.locator('.tile').count()) === 0)
 
   // 복제
   await page.evaluate(() => B.copyWork(B.library().works[0]))

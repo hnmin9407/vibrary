@@ -13,7 +13,7 @@ import { goClient, goWork } from './place'
 import { titleOf } from './title'
 
 export type { Client, ClinicPhoto, Folder, Part, Version, Work } from '../storage/records'
-export { lastPart, titleOf } from './title'
+export { titleOf } from './title'
 
 interface Library {
   clients: Client[]

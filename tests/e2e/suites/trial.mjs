@@ -158,7 +158,6 @@ export default async ({ page, t, el, reset, dbl, button, wait, choose, left }) =
 
   // 전체 글꼴
   await page.evaluate(() => S.select([]))
-  await button('공통')
   await left.getByRole('combobox', { name: '제목 글꼴', exact: true }).click()
   await option('Maplestory').hover()
   const themed = await page

@@ -36,8 +36,11 @@ export async function open(viewport = { width: 1500, height: 1000 }) {
   const ready = async () => {
     await page.waitForFunction(() => document.querySelector('.editor')?.ariaBusy === 'false')
     await page.waitForFunction(() => window.S && window.A)
+    // 작업은 패널을 모두 닫은 채 열린다
+    await page.evaluate(() => S.set({ pane: 'layers', props: true }))
   }
   await startWork(page)
+  await ready()
   return { browser, page, errors, ready }
 }
 

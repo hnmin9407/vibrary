@@ -36,7 +36,10 @@ interface State {
   canUndo: boolean
   canRedo: boolean
   toast: string
-  pane: Pane
+  /** 왼쪽에 연 화면. 닫았으면 null */
+  pane: Pane | null
+  /** 오른쪽 속성 패널을 폄 */
+  props: boolean
 }
 type Step = Pick<State, 'doc' | 'cur' | 'sel'>
 
@@ -73,7 +76,8 @@ let state: State = {
   canUndo: false,
   canRedo: false,
   toast: '',
-  pane: 'layers'
+  pane: null,
+  props: false
 }
 
 /* ---------- 읽기 ---------- */

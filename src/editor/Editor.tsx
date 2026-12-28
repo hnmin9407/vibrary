@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { ZOOM } from './config'
 import { themeVars } from './model/theme'
-import { useTheme } from './store'
+import { useEditor, useTheme } from './store'
+import { useKeepSlides } from '../library/keep'
+import { useSaveKey } from '../useSaveKey'
 import { useDocAutosave, type DocSource } from './useDocAutosave'
 import { useKeys } from './useKeys'
 import { EditorBar } from './view/EditorBar'
@@ -18,8 +20,10 @@ interface EditorProps {
 }
 export function Editor({ source, active }: EditorProps) {
   useKeys(active)
+  useSaveKey(active, useKeepSlides())
   const { loading, problem } = useDocAutosave(source)
   const theme = useTheme()
+  const props = useEditor(s => s.props)
   const [zoom, setZoom] = useState<number | null>(null)
   const [fit, setFit] = useState(ZOOM.fitMax)
   return (
@@ -31,7 +35,7 @@ export function Editor({ source, active }: EditorProps) {
         <Stage zoom={zoom} onFit={setFit} />
         <SlideStrip />
       </main>
-      <Inspector />
+      {props && <Inspector />}
     </div>
   )
 }

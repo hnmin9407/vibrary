@@ -59,6 +59,7 @@ export default async ({ page, t, wait, ready, button }) => {
   await page.locator('.work-tile').first().waitFor()
   t('불러오면 작업이 돌아옴', (await page.locator('.work-tile').count()) === 1)
   await page.locator('.work-tile .open').dblclick()
+  await page.getByRole('button', { name: '이미지', exact: true }).click()
   await ready()
   t('사진도 돌아옴', await page.evaluate(src => S.slide().els.at(-1).src === src, DOT))
   await button('작업 닫기')

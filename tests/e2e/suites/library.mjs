@@ -1,5 +1,5 @@
 /** 보관함: 작업 만들기, 찾기, 복제, 지우기, 제목, 예전 작업 옮기기 */
-export default async ({ page, t, wait, ready, button }) => {
+export default async ({ tab, page, t, wait, ready, button }) => {
   const tiles = () => page.locator('.work-tile')
   const titles = () => page.locator('.work-tile b').allTextContents()
   const menu = async (tile, name) => {
@@ -86,6 +86,7 @@ export default async ({ page, t, wait, ready, button }) => {
 
   // 편집 창은 보관함 위에 뜬다
   await tiles().first().locator('.open').dblclick()
+  await tab('작업', '이미지')
   await ready()
   const covered = () => page.evaluate(() => !!document.querySelector('.library')?.inert)
   t('창 뒤의 보관함은 누를 수 없음', await covered())
@@ -95,10 +96,12 @@ export default async ({ page, t, wait, ready, button }) => {
 
   // 막 바꾼 글도 보관함에 다녀오면 그대로
   await tiles().first().locator('.open').dblclick()
+  await tab('작업', '이미지')
   await ready()
   await page.evaluate(() => A.applyLayout('causes'))
   await toShelf()
   await tiles().first().locator('.open').dblclick()
+  await tab('작업', '이미지')
   await ready()
   t(
     '바로 나가도 저장됨',
@@ -134,6 +137,7 @@ export default async ({ page, t, wait, ready, button }) => {
   const switcher = page.getByRole('button', { name: '거래처 고르기' })
   t('새로 고쳐도 고른 거래처', (await switcher.innerText()).includes('거래처 2'))
   await tiles().first().locator('.open').dblclick()
+  await tab('작업', '이미지')
   await button('직접 만들기')
   await ready()
 

@@ -12,7 +12,6 @@ import {
   addWork,
   clientOf,
   editFolder,
-  lastPart,
   moveWork,
   openFolder,
   openWork,
@@ -21,7 +20,8 @@ import {
   type Work
 } from '../store'
 
-export const openLast = (work: Work) => goWork(work.id, lastPart(work))
+/** 작업은 원고부터 연다 */
+export const enter = (work: Work) => goWork(work.id, 'manuscript')
 
 /** 거래처에 새로 만들 것 */
 export const newItems = (clientId: string): MenuItem[] => [
@@ -68,7 +68,7 @@ export function menuOf(items: Items, all: Folder[]): MenuItem[][] {
   const starred = folders.every(f => f.starred)
   return [
     works.length + folders.length === 1
-      ? [{ name: '열기', run: () => (folder ? openFolder(folder.id) : openLast(work)) }]
+      ? [{ name: '열기', run: () => (folder ? openFolder(folder.id) : enter(work)) }]
       : [],
     [
       ...(work ? [{ name: '이미지 저장', off: !drawn.length, run: () => saveAll(drawn) }] : []),

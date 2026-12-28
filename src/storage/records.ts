@@ -73,8 +73,7 @@ export interface Work {
 }
 export type Version<P extends Part = Part> = { id: string; workId: string; at: number } & Pick<Parts, P>
 
-/** 버전을 남기는 간격과 작업마다 남기는 개수 */
-const VERSION_EVERY_MS = 10 * 60 * 1000
+/** 작업마다 남기는 버전의 개수 */
 const VERSION_LIMIT = 30
 
 export async function readAll() {
@@ -136,10 +135,10 @@ export const readVersions = <P extends Part>(workId: string, part: P) =>
   transact(['versions'], 'readonly', async ({ versions }) => (await historyOf(versions, workId)).filter(isOf(part)))
 
 interface SaveOptions {
-  /** 간격과 상관없이 지금까지의 모습을 버전으로 남긴다 */
+  /** 저장하는 모습을 버전으로도 남긴다 */
   keep?: boolean
 }
-/** 하나를 저장하고, 앞서 저장한 모습을 간격을 두고 버전으로 남긴다. 지운 작업이면 undefined */
+/** 하나를 저장한다. 지운 작업이면 undefined */
 export async function savePart<P extends Part>(
   id: string,
   part: P,
@@ -151,13 +150,15 @@ export async function savePart<P extends Part>(
     const last = await ask<Work | undefined>(s.works.get(id))
     if (!last) return
     await putPhotos(s.photos, photos)
-    const history = (await historyOf(s.versions, id)).filter(isOf(part))
-    const at = last.savedAt?.[part] ?? last.updatedAt
-    if (last[part] && (keep || at - (history[0]?.at ?? 0) >= VERSION_EVERY_MS)) {
-      s.versions.put({ id: uid(), workId: id, at, [part]: last[part] })
-      for (const old of history.slice(VERSION_LIMIT - 1)) s.versions.delete(old.id)
-    }
     const now = Date.now()
+    if (keep) {
+      const history = (await historyOf(s.versions, id)).filter(isOf(part))
+      // 바뀐 것이 없으면 같은 버전을 또 남기지 않는다
+      if (JSON.stringify(history[0]?.[part]) !== JSON.stringify(value)) {
+        s.versions.put({ id: uid(), workId: id, at: now, [part]: value })
+        for (const old of history.slice(VERSION_LIMIT - 1)) s.versions.delete(old.id)
+      }
+    }
     const work: Work = {
       ...last,
       [part]: value,

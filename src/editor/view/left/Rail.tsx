@@ -1,6 +1,6 @@
 import { History, Layers, Palette, Plus, Replace } from 'lucide-react'
 import { useEditor, type Pane } from '../../store'
-import { openPane } from '../../actions'
+import { togglePane } from '../../actions'
 import { RailMenu, type RailItem } from '../RailMenu'
 
 const MENUS: RailItem<Pane>[] = [
@@ -10,4 +10,4 @@ const MENUS: RailItem<Pane>[] = [
   { name: '바꾸기', Icon: Replace, panes: ['replace'] },
   { name: '버전', Icon: History, panes: ['versions'] }
 ]
-export const Rail = () => <RailMenu items={MENUS} pane={useEditor(s => s.pane)} open={openPane} />
+export const Rail = () => <RailMenu items={MENUS} pane={useEditor(s => s.pane)} open={togglePane} />

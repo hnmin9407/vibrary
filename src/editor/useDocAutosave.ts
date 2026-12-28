@@ -1,5 +1,5 @@
 import type { Doc } from './model/types'
-import { load, snapshot, subscribe, type House } from './store'
+import { load, set, snapshot, subscribe, type House } from './store'
 import { useAutosave, type Source } from '../useAutosave'
 
 export interface DocSource extends Source<Doc> {
@@ -7,4 +7,11 @@ export interface DocSource extends Source<Doc> {
   house: House
 }
 export const useDocAutosave = (source: DocSource) =>
-  useAutosave(source, { load: doc => load(doc, source.house), snapshot, subscribe })
+  useAutosave(source, {
+    load: doc => {
+      load(doc, source.house)
+      set({ pane: null, props: false })
+    },
+    snapshot,
+    subscribe
+  })

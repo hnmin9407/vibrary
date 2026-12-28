@@ -3,7 +3,7 @@ import { ratioOf } from '../../editor/config'
 import { titleOf, type Work } from '../store'
 import { Cover } from './Cover'
 import { DocumentArt } from './DocumentArt'
-import { openLast } from './menus'
+import { enter } from './menus'
 import { TileFace, type Picking } from './TileFace'
 
 const DAY = new Intl.DateTimeFormat('ko', { month: 'long', day: 'numeric' })
@@ -17,7 +17,7 @@ export function WorkTile({ work, dragged, pickUp, ...picking }: WorkTileProps) {
   const title = titleOf(work)
   return (
     <article className="work-tile" aria-label={title} data-item={work.id} data-dragged={dragged}>
-      <TileFace {...picking} open={() => openLast(work)} onPointerDown={pickUp}>
+      <TileFace {...picking} open={() => enter(work)} onPointerDown={pickUp}>
         <span className="mat">
           {work.unstarted ? (
             <DocumentArt />

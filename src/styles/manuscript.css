@@ -1,6 +1,6 @@
 /* 원고 편집 화면 */
 .writer {
-  grid-template-columns: 64px minmax(224px, 264px) minmax(320px, 1fr);
+  grid-template-columns: 64px auto minmax(320px, 1fr);
 }
 .desk {
   display: flex;

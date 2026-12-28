@@ -1,7 +1,7 @@
 .app {
   display: grid;
-  /* 창이 좁아지면 왼쪽 화면이 먼저 줄어든다 */
-  grid: 56px minmax(0, 1fr) / 64px minmax(224px, 264px) minmax(320px, 1fr) 288px;
+  /* 왼쪽 메뉴, 왼쪽 화면, 가운데, 속성. 닫은 화면의 자리는 가운데가 채운다 */
+  grid: 56px minmax(0, 1fr) / 64px auto minmax(320px, 1fr) auto;
   height: 100%;
 }
 .scroll {
@@ -23,6 +23,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.head .btn {
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
 }
 .head .ib {
   width: 28px;
@@ -62,6 +67,8 @@
   margin-top: auto;
 }
 .left {
+  /* 창이 좁아지면 왼쪽 화면이 먼저 줄어든다 */
+  width: clamp(224px, 100vw - 712px, 264px);
   display: flex;
   flex-direction: column;
   min-height: 0;

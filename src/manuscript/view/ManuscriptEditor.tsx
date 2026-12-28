@@ -7,6 +7,9 @@ import { FileClock, ListTree, PenLine, Replace } from 'lucide-react'
 import { Loading } from '../../editor/view/Loading'
 import { RailMenu, type RailItem } from '../../editor/view/RailMenu'
 import { ReplaceForm } from '../../editor/view/ReplaceForm'
+import { keepVersion } from '../../library/keep'
+import { useOpenWork } from '../../library/open'
+import { useSaveKey } from '../../useSaveKey'
 import { useAutosave, type Holder, type Source } from '../../useAutosave'
 import { findText, replaceText, showFound } from '../find'
 import { EMPTY, EXTENSIONS } from '../schema'
@@ -56,6 +59,9 @@ export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps
   const { loading, problem } = useAutosave(nodeSource(editor, source), holderOf(editor))
   const [pane, setPane] = useState<ManuscriptPane>('brief')
   const writer = useWriter(editor)
+  const { id } = useOpenWork()
+  const keep = () => void keepVersion(id, 'manuscript', editor.getJSON())
+  useSaveKey(active, keep)
   /** 가운데에 원고 대신 펼친 구성안이나 지난 원고 */
   const [plan, setPlan] = useState<number | null>(null)
   const [past, setPast] = useState<Past | null>(null)
@@ -72,7 +78,7 @@ export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps
         {pane === 'brief' && <BriefPanel writer={writer} chosen={plan} choose={setPlan} />}
         {pane === 'outline' && <OutlinePanel editor={editor} />}
         {pane === 'replace' && <ReplaceInManuscript editor={editor} />}
-        {pane === 'versions' && <PastList chosen={past} choose={setPast} />}
+        {pane === 'versions' && <PastList chosen={past} choose={setPast} keep={keep} />}
       </aside>
       {writer.busy && pane === 'brief' ? (
         <Loading {...writer.busy} stop={writer.stop} />

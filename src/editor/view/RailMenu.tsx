@@ -12,17 +12,22 @@ export interface RailItem<P> {
 }
 interface RailMenuProps<P> {
   items: RailItem<P>[]
-  pane: P
-  open: (pane: P) => void
+  /** 열린 화면. 닫았으면 null */
+  pane: P | null
+  /** on: 이미 열린 메뉴를 누름 */
+  open: (pane: P, on: boolean) => void
 }
 export const RailMenu = <P,>({ items, pane, open }: RailMenuProps<P>) => (
   <nav className="rail" aria-label="메뉴">
-    {items.map(({ name, Icon, panes }) => (
-      <button key={name} aria-pressed={panes.includes(pane)} onClick={() => open(panes[0])}>
-        <Icon {...ICON} />
-        {name}
-      </button>
-    ))}
+    {items.map(({ name, Icon, panes }) => {
+      const on = pane !== null && panes.includes(pane)
+      return (
+        <button key={name} aria-pressed={on} onClick={() => open(panes[0], on)}>
+          <Icon {...ICON} />
+          {name}
+        </button>
+      )
+    })}
     <div className="rail-foot">
       <ModeButton />
     </div>
