@@ -14,6 +14,7 @@ import { leaveTitle } from './commands'
 import { finder } from './find'
 import { pasting } from './paste'
 import { placeName } from './places'
+import { targeting } from './target'
 import { PlaceView } from './view/PlaceView'
 
 const Manuscript = Node.create({ name: 'doc', topNode: true, content: 'title (block | place)+' })
@@ -111,6 +112,6 @@ export const EXTENSIONS = [
   Color,
   Highlight.configure({ multicolor: true }),
   TextAlign.configure({ types: ['heading', 'paragraph'], defaultAlignment: DEFAULT_ALIGN }),
-  Extension.create({ name: 'manuscriptTools', addProseMirrorPlugins: () => [finder(), pasting()] })
+  Extension.create({ name: 'manuscriptTools', addProseMirrorPlugins: () => [finder(), pasting(), targeting()] })
 ]
 export const EMPTY: JSONContent = { type: 'doc', content: [{ type: 'title' }, { type: 'paragraph' }] }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { useRedraw } from '../../../imaging/redraw'
+import { useRunning } from '../../../imaging/running'
 import { RedrawFields } from '../../../imaging/view/RedrawFields'
 import { RANGE } from '../../config'
 import type { ImageEl } from '../../model/types'
@@ -29,7 +29,7 @@ const SHADES: Option<Whole<'top' | 'bottom'>>[] = [
 const picked = <T extends string>(value: Whole<T>) => (value === 'none' ? undefined : (value as T))
 
 function OnePhoto({ el }: { el: ImageEl }) {
-  const running = useRedraw(el.id)
+  const running = useRunning(el.id)
   const [opened, setOpened] = useState(false)
   const open = opened || !!running
   return (

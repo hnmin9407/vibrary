@@ -5,17 +5,26 @@ import { toast } from '../editor/store'
 import { useOpenClient, useOpenWork } from '../library/open'
 import { editBrief } from '../library/store'
 import { replaceManuscript } from '../manuscript/replace'
+import { setTarget, targetOver } from '../manuscript/target'
 import { assignmentOf } from './assignment'
 import { generate, AiProblem } from './ai'
 import { draftRequest, plansRequest } from './prompts'
+import { rewrite } from './rewrite'
 import type { DraftAnswer, PlansAnswer } from './schemas'
 import { toManuscript } from './toManuscript'
 import type { Plan } from './types'
 import { videosOf } from './videos'
 
 /** 기다리는 동안 화면에 보이는 말 */
-const LABELS = { plans: '구성안을 만드는 중', draft: '초안을 쓰는 중' }
+const LABELS = {
+  plans: '구성안을 만드는 중',
+  draft: '초안을 쓰는 중',
+  whole: '원고를 고치는 중',
+  /** 고른 곳만 고칠 때는 원고를 보며 기다린다 */
+  part: '고른 곳을 고치는 중'
+}
 interface Busy {
+  what: keyof typeof LABELS
   label: string
   since: number
 }
@@ -41,7 +50,7 @@ export function useWriter(editor: Editor) {
     stop()
     const mine = new AbortController()
     running.current = mine
-    setBusy({ label: LABELS[what], since: Date.now() })
+    setBusy({ what, label: LABELS[what], since: Date.now() })
     try {
       await work(mine.signal)
       return true
@@ -68,7 +77,19 @@ export function useWriter(editor: Editor) {
         const answer = await generate<DraftAnswer>(draftRequest(assignment, plan), signal)
         await replaceManuscript(editor, id, toManuscript(answer, assignment, theme.main))
         await editBrief(id, { used: plan })
-      })
+      }),
+    /** 정해 둔 곳을 고쳐 쓴다. change가 비면 새로 쓴다 */
+    rewrite: (change = '') => run('part', signal => rewrite(editor, assignmentOf(id), theme.main, change, signal)),
+    /** 원고 전체에서 적은 것만 고친다 */
+    rewriteAll: async (change: string) => {
+      const { state, view } = editor
+      const whole = targetOver(state.doc, 0, state.doc.content.size)
+      if (!whole) return false
+      view.dispatch(setTarget(state, whole))
+      const done = await run('whole', signal => rewrite(editor, assignmentOf(id), theme.main, change, signal))
+      if (!done) view.dispatch(setTarget(editor.state, null))
+      return done
+    }
   }
 }
 export type Writer = ReturnType<typeof useWriter>

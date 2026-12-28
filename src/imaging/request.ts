@@ -32,13 +32,17 @@ export interface ShotsAnswer {
   shots: ShotAnswer[]
 }
 
-const schemaOf = (count: number) =>
+/** extra: 부탁하는 슬라이드가 이미 쓰고 있는 레이아웃 */
+const schemaOf = (count: number, extra: string[] = []) =>
   object({
     shots: list(
       object(
         {
           kind: { type: 'string', enum: Object.keys(KIND_NAMES) },
-          layout: { type: 'string', enum: [...Object.keys(LAYOUT_USES), ...ILLUSTRATION_LAYOUTS] },
+          layout: {
+            type: 'string',
+            enum: [...new Set([...Object.keys(LAYOUT_USES), ...ILLUSTRATION_LAYOUTS, ...extra])]
+          },
           lead: text('제목 바로 앞에서 제목으로 이어지는 말. 16자 이내. 이어지지 않으면 빈 글'),
           title: text('핵심 하나. 18자 이내. 표지는 원고의 제목을 줄여 쓴다'),
           sub: text('제목을 돕는 설명. 40자 이내. 없어도 되면 빈 글'),
@@ -127,3 +131,38 @@ ${wanted.join('\n')}
 slide의 첫 장은 ${COVER_LAYOUT}로 하고, title은 이렇게 쓴다: ${coverLine(title)}. lead와 sub에서 제목을 되풀이하지 않는다.`
   }
 }
+
+/** 편집 화면에서 다시 만드는 슬라이드 한 장 */
+export interface Remake {
+  /** 지금 슬라이드의 레이아웃, 글과 그림을 부탁한 말 */
+  now: ShotAnswer
+  /** 다른 슬라이드들이 쓰는 레이아웃 */
+  others: string[]
+  /** 고칠 내용. 비면 새로 구성한다 */
+  change: string
+}
+const remakeRule = ({ now, others, change }: Remake) =>
+  change.trim()
+    ? `지금 이미지에서 아래에 적은 것만 고친다. 적지 않은 글과 layout, prompt는 한 글자도 바꾸지 않고 그대로 적는다.
+${change.trim()}`
+    : now.layout === COVER_LAYOUT
+      ? 'layout은 그대로 두고, 전하는 내용은 같게 글과 그림을 새롭게 한다.'
+      : `지금 이미지가 전하는 내용은 그대로 두고 다른 레이아웃과 표현으로 새로 구성한다. 다른 이미지가 쓰는 레이아웃은 피한다: ${others.join(', ')}`
+
+export const remakeRequest = ({ text: manuscript }: Source, avoid: string, remake: Remake): Request => ({
+  task: 'shots',
+  system: SYSTEM,
+  schema: schemaOf(1, [remake.now.layout]),
+  input: `[원고]
+${manuscript}
+
+[쓰지 않는 표현]
+${avoid.trim() || '없음'}
+
+[지금 이미지]
+${JSON.stringify(remake.now)}
+
+[할 일]
+slide 한 장을 만든다.
+${remakeRule(remake)}`
+})

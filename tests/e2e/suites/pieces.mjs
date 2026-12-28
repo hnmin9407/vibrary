@@ -34,7 +34,8 @@ export default async h => {
   await button('구성')
   const rows = page.locator('.piece')
   await rows.first().waitFor()
-  const list = () => rows.evaluateAll(all => all.map(row => [...row.children].map(e => e.textContent).join(':')))
+  const list = () =>
+    rows.evaluateAll(all => all.map(row => [...row.firstElementChild.children].map(e => e.textContent).join(':')))
   const first = await list()
   const kinds = ['단락:도입', '이미지:이미지1', '단락:하나', '이미지:병원 이미지', '동영상:유튜브 영상']
   t(

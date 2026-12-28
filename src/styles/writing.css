@@ -41,7 +41,7 @@
 }
 
 /* 종이 위에서 고치는 칸은 글처럼 보이고, 가리킬 때만 바탕이 보인다 */
-.paper .text-box textarea {
+:is(.tiptap, .plan) .text-box textarea {
   --field: transparent;
   --hover-strong: var(--paper-soft);
   --focus: var(--paper);
@@ -63,7 +63,7 @@
   justify-items: center;
   width: 100%;
 }
-.paper .video-link textarea {
+.tiptap .video-link textarea {
   border-color: var(--paper-line);
   background: var(--paper);
   text-align: left;

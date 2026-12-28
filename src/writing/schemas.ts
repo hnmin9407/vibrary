@@ -28,23 +28,17 @@ export interface PlansAnswer {
   plans: Plan[]
 }
 
-const BLOCK_KINDS = [
-  'paragraph',
-  'question',
-  'group',
-  'heading',
-  'list',
-  'table',
-  'slide',
-  'illustration',
-  'doctor',
-  'youtube'
-] as const
+const TEXT_KINDS = ['paragraph', 'question', 'group', 'heading', 'list', 'table'] as const
+const BLOCK_KINDS = [...TEXT_KINDS, 'slide', 'illustration', 'doctor', 'youtube'] as const
 export interface DraftBlock {
   kind: (typeof BLOCK_KINDS)[number]
   text: string
   rows?: string[][]
 }
+const TEXT_KIND_NAMES =
+  'paragraph 문단, question 대표 질문, group 묶음 이름, heading 소제목, list 한 줄에 하나씩 적은 목록, table 표'
+const BODY = '글의 내용. 강조할 구절은 **로 감싼다. 줄은 list에서만 \\n으로 나누고 문단 안에서는 바꾸지 않는다.'
+const ROWS = list(list({ type: 'string' }), { description: '표의 줄. 첫 줄은 머리글. table에만 쓴다' })
 export interface DraftAnswer {
   title: string
   blocks: DraftBlock[]
@@ -57,15 +51,40 @@ export const DRAFT_SCHEMA = object({
         kind: {
           type: 'string',
           enum: BLOCK_KINDS,
-          description:
-            'paragraph 문단, question 대표 질문, group 묶음 이름, heading 소제목, list 한 줄에 하나씩 적은 목록, table 표, slide 스튜디오 이미지, illustration 메디컬 삽화, doctor 병원 이미지, youtube 유튜브 영상'
+          description: `${TEXT_KIND_NAMES}, slide 스튜디오 이미지, illustration 메디컬 삽화, doctor 병원 이미지, youtube 유튜브 영상`
         },
-        text: text(
-          '글의 내용. 강조할 구절은 **로 감싼다. 줄은 list에서만 \\n으로 나누고 문단 안에서는 바꾸지 않는다. slide, illustration, doctor, youtube는 그 이미지에 담을 내용. table은 빈 글'
-        ),
-        rows: list(list({ type: 'string' }), { description: '표의 줄. 첫 줄은 머리글. table에만 쓴다' })
+        text: text(`${BODY} slide, illustration, doctor, youtube는 그 이미지에 담을 내용. table은 빈 글`),
+        rows: ROWS
       },
       ['rows']
     )
   )
 })
+
+/** 원고에서 고쳐 쓸 곳의 블록. keep은 이미지처럼 그대로 두는 것이고 text가 그 이름이다 */
+export interface RewriteBlock extends Omit<DraftBlock, 'kind'> {
+  kind: (typeof TEXT_KINDS)[number] | 'keep'
+}
+export interface BlocksAnswer {
+  blocks: RewriteBlock[]
+}
+export const BLOCKS_SCHEMA = object({
+  blocks: list(
+    object(
+      {
+        kind: {
+          type: 'string',
+          enum: [...TEXT_KINDS, 'keep'],
+          description: `${TEXT_KIND_NAMES}, keep 그대로 두는 이미지나 영상의 자리`
+        },
+        text: text(`${BODY} keep은 받은 이름을 그대로 적는다. table은 빈 글`),
+        rows: ROWS
+      },
+      ['rows']
+    )
+  )
+})
+export interface PhraseAnswer {
+  text: string
+}
+export const PHRASE_SCHEMA = object({ text: text('고쳐 쓴 말. 강조할 구절은 **로 감싼다. 줄을 바꾸지 않는다') })

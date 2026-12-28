@@ -19,7 +19,7 @@ export default async h => {
   t('키워드가 비면 알림', (await toast()) === '키워드가 비어 있음', await toast())
   t(
     '키워드가 먼저, 키워드만 필수',
-    (await left.locator('.text-box > span').allInnerTexts()).join() === '키워드필수 입력,주제,원장 의견',
+    (await left.locator('.text-box > span').allInnerTexts()).join() === '키워드필수 입력,주제,원장 의견,수정할 내용',
     await left.locator('.text-box > span').allInnerTexts()
   )
   await field('키워드', left).fill('울쎄라')

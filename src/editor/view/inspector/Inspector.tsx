@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react'
+import { RemakePanel } from '../../../imaging/view/RemakePanel'
 import { RANGE } from '../../config'
 import type { El, Slide } from '../../model/types'
 import { ancestors, elOf, leavesOf, unitName, type Unit } from '../../model/groups'
@@ -78,6 +79,7 @@ const SlideHead = () => (
 )
 const SlidePanel = ({ slide: s }: { slide: Slide }) => (
   <>
+    <RemakePanel slide={s} />
     <LayoutPanel slide={s} />
     <BackdropPanel />
     <OverlayPanel />

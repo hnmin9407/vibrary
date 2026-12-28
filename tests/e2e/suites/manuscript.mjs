@@ -34,7 +34,7 @@ export default async h => {
   await button('소제목')
   t('소제목', (await blocks())[3] === 'H2:소제목 글')
   /** 구성에 보이는 단락의 이름 */
-  const pieces = () => left.locator('.pieces > li > .piece > :last-child')
+  const pieces = () => left.locator('.pieces > li > .piece > button:first-child > :last-child')
   t('구성에 소제목이 보임', (await pieces().allTextContents()).join() === '도입,소제목 글')
   await block(4).dblclick()
   await button('굵게')

@@ -7,28 +7,44 @@
   min-height: 6px;
   margin-left: 14px;
   padding-left: 6px;
+}
+.pieces ol:has(li) {
   border-left: 1px solid var(--line);
 }
 .piece {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
   height: 34px;
-  padding: 0 8px 0 6px;
+  padding-right: 4px;
   border-radius: var(--round-small);
+}
+.piece > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 6px;
   text-align: left;
   cursor: grab;
+}
+/* AI 수정은 가리킨 단락에만 보인다 */
+.piece > .ib:not(:focus-visible) {
+  opacity: 0;
+}
+.piece:hover > .ib {
+  opacity: 1;
 }
 .piece:hover {
   background: var(--hover);
 }
-.piece > :last-child {
+.piece > button > :last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pieces > li > .piece > :last-child {
+.pieces > li > .piece > button > :last-child {
   font-weight: 600;
 }
 .pieces ol .piece {

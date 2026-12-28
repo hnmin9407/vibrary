@@ -126,6 +126,20 @@ export async function applyLayout(id: string) {
 /** 옮기거나 꾸민 것을 버리고 레이아웃의 처음 모양으로 */
 export const layoutReset = (s: Slide): Reset =>
   isUntouched(s, envOf(get().doc, s)) ? null : () => applyLayout(slide().layout.id)
+/** 레이아웃과 내용을 함께 바꾼다. 같은 레이아웃이면 직접 옮기거나 꾸민 것을 지킨다. 슬라이드가 없어졌으면 false */
+export async function recompose(id: string, layout: string, content: Content) {
+  const find = () => get().doc.slides.findIndex(s => s.id === id)
+  if (find() < 0) return false
+  await loadFonts(themeOf(get().doc.theme, get().doc.slides[find()]), PROMPT_TEXT + plain(JSON.stringify(content)))
+  finishEdit()
+  const at = find()
+  if (at < 0) return false
+  const { doc, cur } = get()
+  const s = doc.slides[at]
+  const base = layout === s.layout.id ? s : changeLayout({ ...s, h: undefined }, defaultRef(layout), envOf(doc, s))
+  commit({ ...doc, slides: doc.slides.with(at, reflow(base, base, { content })) }, cur === id ? { sel: [] } : {})
+  return true
+}
 /** 레이아웃의 글 한 자리를 켜거나 끈다 */
 export async function setField(field: Field, on: boolean) {
   await prepare()
@@ -167,6 +181,11 @@ export function replaceAll(find: string, to: string) {
     return next === s ? s : reflow(next, s)
   }
   commit({ ...doc, slides: doc.slides.map(replaced) })
+}
+/** 슬라이드를 모두 바꾼다 */
+export function replaceDoc(doc: Doc) {
+  finishEdit()
+  commit(doc, { cur: doc.slides[0].id, sel: [] })
 }
 /** 표시에 따라 색이 정해지므로 다시 배치한다 */
 export function setMark(els: IconEl[], iconOf: (el: El) => string) {

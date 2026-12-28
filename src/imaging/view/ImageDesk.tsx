@@ -12,7 +12,7 @@ import { TextBox } from '../../editor/view/TextBox'
 import { useWidth } from '../../editor/view/useWidth'
 import { toast } from '../../editor/store'
 import { KIND_NAMES } from '../config'
-import { drawShots, editPlan, editShot, finish, makePlan, planDoc, stop, useJob } from '../job'
+import { drawShots, editPlan, editShot, finish, leaveAgain, makePlan, planDoc, stop, useJob } from '../job'
 import { isDrawn } from '../shots'
 import type { Drawn, ImagePlan, Shot } from '../types'
 
@@ -37,7 +37,7 @@ function useDoc(id: string, plan: ImagePlan, pictures: Record<string, Drawn>) {
 }
 
 export function ImageDesk({ id, plan }: { id: string; plan: ImagePlan }) {
-  const { drawing, total, since, pictures } = useJob(id)
+  const { again, drawing, total, since, pictures } = useJob(id)
   const doc = useDoc(id, plan, pictures)
   const { shots, note = '' } = plan
   const busy = drawing.length > 0
@@ -64,6 +64,11 @@ export function ImageDesk({ id, plan }: { id: string; plan: ImagePlan }) {
           </>
         ) : (
           <>
+            {again && (
+              <button className="btn" onClick={() => leaveAgain(id)}>
+                돌아가기
+              </button>
+            )}
             {!started && (
               <button className="btn" onClick={() => makePlan(id)}>
                 다시 구성

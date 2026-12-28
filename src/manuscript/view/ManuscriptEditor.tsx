@@ -76,19 +76,19 @@ export function ManuscriptEditor({ source, active, show }: ManuscriptEditorProps
       <ManuscriptBar editor={editor} problem={problem} show={show} zoom={zoom} setZoom={setZoom} />
       <RailMenu items={MENUS} pane={pane} open={open} />
       <aside className="left">
-        {pane === 'brief' && <BriefPanel writer={writer} chosen={plan} choose={setPlan} />}
-        {pane === 'outline' && <OutlinePanel editor={editor} />}
+        {pane === 'brief' && <BriefPanel editor={editor} writer={writer} chosen={plan} choose={setPlan} />}
+        {pane === 'outline' && <OutlinePanel editor={editor} writer={writer} />}
         {pane === 'replace' && <ReplaceInManuscript editor={editor} />}
         {pane === 'versions' && <PastList chosen={past} choose={setPast} keep={keep} />}
       </aside>
-      {writer.busy && pane === 'brief' ? (
-        <Loading {...writer.busy} stop={writer.stop} />
+      {writer.busy && writer.busy.what !== 'part' && pane === 'brief' ? (
+        <Loading label={writer.busy.label} since={writer.busy.since} stop={writer.stop} />
       ) : plan != null ? (
         <PlanDesk key={plan} index={plan} writer={writer} close={() => setPlan(null)} />
       ) : past ? (
         <PastPaper key={past.id} past={past} editor={editor} close={() => setPast(null)} />
       ) : (
-        <Paper editor={editor} />
+        <Paper editor={editor} writer={writer} />
       )}
     </div>
   )

@@ -30,7 +30,7 @@ export default async h => {
   await button('작업 닫기')
   await page.locator('.window').waitFor({ state: 'detached' })
   await go('#/settings')
-  await page.locator('.settings').getByLabel('인증키', { exact: true }).fill('test-key')
+  await page.locator('.settings').getByLabel('Gemini 인증키', { exact: true }).fill('test-key')
   await button('저장')
   await go('#/client')
   await page.getByRole('tab', { name: '블로그' }).click()

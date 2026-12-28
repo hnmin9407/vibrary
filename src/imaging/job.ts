@@ -1,5 +1,6 @@
 /** 작업마다의 이미지 만들기. 창을 닫거나 원고 탭에 다녀와도 이어지고, 만든 그림은 편집을 시작할 때 저장한다 */
 import { useSyncExternalStore } from 'react'
+import { replaceDoc } from '../editor/actions'
 import type { Slide } from '../editor/model/types'
 import { toast } from '../editor/store'
 import { clientOf, editBrief, openManuscript, openWork, saveWork, workOf } from '../library/store'
@@ -14,6 +15,8 @@ import { sourceOf } from './source'
 import type { Drawn, ImagePlan, Shot } from './types'
 
 interface Job {
+  /** 편집하던 이미지를 두고 모두 다시 만드는 중 */
+  again: boolean
   /** 구성을 받는 중 */
   planning: boolean
   /** 그리는 중이거나 차례를 기다리는 이미지의 id */
@@ -26,7 +29,15 @@ interface Job {
   pictures: Record<string, Drawn>
   control: AbortController
 }
-const IDLE: Job = { planning: false, drawing: [], total: 0, since: 0, pictures: {}, control: new AbortController() }
+const IDLE: Job = {
+  again: false,
+  planning: false,
+  drawing: [],
+  total: 0,
+  since: 0,
+  pictures: {},
+  control: new AbortController()
+}
 const jobs = new Map<string, Job>()
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
@@ -126,7 +137,13 @@ export async function drawShots(id: string, ids: string[], change?: string) {
   set(id, { drawing: [] })
   if (problems.length) toast(`${problems.length}장 실패 · ${reason(problems[0])}`)
 }
-/** 만든 그림을 넣어 저장하고 편집을 시작한다 */
+/** 편집하던 이미지는 새것으로 바꿀 때까지 그대로 있다 */
+export const startAgain = (id: string) => set(id, { again: true })
+export function leaveAgain(id: string) {
+  stop(id)
+  drop(id)
+}
+/** 만든 그림을 넣어 저장하고 편집을 시작한다. 편집하던 것이 있으면 한 번에 되돌릴 수 있게 바꾼다 */
 export async function finish(id: string) {
   const plan = planIn(id)!
   try {
@@ -135,7 +152,8 @@ export async function finish(id: string) {
       const shot = plan.shots[i]
       return withPicture(s, undefined, shot.prompt ? askOf(plan, shot) : undefined)
     })
-    await saveWork(id, 'doc', { ...doc, slides })
+    if (jobOf(id).again) replaceDoc({ ...doc, slides })
+    else await saveWork(id, 'doc', { ...doc, slides })
     drop(id)
   } catch {
     toast('저장하지 못함')

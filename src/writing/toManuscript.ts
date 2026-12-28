@@ -9,7 +9,7 @@ import type { DraftAnswer, DraftBlock } from './schemas'
 
 const MARKED = /(\*\*[^*]+\*\*)/
 
-function inline(line: string, accent: string): JSONContent[] {
+export function inline(line: string, accent: string): JSONContent[] {
   return line
     .split(MARKED)
     .filter(Boolean)
@@ -69,9 +69,13 @@ function toBlock(
       const video = videos.find(({ id }) => text.includes(id))
       return extras.youtube ? place(VIDEO_PLACE, video ? videoLink(video.id) : writing.channel || text) : null
     }
-    case 'table':
-      return rows.length ? table(rows, accent) : null
+    default:
+      return textBlock({ kind, text, rows }, accent)
   }
+}
+/** 이미지나 영상의 자리가 아닌 블록. 빈 것은 null */
+export function textBlock({ kind, text, rows = [] }: DraftBlock, accent: string): JSONContent | null {
+  if (kind === 'table') return rows.length ? table(rows, accent) : null
   if (!text.trim()) return null
   switch (kind) {
     case 'question':
@@ -87,7 +91,7 @@ function toBlock(
           content: [paragraph(line.replace(/^[-•·]\s*/, ''), accent)]
         }))
       }
-    case 'paragraph':
+    default:
       return paragraph(text, accent)
   }
 }

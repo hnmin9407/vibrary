@@ -5,7 +5,7 @@ import type { Client } from '../library/store'
 import { ENDING_LIST } from '../manuscript/endings'
 import { PLAN_COUNT } from './config'
 import type { Request } from './ai'
-import { DRAFT_SCHEMA, PLANS_SCHEMA } from './schemas'
+import { BLOCKS_SCHEMA, DRAFT_SCHEMA, PHRASE_SCHEMA, PLANS_SCHEMA, type RewriteBlock } from './schemas'
 import type { Brief, Extras, Plan, Writing } from './types'
 
 export interface Assignment {
@@ -123,3 +123,30 @@ ${channelOf(assignment.videos)}
 유튜브 영상을 넣기로 했으면 youtube를 정확히 한 번, 영상을 권하는 문단 바로 뒤에 넣는다.${assignment.videos.length ? PICK_VIDEO : ''}
 ${ENDING_LIST.map(({ name }) => name).join(', ')}는 원고 뒤에 따로 붙으므로 적지 않는다.`
 })
+
+/** 원고에서 고쳐 쓸 곳. 문장 안의 일부면 글, 아니면 블록들 */
+export type Passage = string | RewriteBlock[]
+
+/** change가 비면 같은 내용을 새로 쓴다 */
+export function rewriteRequest(assignment: Assignment, manuscript: string, passage: Passage, change: string): Request {
+  const phrase = typeof passage === 'string'
+  const wish = change.trim()
+  return {
+    task: 'draft',
+    system: SYSTEM,
+    schema: phrase ? PHRASE_SCHEMA : BLOCKS_SCHEMA,
+    input: `${material(assignment)}
+
+[지금 원고]
+${manuscript}
+
+[고칠 곳]
+${phrase ? passage : JSON.stringify(passage)}
+
+[할 일]
+지금 원고에서 [고칠 곳]만 바꾸어 쓴다. 앞뒤 글과 자연스럽게 이어지게 하고, 원고의 다른 곳은 답에 적지 않는다.
+${wish ? `아래에 적은 것만 고친다. 적지 않은 부분은 한 글자도 바꾸지 않고 그대로 적는다.\n${wish}` : '전하는 내용은 그대로 두고 표현과 문장의 짜임을 새롭게 쓴다.'}${
+      phrase ? '' : '\nkeep은 하나도 빼지 않고, 어울리는 글 옆에 그대로 둔다.'
+    }`
+  }
+}

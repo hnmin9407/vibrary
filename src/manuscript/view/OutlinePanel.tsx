@@ -1,10 +1,13 @@
 /** 원고를 이루는 조각들. 누르면 그곳으로 가고, 끌면 옮긴다. 단락을 끌면 안에 든 것도 함께 옮긴다 */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import SortableJs from 'sortablejs'
+import { Sparkles } from 'lucide-react'
 import type { Editor } from '@tiptap/core'
-import { PaneHead } from '../../editor/view/fields'
+import { IconButton, PaneHead } from '../../editor/view/fields'
 import { countLetters } from '../blocks'
 import { arrange, outlineOf, type Piece, type PieceKind } from '../outline'
+import type { Writer } from '../../writing/useWriter'
+import { setTarget, targetOver } from '../target'
 import { useEditorDoc } from './useEditorDoc'
 
 const CHIPS: Record<PieceKind, string> = {
@@ -53,7 +56,7 @@ interface RowsProps {
   go: (piece: Piece) => void
   move: (order: number[]) => void
 }
-export function OutlinePanel({ editor }: { editor: Editor }) {
+export function OutlinePanel({ editor, writer }: { editor: Editor; writer: Writer }) {
   const doc = useEditorDoc(editor)
   const move = (order: number[]) => editor.view.dispatch(arrange(editor.state, order))
   const go = ({ blocks, inner }: Piece) => {
@@ -61,6 +64,14 @@ export function OutlinePanel({ editor }: { editor: Editor }) {
     editor.commands.focus(pos + 1, { scrollIntoView: false })
     const block = editor.view.nodeDOM(pos)
     if (block instanceof HTMLElement) block.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+  /** 단락 전체를 고쳐 쓸 곳으로 정한다 */
+  const ask = ({ blocks, inner }: Piece) => {
+    const held = [...blocks, ...inner.flatMap(piece => piece.blocks)]
+    const ends = held.map(({ node, pos }) => pos + node.nodeSize)
+    const { state, view } = editor
+    const target = targetOver(state.doc, Math.min(...held.map(({ pos }) => pos)), Math.max(...ends))
+    if (target) view.dispatch(setTarget(state, target))
   }
   const list = useSorting('sections', move)
   const { all, solid } = countLetters(doc)
@@ -70,7 +81,13 @@ export function OutlinePanel({ editor }: { editor: Editor }) {
       <ol className="scroll pieces" ref={list} aria-label="구성">
         {outlineOf(doc).map(piece => (
           <li key={piece.index} data-piece={piece.index} className={piece.fixed ? undefined : 'movable'}>
-            <Row piece={piece} go={go} />
+            <Row piece={piece} go={go}>
+              {piece.kind === 'section' && !writer.busy && (
+                <IconButton label="AI 수정" onClick={() => ask(piece)}>
+                  <Sparkles size={15} />
+                </IconButton>
+              )}
+            </Row>
             {piece.kind === 'section' && <Inner pieces={piece.inner} go={go} move={move} />}
           </li>
         ))}
@@ -97,11 +114,19 @@ function Inner({ pieces, go, move }: RowsProps) {
     </ol>
   )
 }
-const Row = ({ piece, go }: { piece: Piece; go: RowsProps['go'] }) => (
-  <button className="piece" onClick={() => go(piece)}>
-    <span className="chip" data-kind={piece.kind}>
-      {CHIPS[piece.kind]}
-    </span>
-    <span>{piece.name}</span>
-  </button>
+interface RowProps {
+  piece: Piece
+  go: RowsProps['go']
+  children?: ReactNode
+}
+const Row = ({ piece, go, children }: RowProps) => (
+  <div className="piece">
+    <button onClick={() => go(piece)}>
+      <span className="chip" data-kind={piece.kind}>
+        {CHIPS[piece.kind]}
+      </span>
+      <span>{piece.name}</span>
+    </button>
+    {children}
+  </div>
 )

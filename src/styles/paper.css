@@ -209,6 +209,9 @@
 }
 
 /* 찾은 말, 지난 원고에서 달라진 블록, 끌어 놓을 자리 */
+.paper .target {
+  background: var(--paper-changed);
+}
 .paper .found {
   background: var(--paper-found);
 }

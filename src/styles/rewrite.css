@@ -1,0 +1,32 @@
+/* 원고에서 고른 글을 AI로 고치는 단추와 창 */
+.rewrite {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  margin-top: 8px;
+  translate: -50% 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: normal;
+}
+/* 종이를 확대해도 단추와 창은 앱의 크기로 보인다 */
+.rewrite > * {
+  zoom: calc(1 / var(--zoom));
+}
+.rewrite > .btn {
+  background: var(--panel);
+  box-shadow: var(--thumb-shadow);
+}
+.rewrite > section {
+  width: 340px;
+  padding: 12px 16px 16px;
+  border-radius: var(--round-large);
+  background: var(--panel);
+  box-shadow: var(--float-shadow);
+}
+.rewrite header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}

@@ -27,7 +27,7 @@ import type { Drawn, ImagePlan, Shot, ShotKind } from './types'
 const html = (text = '') => escape(text.replaceAll('**', '').trim()).replaceAll('\n', '<br>')
 
 /** 레이아웃에 있는 칸만 남긴다. 받지 못한 칸은 비워 안내 글이 보이지 않게 한다 */
-function contentOf(layout: string, answer: ShotAnswer): Content {
+export function contentFrom(layout: string, answer: ShotAnswer): Content {
   const { fields, items, sample } = layoutOf(layout)
   const texts = TEXT_FIELDS.filter(f => fields.includes(f)).map(f => [f, html(answer[f])])
   if (!items) return Object.fromEntries(texts)
@@ -58,7 +58,7 @@ function toShot({ kind, note }: Spot, answer: ShotAnswer): Shot {
     id: uid(),
     kind,
     layout,
-    content: whole ? {} : contentOf(layout, answer),
+    content: whole ? {} : contentFrom(layout, answer),
     prompt,
     on: !!prompt,
     ...(whole && kind === 'illustration' && illustrated(answer))
