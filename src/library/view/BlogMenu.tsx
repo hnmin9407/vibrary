@@ -1,6 +1,6 @@
 /** 왼쪽 메뉴의 블로그와 그 아래의 폴더. 작업을 끌어 폴더에 넣거나, 블로그로 끌어 폴더에서 꺼낸다 */
 import { useState } from 'react'
-import { ChevronDown, PenLine, Star } from 'lucide-react'
+import { ChevronDown, PenLine } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
 import { goLibrary } from '../place'
 import { openFolder, useLibrary, type Client, type Folder } from '../store'
@@ -41,7 +41,7 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
       </div>
       {listed && unfolded && (
         <div className="side-list side-folders" role="group" aria-label="폴더 목록">
-          {mine.map(({ id, name, starred }) => (
+          {mine.map(({ id, name }) => (
             <button
               key={id}
               aria-pressed={here?.id === id}
@@ -50,7 +50,6 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
               onClick={() => openBlog(id)}
             >
               <span>{name}</span>
-              {starred && <Star size={12} />}
               <em>{works.filter(w => w.folderId === id).length || null}</em>
             </button>
           ))}

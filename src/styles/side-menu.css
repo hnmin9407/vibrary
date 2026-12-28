@@ -176,11 +176,6 @@
 .side-folders > button {
   color: var(--sub);
 }
-.side-folders svg {
-  margin: 0 6px;
-  color: var(--mute);
-  fill: currentColor;
-}
 
 /* 계정 */
 .side-menu .problem {
