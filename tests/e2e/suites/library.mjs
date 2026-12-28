@@ -36,6 +36,7 @@ export default async ({ page, t, wait, ready, button }) => {
   await wait(200)
   t('복제', (await titles()).toSorted().join() === '홍조 1편,홍조 1편 복사본', await titles())
   const find = page.getByRole('textbox', { name: '작업 찾기' })
+  await button('검색')
   await find.fill('복사')
   t('제목으로 찾기', (await titles()).join() === '홍조 1편 복사본')
   await button('더 보기', tiles().first())
