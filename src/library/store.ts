@@ -23,8 +23,8 @@ interface Library {
   shown: string | null
   /** 열어 둔 폴더 */
   folder: string | null
-  /** 작업과 폴더를 찾는 말. 찾는 동안에는 폴더를 열지 않는다 */
-  find: string
+  /** 작업과 폴더를 찾는 말. 검색을 닫았으면 null */
+  find: string | null
   /** 방금 만들어 이름을 쓸 폴더 */
   fresh: string | null
   /** 끌고 있는 작업을 받을 폴더나 거래처 */
@@ -40,7 +40,7 @@ let state: Library = {
   works: [],
   shown: localStorage.getItem(SHOWN_KEY),
   folder: null,
-  find: '',
+  find: null,
   fresh: null,
   over: null,
   pulls: {}
@@ -61,14 +61,14 @@ export const shownClient = ({ clients, shown }: Library): Client | undefined =>
   clients.find(c => c.id === shown) ?? clients[0]
 export function show(shown: string) {
   localStorage.setItem(SHOWN_KEY, shown)
-  set({ shown, folder: null, find: '', fresh: null })
+  set({ shown, folder: null, find: null, fresh: null })
 }
 export function aim(over: string | null) {
   if (over !== state.over) set({ over })
 }
-export const openFolder = (folder: string | null) => set({ folder, find: '', fresh: null })
-/** 고른 거래처 전체에서 찾는다 */
-export const search = (find: string) => set({ find, folder: null, fresh: null })
+export const openFolder = (folder: string | null) => set({ folder, find: null, fresh: null })
+/** 고른 거래처 전체에서 찾는다. 찾는 말을 쓰면 폴더에서 나온다 */
+export const search = (find: string | null) => set({ find, folder: find ? null : state.folder, fresh: null })
 
 export const clientOf = (id: string) => state.clients.find(c => c.id === id)
 export const workOf = (id: string) => state.works.find(w => w.id === id)
@@ -143,7 +143,7 @@ async function makeFolder(clientId: string, name: string) {
 export async function addFolder(clientId: string, works: Work[] = []) {
   const id = await makeFolder(clientId, '새 폴더')
   for (const work of works) await moveWork(work.id, id)
-  set({ folder: id, find: '', fresh: id })
+  set({ folder: id, find: null, fresh: id })
 }
 /** 안에 든 작업까지 복사한다 */
 export async function copyFolder({ id, name, clientId }: Folder, to = clientId) {

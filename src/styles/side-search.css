@@ -1,22 +1,80 @@
 /* 왼쪽 메뉴의 검색 */
-/* 접혀 있을 때는 단추만 보인다. 왼쪽으로 열리며 앱 이름을 화면 밖으로 밀어내고, 닫히면 이름이 따라 들어온다 */
-.side-menu > header {
-  --opened: calc(var(--wide) - 2 * var(--inset) - 1px);
-  --move: var(--glide);
-}
-.side-menu > header:has(> .boxed) {
-  --move: var(--spring);
+/* 접혀 있을 때는 단추만 보인다. 열리면 앱 이름, 거래처, 메뉴가 접히고 찾은 폴더만 차례로 올라온다 */
+.side-menu {
+  --rise: 18px;
+  --step: 0.05s;
 }
 .side-menu .brand {
   transition:
-    translate var(--move),
-    opacity var(--glide),
-    visibility var(--glide);
+    translate var(--glide),
+    opacity var(--ease),
+    visibility var(--ease);
 }
-.side-menu > header:has(> .boxed) > .brand {
-  translate: calc(var(--row) - var(--opened));
+.side-menu:has(.side-search.boxed) .brand {
+  translate: -40px;
   opacity: 0;
   visibility: hidden;
+}
+.side-menu > .menu-button,
+.side-menu > nav > :is(.side-group, .side-row) {
+  transition:
+    height var(--glide),
+    margin var(--glide),
+    opacity var(--ease),
+    visibility var(--ease);
+}
+.side-menu:has(.side-search.boxed) > .menu-button,
+.side-menu:has(.side-search.boxed) > nav > :is(.side-group, .side-row) {
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+}
+.side-menu:has(.side-search.boxed) > nav > :is(.side-group, .side-row) {
+  margin-bottom: calc(-1 * var(--gap));
+}
+.side-menu > nav {
+  transition: padding var(--glide);
+}
+.side-menu:has(.side-search.boxed) > nav {
+  padding-top: 0;
+}
+.side-folders {
+  transition:
+    margin var(--glide),
+    padding var(--glide),
+    border-color var(--ease);
+}
+.side-menu:has(.side-search.boxed) .side-folders {
+  margin-left: 0;
+  /* 올라오는 줄이 목록을 넘치지 않게 비워 둔다 */
+  padding: 0 0 var(--rise);
+  border-color: transparent;
+}
+.side-folders > button {
+  transition:
+    height var(--glide),
+    margin var(--glide),
+    padding var(--glide),
+    opacity var(--ease),
+    visibility var(--ease);
+}
+.side-menu:has(.side-search.boxed) .side-folders > button {
+  padding: 0 var(--pad);
+  color: var(--ink);
+  animation: rise var(--spring) calc(var(--step) * min(var(--i), 8)) backwards;
+}
+.side-folders > button[data-out='true'] {
+  height: 0;
+  margin-bottom: calc(-1 * var(--gap));
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes rise {
+  from {
+    translate: 0 var(--rise);
+    opacity: 0;
+  }
 }
 .side-search {
   position: absolute;
@@ -29,12 +87,13 @@
   border-radius: var(--round-medium);
   overflow: hidden;
   transition:
-    width var(--move),
+    width var(--spring),
     background-color var(--ease),
-    border-color var(--ease);
+    border-color var(--ease),
+    box-shadow var(--ease);
 }
 .side-search.boxed {
-  width: var(--opened);
+  width: 100%;
   border-color: var(--field-line);
 }
 .side-search > .ib {
@@ -53,11 +112,7 @@
   scale: 1.12;
   rotate: -12deg;
 }
-/* 돋보기는 열리면서 한 번 돌고, 닫기는 뒤따라 튀어나온다 */
-.side-search.boxed > .ib:first-child > svg {
-  scale: 1;
-  rotate: 90deg;
-}
+/* 닫기는 칸이 열린 뒤에 튀어나온다 */
 .side-search > .ib:last-child > svg {
   transition-delay: var(--linger);
 
@@ -72,9 +127,9 @@
   text-align: left;
 }
 @media (prefers-reduced-motion: reduce) {
-  .side-menu .brand,
-  .side-search,
-  .side-search > .ib > svg {
-    transition: none;
+  .side-menu,
+  .side-menu * {
+    transition: none !important;
+    animation: none !important;
   }
 }

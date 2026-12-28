@@ -28,19 +28,25 @@
   color: inherit;
   font: inherit;
   line-height: 1.5;
+  transition: var(--ease);
+  transition-property: background-color, border-color, box-shadow;
 }
 .text-box textarea:hover {
   background: var(--hover-strong);
 }
 .text-box textarea:focus {
-  border-color: var(--pick);
+  border-color: var(--focus-line);
+  background: var(--focus);
+  box-shadow: var(--focus-glow);
 }
 
 /* 종이 위에서 고치는 칸은 글처럼 보이고, 가리킬 때만 바탕이 보인다 */
 .paper .text-box textarea {
   --field: transparent;
   --hover-strong: var(--paper-soft);
-  --pick: var(--paper-line);
+  --focus: var(--paper);
+  --focus-line: var(--paper-line);
+  --focus-glow: none;
   max-height: none;
   min-height: 0;
   border-color: transparent;

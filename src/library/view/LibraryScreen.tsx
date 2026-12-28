@@ -4,6 +4,7 @@ import { ChevronLeft, Plus, Star } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
 import { DraftInput } from '../../editor/view/inputs'
 import { canPaste, hold, paste } from '../clipboard'
+import { finder } from '../find'
 import { useOpenedPlace } from '../open'
 import {
   addWork,
@@ -52,8 +53,7 @@ function Shelf({ client, seen: { folders, works, over, find, ...open }, covered 
   const { picks, area, pick, pickOnly, sweep } = usePicks(shelf, `${client.id} ${open.folder}`)
   const { dragged, pickUp } = useWorkDrag(shelf)
   const folder = folders.find(f => f.id === open.folder)
-  const word = find.trim().toLowerCase()
-  const matches = (name: string) => name.toLowerCase().includes(word)
+  const { word, matches } = finder(find)
   const mine = folders.filter(f => f.clientId === client.id)
   const inFolder = (w: Work) => folders.some(f => f.id === w.folderId)
   // 폴더에 든 작업은 폴더를 열거나 찾을 때 보인다

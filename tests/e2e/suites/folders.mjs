@@ -49,6 +49,8 @@ export default async ({ page, t, wait, button }) => {
   await button('검색')
   await wait(400)
   t('검색을 누르면 칸이 펼쳐짐', closed < 40 && (await width()) > 200, [closed, await width()])
+  t('누른 자리에 생긴 닫기의 이름은 뜨지 않음', (await page.locator('.tip').count()) === 0)
+  t('나머지 메뉴가 접힘', !(await page.getByRole('button', { name: '거래처 설정' }).isVisible()))
   await page.keyboard.type('제목 없음')
   t('찾으면 폴더 안의 작업도 보임', (await tiles.count()) === 1)
   await page.keyboard.press('Escape')
@@ -74,11 +76,27 @@ export default async ({ page, t, wait, button }) => {
   await button('검색')
   await find.fill('여름')
   t('폴더 안에서 찾아도 거래처 전체에서 찾음', (await folder('여름 시술').count()) === 1 && (await tiles.count()) === 0)
+  for (const [word, count] of [
+    ['ㅇㄹㅅㅅ', 1],
+    ['ㄽ', 1],
+    ['열ㅅ', 1],
+    ['여름ㅅ', 1],
+    ['ㅇㅅㄹ', 0]
+  ]) {
+    await find.fill(word)
+    t(`초성이나 쓰던 글자로 찾음: ${word}`, (await folder('여름 시술').count()) === count)
+  }
+  await wait(400)
+  t('맞지 않는 폴더는 왼쪽 목록에서 사라짐', !(await listed('여름 시술').isVisible()))
+  await page.keyboard.press('Escape')
   await button('거래처 설정')
+  await button('검색')
   await find.fill('제목')
   t('설정에서 찾으면 블로그가 열림', (await tiles.count()) === 1)
+  await find.fill('')
   await listed('여름 시술').click()
   t('폴더를 열면 찾던 말이 지워짐', (await find.inputValue()) === '' && (await name.count()) === 1)
+  await wait(400)
   await drag(blog)
   await blog.click()
   t('블로그를 누르면 폴더 밖으로', (await folder('여름 시술').count()) === 1 && (await inside()) === 0)

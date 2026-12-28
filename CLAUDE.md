@@ -73,6 +73,7 @@
 - 작업과 거래처처럼 되돌릴 수 없는 것은 `useAgain`으로 한 번 더 눌러야 지워진다. 메뉴에서는 `again`을 준다.
 - 바깥 화면은 늘 거래처 하나를 본다. 지금 거래처는 `shownClient`로만 읽고 `show`로 바꾼다. 거래처마다 있는 메뉴는 `SideMenu`의 `nav`에, `SideRow`로 더하고, 거래처와 상관없는 것은 계정의 더 보기(`AccountRow`)에 더한다.
 - 보관함에서 작업을 끄는 것은 `library/view/useWorkDrag.ts`, 여러 개 고르기는 `usePicks.ts`가 맡고, 둘 다 `followDrag.ts`로 마우스를 따라간다. 받는 자리에는 `data-spot`에 폴더나 거래처의 id를, 고를 수 있는 것에는 `data-item`에 id를 적는다.
+- 이름을 찾는 곳은 `library/find.ts`의 `finder`를 쓴다. 초성과 쓰던 글자도 찾는다. `find`가 `null`이면 검색이 닫힌 것이다.
 - 보관함의 `⋯` 메뉴와 오른쪽 클릭 메뉴는 `library/view/menus.ts`의 같은 목록을 쓴다. 고른 것 모두에 하는 일은 `library/clipboard.ts`에 둔다.
 - 떠 있는 메뉴는 `view/Menu.tsx`의 `Menu`와 `MenuButton`을 쓴다. 나타나는 움직임은 `@starting-style`로, 사라지는 움직임은 `useLeaving`으로 준다.
 - 모든 변경은 `commit`을 거친다. 한 동작은 되돌리기 한 단계다.

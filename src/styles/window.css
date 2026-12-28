@@ -21,6 +21,10 @@
 .window {
   --line: var(--glass-line);
   --field: var(--glass-field);
+  --focus: var(--glass-focus);
+  --hover: var(--glass-hover);
+  --hover-strong: var(--glass-hover-strong);
+  --pick-soft: var(--glass-pick);
   position: relative;
   height: 100%;
   border-radius: var(--round-large);

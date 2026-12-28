@@ -1,7 +1,8 @@
 /** 왼쪽 메뉴의 블로그와 그 아래의 폴더. 작업을 끌어 폴더에 넣거나, 블로그로 끌어 폴더에서 꺼낸다 */
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { ChevronDown, PenLine } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
+import { finder } from '../find'
 import { goLibrary } from '../place'
 import { openFolder, useLibrary, type Client, type Folder } from '../store'
 import { SideRow } from './SideRow'
@@ -19,10 +20,11 @@ const openBlog = (folder: string | null) => {
 const starredFirst = (a: Folder, b: Folder) => Number(!!b.starred) - Number(!!a.starred)
 
 export function BlogMenu({ client, open }: BlogMenuProps) {
-  const { folders, works, folder, over } = useLibrary(s => s)
+  const { folders, works, folder, over, find } = useLibrary(s => s)
   const [unfolded, setUnfolded] = useState(true)
   const mine = folders.filter(f => f.clientId === client.id).toSorted(starredFirst)
   const here = open ? mine.find(f => f.id === folder) : undefined
+  const { matches } = finder(find)
   const listed = mine.length > 0
   return (
     <>
@@ -39,13 +41,15 @@ export function BlogMenu({ client, open }: BlogMenuProps) {
           </IconButton>
         )}
       </div>
-      {listed && unfolded && (
+      {listed && (unfolded || find !== null) && (
         <div className="side-list side-folders" role="group" aria-label="폴더 목록">
-          {mine.map(({ id, name }) => (
+          {mine.map(({ id, name }, i) => (
             <button
               key={id}
               aria-pressed={here?.id === id}
               data-spot={id}
+              data-out={!matches(name)}
+              style={{ '--i': i } as CSSProperties}
               data-over={over === id}
               onClick={() => openBlog(id)}
             >

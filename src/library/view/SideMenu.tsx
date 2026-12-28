@@ -1,7 +1,7 @@
 /** 바깥 틀의 왼쪽 메뉴: 거래처를 고르고, 그 거래처의 블로그와 설정을 연다 */
 import { Settings2 } from 'lucide-react'
 import { goClient, goLibrary } from '../place'
-import { openFolder, shownClient, useLibrary } from '../store'
+import { library, openFolder, search, shownClient, useLibrary } from '../store'
 import { AccountRow } from './AccountRow'
 import { BlogMenu } from './BlogMenu'
 import { ClientSwitch } from './ClientSwitch'
@@ -13,7 +13,13 @@ export type Screen = 'blog' | 'client' | 'settings'
 export function SideMenu({ screen }: { screen: Screen }) {
   const client = useLibrary(shownClient)
   return (
-    <aside className="side-menu">
+    <aside
+      className="side-menu"
+      onBlur={e => {
+        // 비운 채 메뉴를 벗어나면 검색을 닫는다
+        if (library().find === '' && !e.currentTarget.contains(e.relatedTarget)) search(null)
+      }}
+    >
       <header>
         <button
           className="brand"

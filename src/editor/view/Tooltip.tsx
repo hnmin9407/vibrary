@@ -13,7 +13,11 @@ export function Tooltip() {
     const { signal } = controller
     const tipOf = (e: Event) => (e.target instanceof Element ? e.target.closest<HTMLElement>('[data-tip]') : null)
     const hide = () => setOn(null)
-    document.addEventListener('pointerover', e => setOn(e.buttons ? null : tipOf(e)), { signal })
+    // 누른 자리에 새로 생긴 단추는 가리킨 것이 아니다
+    let pressed: PointerEvent | null = null
+    const stayed = (e: PointerEvent) => pressed?.clientX === e.clientX && pressed.clientY === e.clientY
+    document.addEventListener('pointerdown', e => (pressed = e), { signal, capture: true })
+    document.addEventListener('pointerover', e => setOn(e.buttons || stayed(e) ? null : tipOf(e)), { signal })
     document.addEventListener('focusin', e => setOn(tipOf(e)?.matches(':focus-visible') ? tipOf(e) : null), { signal })
     for (const name of ['pointerdown', 'pointerleave', 'keydown', 'wheel', 'focusout'])
       document.addEventListener(name, hide, { signal, capture: true, passive: true })

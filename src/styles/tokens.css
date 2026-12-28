@@ -3,6 +3,10 @@
   --panel: #fff;
   --field: #f3f5fa;
   --field-line: transparent;
+  /* 쓰고 있는 칸의 바탕, 테두리, 둘레로 번지는 빛 */
+  --focus: #fff;
+  --focus-line: #b4bedb;
+  --focus-glow: 0 0 0 4px rgb(110 130 205 / 0.14);
   --hover: #f8f8fb;
   /* 이미 배경이 있는 칸, 옅은 바탕 위의 호버 */
   --hover-strong: #e7eaf2;
@@ -64,11 +68,15 @@
   --spotlight: rgb(26 32 54 / 0.28);
   /* 창이 떴을 때 뒤의 화면을 덮는 색 */
   --window-back: rgb(26 32 54 / 0.3);
-  /* 뒤가 비치는 창의 바탕, 뒤에 어두운 색이 깔린 만큼 밝히는 효과, 그 위의 선과 칸 */
+  /* 뒤가 비치는 창의 바탕, 뒤에 어두운 색이 깔린 만큼 밝히는 효과, 그 위의 선, 칸, 호버, 고른 것 */
   --glass: rgb(255 255 255 / 0.7);
   --glass-effect: blur(24px) brightness(1.35) saturate(1.5);
   --glass-line: rgb(30 42 86 / 0.1);
   --glass-field: rgb(30 42 86 / 0.05);
+  --glass-focus: rgb(255 255 255 / 0.75);
+  --glass-hover: rgb(30 42 86 / 0.035);
+  --glass-hover-strong: rgb(30 42 86 / 0.09);
+  --glass-pick: rgb(30 42 86 / 0.07);
   /* 빈 화면의 비치는 종이와 그 위의 줄 */
   --empty-back: rgb(150 160 205 / 0.24);
   --empty-front: rgb(150 160 205 / 0.36);
@@ -121,6 +129,9 @@
   --panel: #232428;
   --field: #2d2f34;
   --field-line: #383a41;
+  --focus: #2a2c31;
+  --focus-line: #6d7690;
+  --focus-glow: 0 0 0 4px rgb(150 165 220 / 0.14);
   --hover: #2a2c31;
   --hover-strong: #32353b;
   --line: #36383f;
@@ -151,6 +162,10 @@
   --glass-effect: blur(24px);
   --glass-line: rgb(255 255 255 / 0.1);
   --glass-field: rgb(255 255 255 / 0.06);
+  --glass-focus: rgb(255 255 255 / 0.04);
+  --glass-hover: rgb(255 255 255 / 0.04);
+  --glass-hover-strong: rgb(255 255 255 / 0.11);
+  --glass-pick: rgb(255 255 255 / 0.09);
   --empty-back: rgb(190 196 220 / 0.14);
   --empty-front: rgb(190 196 220 / 0.24);
   --empty-mark: rgb(255 255 255 / 0.75);

@@ -38,13 +38,17 @@
   border: 1px solid var(--field-line);
   border-radius: var(--round-medium);
   background: var(--field);
+  transition: var(--ease);
+  transition-property: background-color, border-color, box-shadow;
 }
 .boxed:hover {
   background: var(--hover-strong);
 }
 .boxed:has(> input:focus, > .presets > [aria-expanded='true']),
 .boxed[aria-expanded='true'] {
-  border-color: var(--pick);
+  border-color: var(--focus-line);
+  background: var(--focus);
+  box-shadow: var(--focus-glow);
 }
 .boxed > .presets {
   margin-right: -5px;
@@ -82,11 +86,14 @@
   transition: var(--ease);
   transition-property: background, box-shadow;
 }
-.field:not(.boxed) > input:not([type='range']):is(:hover, :focus) {
+.field:not(.boxed) > input:hover:not([type='range']) {
   background: var(--hover);
 }
 .field:not(.boxed) > input:focus:not([type='range']) {
-  box-shadow: inset 0 0 0 1px var(--pick);
+  background: var(--focus);
+  box-shadow:
+    inset 0 0 0 1px var(--focus-line),
+    var(--focus-glow);
 }
 /* 고르는 목록은 칸 아래에, 자리가 없으면 위에 열린다 */
 .select,
