@@ -93,42 +93,6 @@
   max-height: 50vh;
   overflow-y: auto;
 }
-/* 접혀 있을 때는 단추만 보이고, 앱 이름을 덮으며 왼쪽으로 펼쳐진다 */
-.side-search {
-  position: absolute;
-  right: 0;
-  gap: 0;
-  width: var(--row);
-  height: var(--row);
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--round-medium);
-  background: var(--panel);
-  overflow: hidden;
-  transition:
-    width var(--glide),
-    background-color var(--ease),
-    border-color var(--ease);
-}
-.side-search.boxed {
-  width: 100%;
-  border-color: var(--field-line);
-  background: var(--field);
-}
-.side-search > .ib {
-  width: calc(var(--row) - 2px);
-  height: 100%;
-}
-.side-search > input:not([type='range']) {
-  margin: 0;
-  padding: 0 var(--pad) 0 1px;
-  text-align: left;
-}
-@media (prefers-reduced-motion: reduce) {
-  .side-search {
-    transition: none;
-  }
-}
 
 /* 메뉴 */
 .side-menu > nav {

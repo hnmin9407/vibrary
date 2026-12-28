@@ -1,0 +1,80 @@
+/* 왼쪽 메뉴의 검색 */
+/* 접혀 있을 때는 단추만 보인다. 왼쪽으로 열리며 앱 이름을 화면 밖으로 밀어내고, 닫히면 이름이 따라 들어온다 */
+.side-menu > header {
+  --opened: calc(var(--wide) - 2 * var(--inset) - 1px);
+  --move: var(--glide);
+}
+.side-menu > header:has(> .boxed) {
+  --move: var(--spring);
+}
+.side-menu .brand {
+  transition:
+    translate var(--move),
+    opacity var(--glide),
+    visibility var(--glide);
+}
+.side-menu > header:has(> .boxed) > .brand {
+  translate: calc(var(--row) - var(--opened));
+  opacity: 0;
+  visibility: hidden;
+}
+.side-search {
+  position: absolute;
+  right: 0;
+  gap: 0;
+  width: var(--row);
+  height: var(--row);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--round-medium);
+  overflow: hidden;
+  transition:
+    width var(--move),
+    background-color var(--ease),
+    border-color var(--ease);
+}
+.side-search.boxed {
+  width: var(--opened);
+  border-color: var(--field-line);
+}
+.side-search > .ib {
+  width: calc(var(--row) - 2px);
+  height: 100%;
+}
+.side-search > .ib:hover {
+  background: none;
+}
+.side-search > .ib > svg {
+  transition:
+    scale var(--spring),
+    rotate var(--spring);
+}
+.side-search > .ib:first-child:hover > svg {
+  scale: 1.12;
+  rotate: -12deg;
+}
+/* 돋보기는 열리면서 한 번 돌고, 닫기는 뒤따라 튀어나온다 */
+.side-search.boxed > .ib:first-child > svg {
+  scale: 1;
+  rotate: 90deg;
+}
+.side-search > .ib:last-child > svg {
+  transition-delay: var(--linger);
+
+  @starting-style {
+    scale: 0;
+    rotate: -90deg;
+  }
+}
+.side-search > input:not([type='range']) {
+  margin: 0;
+  padding: 0 0 0 1px;
+  text-align: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-menu .brand,
+  .side-search,
+  .side-search > .ib > svg {
+    transition: none;
+  }
+}

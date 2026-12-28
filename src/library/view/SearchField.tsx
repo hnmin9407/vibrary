@@ -1,6 +1,6 @@
 /** 왼쪽 메뉴의 검색. 단추를 누르면 칸이 펼쳐지고, 비운 채 벗어나면 다시 접힌다 */
 import { useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { IconButton } from '../../editor/view/fields'
 import { goLibrary } from '../place'
 import { search, useLibrary } from '../store'
@@ -16,7 +16,7 @@ export function SearchField() {
   }
   return (
     <div className={`field side-search ${open ? 'boxed' : ''}`}>
-      <IconButton label={open ? '검색 닫기' : '검색'} onClick={() => (open ? close() : input.current!.focus())}>
+      <IconButton label="검색" onClick={() => input.current!.focus()}>
         <Search size={16} />
       </IconButton>
       <input
@@ -34,6 +34,11 @@ export function SearchField() {
           goLibrary()
         }}
       />
+      {open && (
+        <IconButton label="검색 닫기" onClick={close}>
+          <X size={14} />
+        </IconButton>
+      )}
     </div>
   )
 }
