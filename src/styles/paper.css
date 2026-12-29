@@ -180,9 +180,16 @@
   display: flex;
   gap: 8px;
 }
+/* 이미지를 살짝 어둡게 덮고 그 위에 단추를 놓는다 */
 .photo-spot .cover + .spot-tools {
   position: absolute;
-  align-self: center;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, var(--picture));
+  margin-inline: auto;
+  border-radius: var(--round-small);
+  background: var(--paper-shade);
   opacity: 0;
   transition: opacity var(--ease);
 }

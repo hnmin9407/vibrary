@@ -92,6 +92,7 @@
   --paper-sub: #636d88;
   --paper-line: #d3d8e4;
   --paper-soft: #f3f5fa;
+  --paper-shade: rgb(20 24 40 / 0.16);
   --paper-found: #ffe58a;
   --paper-changed: #e3f1e6;
   /* 원고의 구성에서 종류를 나타내는 칩 */
